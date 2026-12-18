@@ -11,6 +11,26 @@ const notificationsSection = {
   ],
 };
 
+const messagesSection = {
+  label: "Messages",
+  icon: "message-square",
+  permission: PERMISSIONS.MESSAGES_VIEW,
+  children: [
+    { label: "Inbox", path: "/messages", permission: PERMISSIONS.MESSAGES_VIEW },
+  ],
+};
+
+const marketingReportsSection = {
+  label: "Reports",
+  icon: "trending-up",
+  permission: PERMISSIONS.REPORTS_VIEW,
+  children: [
+    { label: "User Reports", path: "/reports/users", permission: PERMISSIONS.REPORTS_VIEW },
+    { label: "Vendor Reports", path: "/reports/vendors", permission: PERMISSIONS.REPORTS_VIEW },
+    { label: "Mentor Reports", path: "/reports/mentors", permission: PERMISSIONS.REPORTS_VIEW },
+  ],
+};
+
 const dashboardLink = {
   label: "Dashboard",
   icon: "layout-dashboard",
@@ -192,6 +212,7 @@ const ENTREPRENEUR_NAV = [
   myMentorSection,
   marketplaceSection,
   connectionsSection,
+  messagesSection,
   notificationsSection,
 ];
 
@@ -206,9 +227,11 @@ const VENDOR_NAV = [
     children: [
       { label: "Find Mentors", path: "/find/mentors", permission: PERMISSIONS.CONNECTIONS_MENTORS },
       { label: "Browse Users", path: "/find/users", permission: PERMISSIONS.CONNECTIONS_USERS },
+      { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
     ],
   },
   connectionsSection,
+  messagesSection,
   notificationsSection,
 ];
 
@@ -223,10 +246,12 @@ const MENTOR_NAV = [
       { label: "My Sessions", path: "/mentor/book", permission: PERMISSIONS.CONNECTIONS_SESSIONS },
       { label: "Find Vendors", path: "/find/vendors", permission: PERMISSIONS.CONNECTIONS_VENDORS },
       { label: "Browse Users", path: "/find/users", permission: PERMISSIONS.CONNECTIONS_USERS },
+      { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
     ],
   },
   marketplaceSection,
   connectionsSection,
+  messagesSection,
   notificationsSection,
 ];
 
@@ -236,6 +261,8 @@ const MARKETING_NAV = [
   discoverSection,
   marketplaceSection,
   connectionsSection,
+  messagesSection,
+  marketingReportsSection,
   notificationsSection,
 ];
 
@@ -248,10 +275,12 @@ const COURIER_NAV = [
     permission: PERMISSIONS.CONNECTIONS_USERS,
     children: [
       { label: "Browse Users", path: "/find/users", permission: PERMISSIONS.CONNECTIONS_USERS },
+      { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
     ],
   },
   marketplaceSection,
   connectionsSection,
+  messagesSection,
   notificationsSection,
 ];
 
@@ -269,6 +298,7 @@ const DEFAULT_NAV = [
   myMentorSection,
   marketplaceSection,
   connectionsSection,
+  messagesSection,
   notificationsSection,
 ];
 

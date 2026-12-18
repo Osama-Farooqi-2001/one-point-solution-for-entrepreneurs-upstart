@@ -100,7 +100,7 @@ export default function MyConnectionsView() {
               {connected.map((peer) => {
                 const label = peerDisplayName(peer);
                 return (
-                  <li key={peer.userId ?? peer.connectionId} className="transition hover:bg-[#f5f9fd]">
+                  <li key={peer.userId ?? peer.connectionId} className="data-grid-row">
                     <ConnectionRow peer={peer} onOpen={() => openProfile(peer.userId)}>
                       <button
                         type="button"

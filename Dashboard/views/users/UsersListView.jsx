@@ -344,7 +344,7 @@ export default function UsersListView({
           <div className="table-scroll">
             <table className="w-full min-w-[36rem] border-collapse lg:min-w-[980px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-100">
+                <tr className="data-grid-head border-b border-slate-200">
                   {GRID_COLUMNS.map((column) => {
                     const hideOnSmall =
                       column === "Email Address"
@@ -373,7 +373,7 @@ export default function UsersListView({
                   const busy = String(togglingId) === String(user.id);
 
                   return (
-                    <tr key={user.id} className="hover:bg-slate-50/90">
+                    <tr key={user.id} className="data-grid-row">
                       <td className="px-3 py-3 text-sm font-semibold text-slate-900 sm:px-4 sm:py-3.5">
                         {username}
                       </td>

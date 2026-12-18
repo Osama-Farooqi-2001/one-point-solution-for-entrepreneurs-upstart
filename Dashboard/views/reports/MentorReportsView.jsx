@@ -30,7 +30,7 @@ export default function MentorReportsView() {
           <p className="text-sm text-slate-600 mb-4">Total bookings in range: {report.count ?? items.length}</p>
           <div className="table-scroll overflow-hidden rounded-xl bg-white shadow-md">
             <table className="w-full min-w-[20rem]">
-              <thead className="border-b bg-slate-100">
+              <thead className="data-grid-head border-b">
                 <tr>
                   <th className="px-3 py-3 text-left text-sm font-semibold sm:px-6 sm:py-4">Status</th>
                   <th className="px-3 py-3 text-left text-sm font-semibold sm:px-6 sm:py-4">Count</th>
@@ -38,7 +38,7 @@ export default function MentorReportsView() {
               </thead>
               <tbody>
                 {items.map((row, i) => (
-                  <tr key={i} className="border-b">
+                  <tr key={i} className="data-grid-row border-b">
                     <td className="px-3 py-3 text-sm capitalize sm:px-6 sm:py-4">{row.status ?? "—"}</td>
                     <td className="px-3 py-3 text-sm font-semibold sm:px-6 sm:py-4">{row.totalBookings ?? row.count ?? "—"}</td>
                   </tr>

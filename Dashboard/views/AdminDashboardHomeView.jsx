@@ -559,7 +559,7 @@ function RoleTableChart({ stats, total, isDark = false }) {
     <div className="overflow-hidden rounded-xl border border-slate-200">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-sm">
-          <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <thead className="data-grid-head text-[11px] font-semibold uppercase tracking-wide">
             <tr>
               <th className="px-3 py-2.5">#</th>
               <th className="px-3 py-2.5">Role</th>
@@ -575,7 +575,7 @@ function RoleTableChart({ stats, total, isDark = false }) {
               const vsAvg = avg > 0 ? row.value - avg : 0;
               const barPct = Math.round((row.value / max) * 100);
               return (
-                <tr key={row.key} className="bg-white hover:bg-slate-50/80">
+                <tr key={row.key} className="data-grid-row">
                   <td className="px-3 py-2.5 tabular-nums text-slate-400">{index + 1}</td>
                   <td className="px-3 py-2.5">
                     <span className="inline-flex items-center gap-2 font-medium text-slate-800">

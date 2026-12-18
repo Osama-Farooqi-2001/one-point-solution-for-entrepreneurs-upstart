@@ -264,7 +264,7 @@ export default function OrdersView({ navigateToView, auth }) {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-[linear-gradient(90deg,#f8fbff_0%,#ffffff_55%)] px-4 py-3 sm:px-5">
+            <div className="data-grid-toolbar flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Order history</p>
                 <p className="text-xs text-slate-500">

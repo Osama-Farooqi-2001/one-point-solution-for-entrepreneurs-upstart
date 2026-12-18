@@ -12,30 +12,35 @@ export function getDashboardHero(role, isSuperAdmin) {
 
   const heroes = {
     [ROLES.ENTREPRENEUR]: {
-      title: "Entrepreneur Dashboard",
-      intro: "Track your business opportunities, mentor connections, and funding options.",
+      title: "Entrepreneur workspace",
+      intro:
+        "Mentors, vendors, marketplace, sessions, and connections — launch everything from one home.",
     },
     [ROLES.VENDOR]: {
-      title: "Vendor Dashboard",
-      intro: "Oversee your vendor performance and customer interactions.",
+      title: "Vendor workspace",
+      intro:
+        "Inventory, orders, storefront, and network tools to keep your catalog moving.",
     },
     [ROLES.MENTOR]: {
-      title: "Mentor Dashboard",
-      intro: "Manage your sessions, mentees, and mentorship requests.",
+      title: "Mentor workspace",
+      intro:
+        "Sessions, packages, mentee network, and marketplace shortcuts in one place.",
     },
     [ROLES.MARKETING]: {
-      title: "Marketing Dashboard",
-      intro: "Manage your campaigns, pricing, and client visibility.",
+      title: "Marketing workspace",
+      intro:
+        "Packages, discovery, price compare, reports, and client connections — ready to launch.",
     },
     [ROLES.COURIER]: {
-      title: "Courier Dashboard",
-      intro: "Manage deliveries, pricing, and customer ratings.",
+      title: "Courier workspace",
+      intro:
+        "Coverage, rates, network discovery, and marketplace demand at a glance.",
     },
   };
 
   return heroes[normalized] ?? {
-    title: "User Dashboard",
-    intro: "Access your personal dashboard, profile, and resources.",
+    title: "Your workspace",
+    intro: "Profile, discover, marketplace, and connections — continue from here.",
   };
 }
 
@@ -110,6 +115,8 @@ export function getActionCards(role) {
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and place orders.", action: "Shop", path: "/marketplace" },
       { icon: "handshake", title: "My Connections", desc: "Manage requests and peers.", action: "Open", path: "/connections" },
       { icon: "calendar", title: "Mentor Sessions", desc: "Review upcoming bookings.", action: "Sessions", path: "/mentor/sessions" },
+      { icon: "message-square", title: "Messages", desc: "Chat with your network.", action: "Inbox", path: "/messages" },
+      { icon: "search", title: "Discover", desc: "Browse people across Upstart.", action: "Browse", path: "/discover" },
     ],
     [ROLES.VENDOR]: [
       { icon: "briefcase", title: "Edit Profile", desc: "Build your vendor storefront profile.", action: "Edit", path: "/profile" },
@@ -117,6 +124,8 @@ export function getActionCards(role) {
       { icon: "shopping-cart", title: "Sales Orders", desc: "Fulfill and track customer orders.", action: "Orders", path: "/products/orders" },
       { icon: "store", title: "Storefront", desc: "Preview how buyers see your catalog.", action: "Browse", path: "/marketplace" },
       { icon: "graduation-cap", title: "Find Mentors", desc: "Get guidance for growing your shop.", action: "Mentors", path: "/find/mentors" },
+      { icon: "message-square", title: "Messages", desc: "Reply to buyers and peers.", action: "Inbox", path: "/messages" },
+      { icon: "handshake", title: "Connections", desc: "Manage your business network.", action: "Open", path: "/connections" },
       { icon: "shield-check", title: "Get Verified", desc: "Upload CNIC and NTN for admin approval.", action: "Verify", path: "/profile" },
     ],
     [ROLES.MENTOR]: [
@@ -125,14 +134,18 @@ export function getActionCards(role) {
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "List your mentorship packages.", action: "Plans", path: "/profile/pricing" },
       { icon: "store", title: "Find Vendors", desc: "Recommend suppliers to mentees.", action: "Vendors", path: "/find/vendors" },
       { icon: "handshake", title: "Connections", desc: "Stay close to your mentee network.", action: "Open", path: "/connections" },
+      { icon: "message-square", title: "Messages", desc: "Message mentees and peers.", action: "Inbox", path: "/messages" },
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products for session prep.", action: "Shop", path: "/marketplace" },
+      { icon: "search", title: "Discover", desc: "Find founders who need coaching.", action: "Browse", path: "/discover" },
     ],
     [ROLES.MARKETING]: [
       { icon: "megaphone", title: "Edit Profile", desc: "Showcase your marketing services.", action: "Edit", path: "/profile" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish campaign and engagement packages.", action: "Plans", path: "/profile/pricing" },
       { icon: "search", title: "Get Discovered", desc: "Appear in entrepreneur searches.", action: "Discover", path: "/discover" },
       { icon: "trending-up", title: "Compare Prices", desc: "Benchmark packages across providers.", action: "Compare", path: "/compare-prices" },
+      { icon: "file-text", title: "Reports", desc: "Open growth and booking analytics.", action: "Reports", path: "/reports/users" },
       { icon: "handshake", title: "Connections", desc: "Grow your client network.", action: "Open", path: "/connections" },
+      { icon: "message-square", title: "Messages", desc: "Talk with leads and clients.", action: "Inbox", path: "/messages" },
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and tools.", action: "Shop", path: "/marketplace" },
     ],
     [ROLES.COURIER]: [
@@ -141,6 +154,8 @@ export function getActionCards(role) {
       { icon: "users", title: "Browse Users", desc: "Find clients who need logistics.", action: "Browse", path: "/find/users" },
       { icon: "shopping-cart", title: "Marketplace", desc: "Track product demand nearby.", action: "Shop", path: "/marketplace" },
       { icon: "handshake", title: "Connections", desc: "Manage your delivery network.", action: "Open", path: "/connections" },
+      { icon: "message-square", title: "Messages", desc: "Coordinate with clients.", action: "Inbox", path: "/messages" },
+      { icon: "search", title: "Discover", desc: "Find businesses that need delivery.", action: "Browse", path: "/discover" },
       { icon: "star", title: "Get Verified", desc: "Upload documents for verification.", action: "Verify", path: "/profile" },
     ],
   };

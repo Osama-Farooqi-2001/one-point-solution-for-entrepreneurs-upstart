@@ -623,7 +623,7 @@ export default function ProductsManageView({ navigateToView, auth }) {
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="data-grid-head border-b border-slate-200 text-xs uppercase tracking-wide">
                 <tr>
                   <th className="px-4 py-3">
                     <input
@@ -652,7 +652,7 @@ export default function ProductsManageView({ navigateToView, auth }) {
                   const canToggle = canToggleProductActive(p);
                   const rowBusy = busyId === p.id;
                   return (
-                    <tr key={p.id} className="hover:bg-slate-50/80">
+                    <tr key={p.id} className="data-grid-row">
                       <td className="px-4 py-3">
                         <input
                           type="checkbox"

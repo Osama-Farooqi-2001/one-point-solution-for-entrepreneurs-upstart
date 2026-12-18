@@ -208,7 +208,7 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
             </h3>
             <p className="mt-1 text-sm text-slate-500">Prioritized for your role</p>
             <ul className="mt-4 divide-y divide-slate-100">
-              {actionCards.slice(0, 4).map((item) => (
+              {actionCards.slice(0, 6).map((item) => (
                 <li key={item.path + item.title}>
                   <button
                     type="button"

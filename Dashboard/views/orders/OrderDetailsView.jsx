@@ -552,7 +552,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
             </div>
           </div>
 
-          <div className="hidden grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_7rem] gap-4 border-b border-slate-100 bg-slate-50/90 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 md:grid">
+          <div className="data-grid-head hidden grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_7rem] gap-4 border-b border-slate-100 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] md:grid">
             <span>Product</span>
             <span className="text-center">Qty</span>
             <span className="text-right">Price</span>
@@ -577,7 +577,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
                 return (
                   <li
                     key={item.id ?? item.name}
-                    className="grid gap-2 px-5 py-4 transition hover:bg-[#f5f9fd] md:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_7rem] md:items-center md:gap-4"
+                    className="data-grid-row grid gap-2 px-5 py-4 md:grid-cols-[minmax(0,1fr)_4.5rem_6.5rem_7rem] md:items-center md:gap-4"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-slate-900">{item.name}</p>

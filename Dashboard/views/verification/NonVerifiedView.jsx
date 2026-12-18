@@ -90,7 +90,7 @@ export default function NonVerifiedView({ navigateToView }) {
             <div className="table-scroll">
               <table className="w-full min-w-[40rem] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-100/90">
+                  <tr className="data-grid-head border-b border-slate-200">
                     <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
                       User
                     </th>
@@ -116,7 +116,7 @@ export default function NonVerifiedView({ navigateToView }) {
                     const profileComplete = Boolean(user.isProfileComplete);
 
                     return (
-                      <tr key={key} className="transition hover:bg-[#f8fbff]">
+                      <tr key={key} className="data-grid-row">
                         <td className="px-4 py-3.5 sm:px-5">
                           <button
                             type="button"

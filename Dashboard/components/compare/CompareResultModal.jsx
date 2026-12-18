@@ -151,8 +151,8 @@ export default function CompareResultModal({
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
                   <table className="min-w-full border-collapse text-left text-sm">
                     <thead>
-                      <tr className="bg-slate-50">
-                        <th className="sticky left-0 z-10 min-w-[7rem] border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <tr className="data-grid-head">
+                        <th className="sticky left-0 z-10 min-w-[7rem] border-b border-slate-200 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide">
                           Option
                         </th>
                         {(result.packages || []).map((pkg) => (
@@ -167,7 +167,7 @@ export default function CompareResultModal({
                     </thead>
                     <tbody>
                       {attributeRows.map((row) => (
-                        <tr key={row.label} className="border-b border-slate-100 last:border-0">
+                        <tr key={row.label} className="data-grid-row border-b border-slate-100 last:border-0">
                           <th className="sticky left-0 z-10 bg-white px-3 py-2.5 text-left text-xs font-semibold text-slate-500">
                             {row.label}
                           </th>

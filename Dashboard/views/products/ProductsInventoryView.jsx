@@ -486,7 +486,7 @@ export default function ProductsInventoryView({ navigateToView }) {
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <thead className="data-grid-head border-b border-slate-200 text-xs uppercase tracking-wide">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Product</th>
                   <th className="px-4 py-3 font-semibold">SKU</th>
@@ -505,7 +505,7 @@ export default function ProductsInventoryView({ navigateToView }) {
                       className={
                         warn
                           ? "stock-alert-row hover:brightness-[0.98]"
-                          : "hover:bg-slate-50/80"
+                          : "data-grid-row"
                       }
                     >
                       <td className="px-4 py-3">

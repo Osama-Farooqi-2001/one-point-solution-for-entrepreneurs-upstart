@@ -765,3 +765,31 @@ body {
 .platform-shell[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
   border-color: #334155;
 }
+
+/*
+ * Project-wide grid/table dark mode — covers current + future tables that
+ * still use slate / light-blue header & hover utilities.
+ */
+.platform-shell[data-theme="dark"] table thead,
+.platform-shell[data-theme="dark"] table thead tr,
+.platform-shell[data-theme="dark"] table thead th {
+  background-color: #0f172a !important;
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+
+.platform-shell[data-theme="dark"] table tbody tr:hover:not(.stock-alert-row) {
+  background-color: rgba(51, 65, 85, 0.72) !important;
+}
+
+.platform-shell[data-theme="dark"] table th.sticky,
+.platform-shell[data-theme="dark"] table td.sticky {
+  background-color: #1a2336 !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .hover\:bg-\[\#f5f9fd\]:hover,
+  .hover\:bg-\[\#f8fbff\]:hover
+) {
+  background-color: rgba(51, 65, 85, 0.72) !important;
+}

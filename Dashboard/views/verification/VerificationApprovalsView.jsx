@@ -151,7 +151,7 @@ export default function VerificationApprovalsView({ navigateToView }) {
             <div className="table-scroll">
               <table className="w-full min-w-[56rem] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-100/90">
+                  <tr className="data-grid-head border-b border-slate-200">
                     <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
                       User
                     </th>
@@ -180,7 +180,7 @@ export default function VerificationApprovalsView({ navigateToView }) {
 
                     return (
                       <React.Fragment key={item.userId}>
-                        <tr className="transition hover:bg-[#f8fbff]">
+                        <tr className="data-grid-row">
                           <td className="px-4 py-3.5 sm:px-5">
                             <div className="flex min-w-0 items-center gap-3">
                               <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#e8f1fb] text-xs font-bold tracking-wide text-[#0a66c2]">

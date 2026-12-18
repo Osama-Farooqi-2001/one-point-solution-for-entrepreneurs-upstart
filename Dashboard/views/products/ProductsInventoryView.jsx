@@ -388,8 +388,8 @@ export default function ProductsInventoryView({ navigateToView }) {
             return (
               <article
                 key={p.id}
-                className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md ${
-                  warn ? "border-amber-200" : "border-slate-200"
+                className={`overflow-hidden rounded-2xl border shadow-sm transition hover:shadow-md ${
+                  warn ? "stock-alert-row border-red-200" : "border-slate-200 bg-white"
                 }`}
               >
                 <div className="relative aspect-[4/3] bg-slate-100">
@@ -442,8 +442,8 @@ export default function ProductsInventoryView({ navigateToView }) {
             return (
               <article
                 key={p.id}
-                className={`flex flex-col gap-3 rounded-2xl border bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:gap-4 ${
-                  warn ? "border-amber-200 bg-amber-50/40" : "border-slate-200"
+                className={`flex flex-col gap-3 rounded-2xl border p-3 shadow-sm sm:flex-row sm:items-center sm:gap-4 ${
+                  warn ? "stock-alert-row border-red-200" : "border-slate-200 bg-white"
                 }`}
               >
                 <img
@@ -502,7 +502,11 @@ export default function ProductsInventoryView({ navigateToView }) {
                   return (
                     <tr
                       key={p.id}
-                      className={warn ? "bg-amber-50/60 hover:bg-amber-50" : "hover:bg-slate-50/80"}
+                      className={
+                        warn
+                          ? "stock-alert-row hover:brightness-[0.98]"
+                          : "hover:bg-slate-50/80"
+                      }
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">

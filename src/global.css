@@ -555,3 +555,18 @@ body {
 .platform-shell[data-theme="dark"] .dash-sidebar .ring-slate-200\/80 {
   --tw-ring-color: rgba(148, 163, 184, 0.28) !important;
 }
+
+/* Low / out-of-stock inventory rows */
+.stock-alert-row {
+  background-color: #fef2f2 !important;
+  border-color: #fecaca;
+}
+
+.platform-shell[data-theme="dark"] .stock-alert-row {
+  background-color: rgba(127, 29, 29, 0.35) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+.platform-shell[data-theme="dark"] tr.stock-alert-row:hover {
+  background-color: rgba(127, 29, 29, 0.48) !important;
+}

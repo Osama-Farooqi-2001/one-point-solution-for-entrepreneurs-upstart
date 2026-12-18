@@ -96,14 +96,36 @@ const serviceProviderProfileSection = {
   ],
 };
 
-/** Admin marketplace ops — catalog + orders, not shopper browse/cart. */
+/** Admin marketplace ops — catalog + inventory + orders. */
 const adminMarketplaceSection = {
   label: "Marketplace",
   icon: "package",
   permission: PERMISSIONS.PRODUCTS_MANAGE,
   children: [
     { label: "All Products", path: "/products/manage", permission: PERMISSIONS.PRODUCTS_MANAGE },
+    { label: "Inventory", path: "/products/inventory", permission: PERMISSIONS.PRODUCTS_MANAGE },
     { label: "Orders", path: "/products/orders", permission: PERMISSIONS.PRODUCTS_MANAGE },
+  ],
+};
+
+const adminReportsSection = {
+  label: "Reports",
+  icon: "trending-up",
+  permission: PERMISSIONS.REPORTS_VIEW,
+  children: [
+    { label: "User Reports", path: "/reports/users", permission: PERMISSIONS.REPORTS_VIEW },
+    { label: "Vendor Reports", path: "/reports/vendors", permission: PERMISSIONS.REPORTS_VIEW },
+    { label: "Mentor Reports", path: "/reports/mentors", permission: PERMISSIONS.REPORTS_VIEW },
+  ],
+};
+
+const adminNetworkSection = {
+  label: "Network",
+  icon: "search",
+  permission: PERMISSIONS.SEARCH_VIEW,
+  children: [
+    { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
+    { label: "Messages", path: "/messages", permission: PERMISSIONS.MESSAGES_VIEW },
   ],
 };
 
@@ -127,6 +149,7 @@ const ADMIN_NAV = [
     ],
   },
   adminMarketplaceSection,
+  adminNetworkSection,
   notificationsSection,
   {
     label: "Verification",
@@ -138,6 +161,7 @@ const ADMIN_NAV = [
       { label: "Verification Approvals", path: "/verification/approvals", permission: PERMISSIONS.VERIFICATION_APPROVE },
     ],
   },
+  adminReportsSection,
 ];
 
 const connectionsSection = {

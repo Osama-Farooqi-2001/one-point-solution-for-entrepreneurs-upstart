@@ -458,6 +458,164 @@ body {
  * Dashboard heroes that are already navy in light mode:
  * lift them slightly so they don't disappear into the dark shell.
  */
+.dash-home {
+  isolation: isolate;
+}
+
+.dash-home-atmosphere {
+  z-index: 0;
+  background:
+    radial-gradient(520px 220px at 8% 0%, rgba(10, 102, 194, 0.14), transparent 70%),
+    radial-gradient(420px 200px at 92% 10%, rgba(14, 165, 233, 0.1), transparent 68%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.9) 0%, rgba(248, 250, 252, 0) 100%);
+}
+
+.platform-shell[data-theme="dark"] .dash-home-atmosphere {
+  background:
+    radial-gradient(520px 220px at 8% 0%, rgba(59, 130, 246, 0.18), transparent 70%),
+    radial-gradient(420px 200px at 92% 10%, rgba(14, 165, 233, 0.12), transparent 68%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0) 100%);
+}
+
+.dash-stat-chip {
+  border-radius: 1rem;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+  padding: 0.75rem 0.9rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.platform-shell[data-theme="dark"] .dash-stat-chip {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  background:
+    linear-gradient(165deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.75) 100%) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.dash-launch-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  padding: 0.9rem;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.dash-launch-tile:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.dash-launch-tile__icon {
+  display: inline-flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: #0f172a;
+}
+
+.dash-launch-tile--blue .dash-launch-tile__icon {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.dash-launch-tile--navy .dash-launch-tile__icon {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+.dash-launch-tile--slate .dash-launch-tile__icon {
+  background: #f1f5f9;
+  color: #334155;
+}
+.dash-launch-tile--amber .dash-launch-tile__icon {
+  background: #fef3c7;
+  color: #b45309;
+}
+.dash-launch-tile--teal .dash-launch-tile__icon {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+.dash-launch-tile--sky .dash-launch-tile__icon {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.dash-launch-tile--emerald .dash-launch-tile__icon {
+  background: #d1fae5;
+  color: #047857;
+}
+.dash-launch-tile--indigo .dash-launch-tile__icon {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+.dash-launch-tile--cyan .dash-launch-tile__icon {
+  background: #cffafe;
+  color: #0e7490;
+}
+.dash-launch-tile--rose .dash-launch-tile__icon {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.platform-shell[data-theme="dark"] .dash-launch-tile {
+  background: #1a2336 !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-launch-tile:hover {
+  border-color: rgba(148, 163, 184, 0.4) !important;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+
+.platform-shell[data-theme="dark"] .dash-launch-tile--blue .dash-launch-tile__icon {
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--navy .dash-launch-tile__icon {
+  background: rgba(148, 163, 184, 0.18);
+  color: #e2e8f0;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--slate .dash-launch-tile__icon {
+  background: rgba(100, 116, 139, 0.22);
+  color: #cbd5e1;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--amber .dash-launch-tile__icon {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--teal .dash-launch-tile__icon {
+  background: rgba(13, 148, 136, 0.22);
+  color: #5eead4;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--sky .dash-launch-tile__icon {
+  background: rgba(2, 132, 199, 0.22);
+  color: #7dd3fc;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--emerald .dash-launch-tile__icon {
+  background: rgba(5, 150, 105, 0.22);
+  color: #6ee7b7;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--indigo .dash-launch-tile__icon {
+  background: rgba(79, 70, 229, 0.22);
+  color: #a5b4fc;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--cyan .dash-launch-tile__icon {
+  background: rgba(8, 145, 178, 0.22);
+  color: #67e8f9;
+}
+.platform-shell[data-theme="dark"] .dash-launch-tile--rose .dash-launch-tile__icon {
+  background: rgba(225, 29, 72, 0.22);
+  color: #fda4af;
+}
+
 .dash-hero {
   position: relative;
   overflow: hidden;

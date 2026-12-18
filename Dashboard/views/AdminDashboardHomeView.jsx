@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AppIcon from "../../src/components/ui/AppIcon";
 import { VIEW_KEYS } from "../constants/views";
+import { getLaunchTiles } from "../constants/dashboardContent";
 import API from "../../src/api/api";
 import { fetchUserReport, fetchBookingReport } from "../../src/api/adminApi";
 import { fetchOrdersForPaymentReview } from "../../src/api/ordersApi";
@@ -8,6 +9,19 @@ import { fetchLowStockProducts } from "../../src/api/vendorProductsApi";
 import { fetchMarketplaceProducts } from "../../src/api/marketplaceApi";
 import { normalizeList } from "../../src/api/apiUtils";
 import { usePlatformTheme } from "../components/theme/ThemeProvider";
+
+const LAUNCH_ACCENTS = {
+  blue: "dash-launch-tile--blue",
+  navy: "dash-launch-tile--navy",
+  slate: "dash-launch-tile--slate",
+  amber: "dash-launch-tile--amber",
+  teal: "dash-launch-tile--teal",
+  sky: "dash-launch-tile--sky",
+  emerald: "dash-launch-tile--emerald",
+  indigo: "dash-launch-tile--indigo",
+  cyan: "dash-launch-tile--cyan",
+  rose: "dash-launch-tile--rose",
+};
 
 function fmt(value, fallback = "0") {
   if (value === null || value === undefined) return fallback;
@@ -803,9 +817,17 @@ export default function AdminDashboardHomeView({
     attentionLines.push(`${fmt(ops.lowStock)} low-stock item${ops.lowStock === 1 ? "" : "s"}`);
   }
 
+  const launchTiles = getLaunchTiles(auth.role, auth.isSuperAdmin);
+  const verifiedPct =
+    Number(s.totalUsers) > 0
+      ? Math.round((Number(verifiedUsers) / Number(s.totalUsers)) * 100)
+      : 0;
+
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-5 pb-8 sm:space-y-6">
-      <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-end md:justify-between">
+    <div className="dash-home relative mx-auto w-full max-w-7xl space-y-5 pb-8 sm:space-y-6">
+      <div className="dash-home-atmosphere pointer-events-none absolute inset-x-0 -top-6 h-72" aria-hidden="true" />
+
+      <header className="relative flex flex-col gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-[11px]">
             Live platform pulse
@@ -814,40 +836,26 @@ export default function AdminDashboardHomeView({
             {greeting}, {auth.username}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
-            People, verifications, marketplace ops, and movement across Upstart — in one workspace view.
+            People, verifications, marketplace ops, reports, and network tools — in one workspace view.
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 sm:flex sm:items-center sm:gap-8 sm:text-right lg:grid-cols-3">
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
-              <AppIcon name="users" size="xs" className="text-slate-400" />
-              Active users
-            </p>
-            <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
-              {fmt(activeUsers)}
-            </p>
-          </div>
-          <div className="dash-metric-divider hidden h-12 w-px bg-slate-200 sm:block" aria-hidden="true" />
-          <div>
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
-              <AppIcon name="shield-check" size="xs" className="text-slate-400" />
-              In queue
-            </p>
-            <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-blue-700 sm:text-3xl">
-              {fmt(pending)}
-            </p>
-          </div>
-          <div className="dash-metric-divider hidden h-12 w-px bg-slate-200 lg:block" aria-hidden="true" />
-          <div className="col-span-2 sm:col-span-1">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
-              <AppIcon name="package" size="xs" className="text-slate-400" />
-              Ops open
-            </p>
-            <p className="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-slate-900 sm:text-3xl">
-              {fmt(opsQueueTotal)}
-            </p>
-          </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3">
+          {[
+            { label: "Active users", value: activeUsers, icon: "users", tone: "text-slate-900" },
+            { label: "In queue", value: pending, icon: "shield-check", tone: "text-blue-700" },
+            { label: "Ops open", value: opsQueueTotal, icon: "package", tone: "text-slate-900" },
+          ].map((m) => (
+            <div key={m.label} className="dash-stat-chip">
+              <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <AppIcon name={m.icon} size="xs" className="text-slate-400" />
+                {m.label}
+              </p>
+              <p className={`mt-1 text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl ${m.tone}`}>
+                {fmt(m.value)}
+              </p>
+            </div>
+          ))}
         </div>
       </header>
 
@@ -856,7 +864,7 @@ export default function AdminDashboardHomeView({
           className="dash-hero-glow pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
-              "radial-gradient(600px 280px at 15% 20%, rgba(37,99,235,0.45), transparent 60%)",
+              "radial-gradient(600px 280px at 15% 20%, rgba(37,99,235,0.45), transparent 60%), radial-gradient(420px 220px at 88% 80%, rgba(14,165,233,0.22), transparent 55%)",
           }}
           aria-hidden="true"
         />
@@ -880,6 +888,17 @@ export default function AdminDashboardHomeView({
                   ? `Also open: ${attentionLines.join(" · ")}.`
                   : "No pending approvals. New requests will show here first."}
             </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold text-slate-300">
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
+                {verifiedPct}% verified
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
+                {fmt(ops.newUsers90d)} new · 90d
+              </span>
+              <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
+                {fmt(s.totalBookings)} bookings
+              </span>
+            </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
             <button
@@ -896,9 +915,46 @@ export default function AdminDashboardHomeView({
             >
               Browse users
             </button>
+            <button
+              type="button"
+              onClick={() => onNavigate?.("/reports/users")}
+              className="w-full rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
+            >
+              Open reports
+            </button>
           </div>
         </div>
       </section>
+
+      <Panel className="relative overflow-hidden">
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h3 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+              <AppIcon name="layout-dashboard" size="sm" className="text-slate-500" />
+              Command center
+            </h3>
+            <p className="mt-1 text-sm text-slate-500">
+              Jump into reports, inventory, network, and ops that sit outside the older home layout
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {launchTiles.map((tile) => (
+            <button
+              key={tile.path + tile.title}
+              type="button"
+              onClick={() => onNavigate?.(tile.path)}
+              className={`dash-launch-tile ${LAUNCH_ACCENTS[tile.accent] || LAUNCH_ACCENTS.blue}`}
+            >
+              <span className="dash-launch-tile__icon">
+                <AppIcon name={tile.icon} size="sm" />
+              </span>
+              <span className="mt-2 block text-sm font-semibold text-slate-900">{tile.title}</span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{tile.desc}</span>
+            </button>
+          ))}
+        </div>
+      </Panel>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:col-span-7">

@@ -107,25 +107,40 @@ export function getActionCards(role) {
       { icon: "briefcase", title: "Edit Profile", desc: "Update your details and get verified.", action: "Edit", path: "/profile" },
       { icon: "graduation-cap", title: "Find a Mentor", desc: "Connect with mentors for guidance.", action: "Browse Mentors", path: "/find/mentors" },
       { icon: "store", title: "Find Vendors", desc: "Source vendors for your needs.", action: "Browse Vendors", path: "/find/vendors" },
+      { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and place orders.", action: "Shop", path: "/marketplace" },
+      { icon: "handshake", title: "My Connections", desc: "Manage requests and peers.", action: "Open", path: "/connections" },
+      { icon: "calendar", title: "Mentor Sessions", desc: "Review upcoming bookings.", action: "Sessions", path: "/mentor/sessions" },
     ],
     [ROLES.VENDOR]: [
       { icon: "briefcase", title: "Edit Profile", desc: "Build your vendor storefront profile.", action: "Edit", path: "/profile" },
       { icon: "package", title: "My Inventory", desc: "Add and stock products for the marketplace.", action: "Inventory", path: "/products/inventory" },
+      { icon: "shopping-cart", title: "Sales Orders", desc: "Fulfill and track customer orders.", action: "Orders", path: "/products/orders" },
+      { icon: "store", title: "Storefront", desc: "Preview how buyers see your catalog.", action: "Browse", path: "/marketplace" },
+      { icon: "graduation-cap", title: "Find Mentors", desc: "Get guidance for growing your shop.", action: "Mentors", path: "/find/mentors" },
       { icon: "shield-check", title: "Get Verified", desc: "Upload CNIC and NTN for admin approval.", action: "Verify", path: "/profile" },
     ],
     [ROLES.MENTOR]: [
       { icon: "calendar", title: "Upcoming Sessions", desc: "Prepare for your next mentee calls.", action: "View Sessions", path: "/mentor/book" },
       { icon: "briefcase", title: "Edit Profile", desc: "Update your public mentor profile.", action: "Edit", path: "/profile" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "List your mentorship packages.", action: "Plans", path: "/profile/pricing" },
+      { icon: "store", title: "Find Vendors", desc: "Recommend suppliers to mentees.", action: "Vendors", path: "/find/vendors" },
+      { icon: "handshake", title: "Connections", desc: "Stay close to your mentee network.", action: "Open", path: "/connections" },
+      { icon: "shopping-cart", title: "Marketplace", desc: "Browse products for session prep.", action: "Shop", path: "/marketplace" },
     ],
     [ROLES.MARKETING]: [
       { icon: "megaphone", title: "Edit Profile", desc: "Showcase your marketing services.", action: "Edit", path: "/profile" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish campaign and engagement packages.", action: "Plans", path: "/profile/pricing" },
       { icon: "search", title: "Get Discovered", desc: "Appear in entrepreneur searches.", action: "Discover", path: "/discover" },
+      { icon: "trending-up", title: "Compare Prices", desc: "Benchmark packages across providers.", action: "Compare", path: "/compare-prices" },
+      { icon: "handshake", title: "Connections", desc: "Grow your client network.", action: "Open", path: "/connections" },
+      { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and tools.", action: "Shop", path: "/marketplace" },
     ],
     [ROLES.COURIER]: [
       { icon: "truck", title: "Edit Profile", desc: "Update coverage and fleet details.", action: "Edit", path: "/profile" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish delivery package rates.", action: "Plans", path: "/profile/pricing" },
+      { icon: "users", title: "Browse Users", desc: "Find clients who need logistics.", action: "Browse", path: "/find/users" },
+      { icon: "shopping-cart", title: "Marketplace", desc: "Track product demand nearby.", action: "Shop", path: "/marketplace" },
+      { icon: "handshake", title: "Connections", desc: "Manage your delivery network.", action: "Open", path: "/connections" },
       { icon: "star", title: "Get Verified", desc: "Upload documents for verification.", action: "Verify", path: "/profile" },
     ],
   };
@@ -134,5 +149,32 @@ export function getActionCards(role) {
     { icon: "user", title: "Edit Profile", desc: "Keep your profile up to date.", action: "Edit", path: "/profile" },
     { icon: "search", title: "Find Mentors", desc: "Search mentor matches.", action: "Browse", path: "/find/mentors" },
     { icon: "store", title: "Explore Vendors", desc: "Find the right vendors for your needs.", action: "Explore", path: "/find/vendors" },
+    { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and place orders.", action: "Shop", path: "/marketplace" },
   ];
+}
+
+/** Extra launch tiles for role home — beyond primary action cards. */
+export function getLaunchTiles(role, isSuperAdmin) {
+  if (isAdminRole(role, isSuperAdmin)) {
+    return [
+      { icon: "shield-check", title: "Verifications", desc: "Approve providers", path: "/verification/approvals", accent: "blue" },
+      { icon: "users", title: "Manage Users", desc: "Directory & roles", path: "/users", accent: "navy" },
+      { icon: "package", title: "All Products", desc: "Catalog control", path: "/products/manage", accent: "slate" },
+      { icon: "alert-triangle", title: "Inventory", desc: "Stock & alerts", path: "/products/inventory", accent: "amber" },
+      { icon: "shopping-cart", title: "Orders", desc: "Payment reviews", path: "/products/orders", accent: "teal" },
+      { icon: "trending-up", title: "User Reports", desc: "Growth analytics", path: "/reports/users", accent: "sky" },
+      { icon: "store", title: "Vendor Reports", desc: "Seller performance", path: "/reports/vendors", accent: "emerald" },
+      { icon: "graduation-cap", title: "Mentor Reports", desc: "Session trends", path: "/reports/mentors", accent: "indigo" },
+      { icon: "search", title: "Browse People", desc: "Discover network", path: "/discover", accent: "cyan" },
+      { icon: "bell", title: "Broadcast", desc: "Send notices", path: "/notifications/send", accent: "rose" },
+    ];
+  }
+
+  return getActionCards(role).map((card, i) => ({
+    icon: card.icon,
+    title: card.title,
+    desc: card.desc,
+    path: card.path,
+    accent: ["blue", "navy", "teal", "amber", "sky", "emerald"][i % 6],
+  }));
 }

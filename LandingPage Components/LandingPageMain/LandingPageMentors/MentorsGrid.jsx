@@ -1,125 +1,3 @@
-// // src/components/Mentors/MentorsGrid.jsx
-// import React, { useState } from "react";
-// import Slider from "react-slick";
-
-// import "slick-carousel/slick/slick.css";
-// import "slick-carousel/slick/slick-theme.css";
-
-// export default function MentorsGrid({ items }) {
-//   const [selectedCategory, setSelectedCategory] = useState("All");
-
-//   const categories = ["All", ...new Set(items.map((i) => i.specialty))];
-
-//   const filteredMentors = selectedCategory === "All"
-//     ? items
-//     : items.filter((mentor) => mentor.specialty === selectedCategory);
-
-//   const sliderSettings = {
-//     dots: false,
-//     infinite: true,
-//     speed: 700,
-//     slidesToShow: 2,
-//     slidesToScroll: 1,
-//     autoplay: true,
-//     autoplaySpeed: 3000,
-//     arrows: false,
-//     centerMode: false,
-//     responsive: [
-//       {
-//         breakpoint: 1024,
-//         settings: {
-//           slidesToShow: 2,
-//           slidesToScroll: 1,
-//         }
-//       },
-//       {
-//         breakpoint: 768,
-//         settings: {
-//           slidesToShow: 1,
-//           slidesToScroll: 1,
-//         }
-//       }
-//     ]
-//   };
-
-//   return (
-//     <div className="w-full mt-6">
-      
-//       {/* FILTER BUTTONS BAR */}
-//       <div className="w-full border-b border-gray-200 pb-4 mb-8">
-//         <div className="no-scrollbar -mx-2 flex max-w-full items-center gap-2 overflow-x-auto px-2 pb-2 pt-1">
-//           <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider shrink-0 mr-1 hidden sm:inline">
-//             Expertise:
-//           </span>
-//           {categories.map((cat) => (
-//             <button
-//               key={cat}
-//               onClick={() => setSelectedCategory(cat)}
-//               className={`text-xs font-semibold px-4 py-1.5 rounded-full border shrink-0 transition duration-150 focus:outline-none ${
-//                 selectedCategory === cat
-//                   ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-//                   : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
-//               }`}
-//             >
-//               {cat}
-//             </button>
-//           ))}
-//         </div>
-//       </div>
-
-//       {/* MENTORS SLIDESHOW - Two cards visible at a time, infinite left-looping */}
-//       <Slider {...sliderSettings} className="-mx-3">
-//         {filteredMentors.map((mentor) => (
-//           <div key={mentor.id} className="px-3">
-//             <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-gray-300 transition duration-200 flex flex-col justify-between h-full min-h-[260px]">
-//               <div>
-//                 <div className="flex justify-between items-start gap-4 mb-3">
-//                   <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50/80 px-2.5 py-1 rounded-md border border-blue-100">
-//                     {mentor.specialty}
-//                   </span>
-//                   <span className="text-xs font-mono font-medium text-gray-500">
-//                     📍 {mentor.location}
-//                   </span>
-//                 </div>
-
-//                 <h3 className="text-base sm:text-lg font-bold text-blue-950 tracking-tight">
-//                   {mentor.name}
-//                 </h3>
-//                 <p className="text-xs text-gray-400 font-medium mb-3">
-//                   {mentor.role}
-//                 </p>
-                
-//                 <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4">
-//                   {mentor.bio}
-//                 </p>
-
-//                 <div className="flex flex-wrap gap-1.5 mb-5">
-//                   {mentor.tags.map((tag, idx) => (
-//                     <span key={idx} className="text-[9px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-//                       #{tag}
-//                     </span>
-//                   ))}
-//                 </div>
-//               </div>
-
-//               <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-4 mt-auto">
-//                 <div className="min-w-0">
-//                   <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Affiliation</p>
-//                   <p className="text-xs font-bold text-gray-800 truncate">{mentor.company}</p>
-//                 </div>
-//                 <button className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shrink-0 shadow-sm">
-//                   Book Session
-//                 </button>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </Slider>
-//     </div>
-//   );
-// }
-
-// src/components/Mentors/MentorsGrid.jsx
 import React, { useState } from "react";
 import Slider from "react-slick";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -130,6 +8,28 @@ import { isUserVerified } from "../../../src/utils/profileUtils";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+
+const sliderSettings = {
+  dots: false,
+  infinite: true,
+  speed: 700,
+  slidesToShow: 2,
+  slidesToScroll: 1,
+  autoplay: true,
+  autoplaySpeed: 3000,
+  arrows: false,
+  centerMode: false,
+  // react-slick: settings apply when viewport width is BELOW the breakpoint.
+  responsive: [
+    {
+      breakpoint: 1024,
+      settings: {
+        slidesToShow: 1,
+        slidesToScroll: 1,
+      },
+    },
+  ],
+};
 
 export default function MentorsGrid({ items }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -143,57 +43,26 @@ export default function MentorsGrid({ items }) {
       ? items
       : items.filter((mentor) => mentor.specialty === selectedCategory);
 
-  const sliderSettings = {
-    dots: false,
-    infinite: true,
-    speed: 700,
-    slidesToShow: 2,
-    slidesToScroll: 1,
-    autoplay: true,
-    autoplaySpeed: 3000,
-    arrows: false,
-    centerMode: false,
-    responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 2,
-          slidesToScroll: 1,
-        },
-      },
-      {
-        breakpoint: 768,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-        },
-      },
-    ],
-  };
-
-  // ✅ handle button click
   const handleBookSession = () => {
     navigateToAuth(navigate, "/login", location.pathname);
   };
 
   return (
     <div className="w-full mt-6">
-      
-      {/* FILTER BUTTONS BAR */}
-      <div className="w-full border-b border-gray-200 pb-4 mb-8">
+      <div className="mb-8 w-full border-b border-gray-200 pb-4">
         <div className="no-scrollbar -mx-2 flex max-w-full items-center gap-2 overflow-x-auto px-2 pb-2 pt-1">
-          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider shrink-0 mr-1 hidden sm:inline">
+          <span className="mr-1 hidden shrink-0 text-[11px] font-bold uppercase tracking-wider text-gray-400 sm:inline">
             Expertise:
           </span>
-
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`text-xs font-semibold px-4 py-1.5 rounded-full border shrink-0 transition duration-150 focus:outline-none ${
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition duration-150 focus:outline-none ${
                 selectedCategory === cat
-                  ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                  : "bg-white border-gray-200 text-gray-600 hover:border-gray-300"
+                  ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                  : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
               }`}
             >
               {cat}
@@ -202,42 +71,45 @@ export default function MentorsGrid({ items }) {
         </div>
       </div>
 
-      {/* MENTORS SLIDESHOW */}
-      <Slider {...sliderSettings} className="-mx-3">
+      <Slider {...sliderSettings} className="provider-card-slider -mx-2 sm:-mx-3">
         {filteredMentors.map((mentor) => (
-          <div key={mentor.id} className="px-3">
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-gray-300 transition duration-200 flex flex-col justify-between h-full min-h-[260px]">
-              
-              <div>
-                <div className="flex justify-between items-start gap-4 mb-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50/80 px-2.5 py-1 rounded-md border border-blue-100">
+          <div key={mentor.id} className="px-2 sm:px-3 h-full">
+            <article className="flex h-full min-h-[280px] flex-col justify-between rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition duration-200 hover:border-gray-300 hover:shadow-md sm:p-6">
+              <div className="min-w-0">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                  <span className="rounded-md border border-blue-100 bg-blue-50/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-600">
                     {mentor.specialty}
                   </span>
-
-                  <span className="text-xs font-mono font-medium text-gray-500 inline-flex items-center gap-1">
-                    <AppIcon name="map-pin" size="xs" className="text-slate-400" />
-                    {mentor.location}
+                  <span className="inline-flex max-w-full items-start gap-1 font-mono text-xs font-medium text-gray-500">
+                    <AppIcon
+                      name="map-pin"
+                      size="xs"
+                      className="mt-0.5 shrink-0 text-slate-400"
+                    />
+                    <span className="min-w-0 break-words">{mentor.location}</span>
                   </span>
                 </div>
 
-                <h3 className="text-base sm:text-lg font-bold text-blue-950 tracking-tight flex items-center gap-2">
-                  <span>{mentor.name}</span>
-                  {isUserVerified(mentor) && <VerifiedBadge user={mentor} size="sm" />}
+                <h3 className="flex min-w-0 items-center gap-2 text-base font-bold tracking-tight text-blue-950 sm:text-lg">
+                  <span className="min-w-0 break-words">{mentor.name}</span>
+                  {isUserVerified(mentor) ? (
+                    <VerifiedBadge user={mentor} size="sm" />
+                  ) : null}
                 </h3>
 
-                <p className="text-xs text-gray-400 font-medium mb-3">
+                <p className="mb-3 text-xs font-medium text-gray-400">
                   {mentor.role}
                 </p>
 
-                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4">
+                <p className="mb-4 text-xs leading-relaxed text-gray-600 sm:text-sm">
                   {mentor.bio}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 mb-5">
+                <div className="mb-5 flex flex-wrap gap-1.5">
                   {(mentor.tags ?? []).map((tag, idx) => (
                     <span
                       key={idx}
-                      className="text-[9px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded"
+                      className="rounded bg-slate-100 px-2 py-0.5 text-[9px] font-medium text-slate-500"
                     >
                       #{tag}
                     </span>
@@ -245,27 +117,24 @@ export default function MentorsGrid({ items }) {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-gray-100 flex items-center justify-between gap-4 mt-auto">
+              <div className="mt-auto flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="min-w-0">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
                     Affiliation
                   </p>
-
-                  <p className="text-xs font-bold text-gray-800 truncate">
-                    {mentor.company}
+                  <p className="truncate text-xs font-bold text-gray-800">
+                    {mentor.company || "Upstart mentor"}
                   </p>
                 </div>
-
-                {/* ✅ redirect to login page */}
                 <button
+                  type="button"
                   onClick={handleBookSession}
-                  className="bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shrink-0 shadow-sm"
+                  className="w-full shrink-0 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-500 sm:w-auto sm:py-2"
                 >
                   Book Session
                 </button>
               </div>
-
-            </div>
+            </article>
           </div>
         ))}
       </Slider>

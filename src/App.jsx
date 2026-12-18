@@ -70,6 +70,17 @@ function RouteSpinner() {
   return <LoadingScreen fullScreen message="Loading Upstart…" />;
 }
 
+/** Landing/header/footer links always open the new page from the top. */
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname, search]);
+
+  return null;
+}
+
 /** Landing home is always `/` — never auto-send users to the dashboard from here. */
 function RootEntry() {
   return <Home />;
@@ -237,6 +248,7 @@ function AppContent() {
 
   return (
     <>
+      <ScrollToTop />
       {!isChromelessPage && <Header />}
 
       <main className="min-h-screen">

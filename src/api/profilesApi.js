@@ -1,6 +1,7 @@
 import API from "./api";
 import { normalizeApiRole, normalizeList } from "./apiUtils";
 import { mapMyProfile, resolveMediaUrl } from "../utils/profileUtils";
+import { resolveVerificationStatus } from "../utils/verificationStatus";
 import { getApiErrorMessage } from "./authApi";
 
 export async function fetchMyProfile() {
@@ -496,8 +497,8 @@ export function mapPublicProfile(dto = {}) {
     profileImageUrl: resolveMediaUrl(
       dto.profileImageUrl ?? dto.avatarUrl ?? dto.profilePictureUrl ?? null
     ),
-    isVerified: Boolean(dto.isVerified ?? dto.IsVerified),
-    verificationStatus: dto.verificationStatus ?? dto.VerificationStatus,
+    isVerified: resolveVerificationStatus(dto) === "Verified",
+    verificationStatus: resolveVerificationStatus(dto),
     averageRating: dto.averageRating ?? dto.rating,
     listings: dto.listings,
     pricing: dto.pricing,

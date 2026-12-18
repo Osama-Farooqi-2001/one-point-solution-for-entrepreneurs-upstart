@@ -58,7 +58,14 @@ export default function MessagesInboxView({ viewParams }) {
   const [myAvatarUrl, setMyAvatarUrl] = useState(null);
   const bottomRef = useRef(null);
   const activeIdRef = useRef(null);
+  const composerRef = useRef(null);
   const loadGen = useRef(0);
+
+  const focusComposer = () => {
+    const el = composerRef.current;
+    if (!el || el.offsetParent === null) return;
+    el.focus();
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -273,6 +280,12 @@ export default function MessagesInboxView({ viewParams }) {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages, messagesLoading, activeId]);
 
+  useEffect(() => {
+    if (!activeId) return undefined;
+    const id = window.requestAnimationFrame(() => focusComposer());
+    return () => window.cancelAnimationFrame(id);
+  }, [activeId, mobileShowChat]);
+
   const selectThread = (id) => {
     setActiveId(id);
     setMobileShowChat(true);
@@ -283,15 +296,19 @@ export default function MessagesInboxView({ viewParams }) {
   const handleSend = async (e) => {
     e.preventDefault();
     const body = draft.trim();
-    if (!body || !activeId || sending) return;
+    if (!body || !activeId || sending) {
+      focusComposer();
+      return;
+    }
     const threadId = activeId;
     setSending(true);
     setSendError("");
+    focusComposer();
     try {
       const msg = await sendThreadMessage(threadId, body);
       if (activeIdRef.current !== threadId) return;
       setMessages((prev) => [...prev, msg]);
-      setDraft("");
+      setDraft((current) => (current.trim() === body ? "" : current));
       setThreads((prev) =>
         prev.map((t) =>
           t.id === threadId
@@ -308,6 +325,7 @@ export default function MessagesInboxView({ viewParams }) {
       });
     } finally {
       setSending(false);
+      window.requestAnimationFrame(() => focusComposer());
     }
   };
 
@@ -316,6 +334,25 @@ export default function MessagesInboxView({ viewParams }) {
       e.preventDefault();
       handleSend(e);
     }
+  };
+
+  const onInboxKeyDown = (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) {
+      return;
+    }
+    if (event.key.length !== 1) return;
+    const target = event.target;
+    if (target === composerRef.current) return;
+    if (
+      target instanceof Element &&
+      target.closest("input, textarea, select, [contenteditable='true']")
+    ) {
+      return;
+    }
+    if (composerRef.current?.offsetParent === null) return;
+    event.preventDefault();
+    setDraft((prev) => (prev + event.key).slice(0, MESSAGE_MAX_LENGTH));
+    focusComposer();
   };
 
   const remaining = MESSAGE_MAX_LENGTH - draft.length;
@@ -331,7 +368,10 @@ export default function MessagesInboxView({ viewParams }) {
       {loading ? (
         <LoadingInline label="Loading inbox…" />
       ) : (
-        <div className="flex h-[calc(100svh-12.5rem)] min-h-[22rem] max-h-[calc(100svh-8rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-[28rem] md:h-[calc(100svh-11rem)]">
+        <div
+          onKeyDown={onInboxKeyDown}
+          className="flex h-[calc(100svh-12.5rem)] min-h-[22rem] max-h-[calc(100svh-8rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:min-h-[28rem] md:h-[calc(100svh-11rem)]"
+        >
           <div
             className={`w-full shrink-0 border-slate-200 md:w-[280px] md:border-r lg:w-[320px] ${
               mobileShowChat ? "hidden md:flex md:flex-col" : "flex flex-col"
@@ -579,10 +619,12 @@ export default function MessagesInboxView({ viewParams }) {
                       Write a message
                     </label>
                     <textarea
+                      ref={composerRef}
                       id="message-composer"
                       value={draft}
                       maxLength={MESSAGE_MAX_LENGTH}
                       rows={1}
+                      autoFocus
                       onChange={(e) => setDraft(e.target.value)}
                       onKeyDown={onComposerKeyDown}
                       placeholder="Write a message…"

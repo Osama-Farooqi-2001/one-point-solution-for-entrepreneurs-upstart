@@ -21,31 +21,23 @@ function readFlag(value) {
  */
 export function resolveVerificationStatus(entity = {}) {
   const raw = String(
-    entity.verificationStatus ?? entity.VerificationStatus ?? entity.status ?? ""
+    entity.verificationStatus ?? entity.VerificationStatus ?? ""
   )
     .trim()
     .toLowerCase();
 
-  if (raw === "verified" || raw === "approved") {
-    return VERIFICATION_STATUS.VERIFIED;
-  }
-  if (raw === "rejected" || raw === "denied") {
+  const isRejected = readFlag(entity.isRejected ?? entity.IsRejected);
+  const isVerified = readFlag(
+    entity.isVerified ?? entity.IsVerified ?? entity.verified
+  );
+
+  if (isRejected === true || raw === "rejected" || raw === "denied") {
     return VERIFICATION_STATUS.REJECTED;
   }
-  if (raw === "unverified" || raw === "pending" || raw === "submitted" || raw === "under_review") {
-    // Explicit unverified/pending — still check rejection flag first
-    const rejectedExplicit = readFlag(entity.isRejected ?? entity.IsRejected);
-    if (rejectedExplicit === true) return VERIFICATION_STATUS.REJECTED;
-    if (raw === "unverified" || raw === "pending" || raw === "submitted" || raw === "under_review") {
-      return VERIFICATION_STATUS.UNVERIFIED;
-    }
+  // Account approval wins over a document workflow of Pending or Submitted.
+  if (isVerified === true || raw === "verified" || raw === "approved") {
+    return VERIFICATION_STATUS.VERIFIED;
   }
-
-  const isRejected = readFlag(entity.isRejected ?? entity.IsRejected);
-  const isVerified = readFlag(entity.isVerified ?? entity.IsVerified);
-
-  if (isRejected === true) return VERIFICATION_STATUS.REJECTED;
-  if (isVerified === true && isRejected !== true) return VERIFICATION_STATUS.VERIFIED;
   return VERIFICATION_STATUS.UNVERIFIED;
 }
 

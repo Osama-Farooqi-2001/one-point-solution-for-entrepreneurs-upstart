@@ -71,6 +71,13 @@ export default function YutaChatDrawer({
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
   const listRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const focusComposer = () => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.focus();
+  };
 
   const navCtx = useDashboardNavigationContext();
   const navigateToView = navigateToViewProp || navCtx?.navigateToView;
@@ -106,6 +113,36 @@ export default function YutaChatDrawer({
     listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [messages, open, busy]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const id = window.requestAnimationFrame(() => focusComposer());
+
+    const onKeyDown = (event) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) {
+        return;
+      }
+      if (event.key.length !== 1) return;
+      const target = event.target;
+      if (target === inputRef.current) return;
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select, [contenteditable='true']")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      setInput((prev) => (prev + event.key).slice(0, 1000));
+      focusComposer();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   const openProfile = (userId) => {
     if (!userId) return;
     navigateToView?.(VIEW_KEYS.PUBLIC_PROFILE, { userId: String(userId) });
@@ -115,7 +152,10 @@ export default function YutaChatDrawer({
   const send = async (e) => {
     e?.preventDefault?.();
     const text = input.trim();
-    if (!text || busy) return;
+    if (!text || busy) {
+      focusComposer();
+      return;
+    }
 
     const userMsg = {
       id: `u-${Date.now()}`,
@@ -138,6 +178,7 @@ export default function YutaChatDrawer({
         },
       ]);
       setInput("");
+      focusComposer();
       return;
     }
 
@@ -159,6 +200,7 @@ export default function YutaChatDrawer({
     ]);
     setInput("");
     setBusy(true);
+    focusComposer();
 
     try {
       const data = await sendYutaMessage({ message: text, history });
@@ -207,6 +249,7 @@ export default function YutaChatDrawer({
       );
     } finally {
       setBusy(false);
+      window.requestAnimationFrame(() => focusComposer());
     }
   };
 
@@ -237,7 +280,7 @@ export default function YutaChatDrawer({
             onClick={() => setOpen(false)}
           />
           <aside
-            className="relative flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl animate-in slide-in-from-right"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-slate-200 bg-white shadow-2xl animate-in slide-in-from-right"
             role="dialog"
             aria-label="Yuta AI assistant"
           >
@@ -354,13 +397,15 @@ export default function YutaChatDrawer({
             <form onSubmit={send} className="border-t border-slate-200 p-3">
               <div className="flex gap-2">
                 <input
+                  ref={inputRef}
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  disabled={busy}
                   maxLength={1000}
+                  autoFocus
+                  aria-label="Message"
                   placeholder="Ask about mentors, pricing, budget…"
-                  className="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0a66c2] focus:outline-none focus:ring-1 focus:ring-[#0a66c2] disabled:opacity-60"
+                  className="min-w-0 flex-1 rounded-full border border-slate-300 px-4 py-2.5 text-sm focus:border-[#0a66c2] focus:outline-none focus:ring-1 focus:ring-[#0a66c2]"
                 />
                 <button
                   type="submit"

@@ -61,10 +61,12 @@ function formatMoney(amount) {
   return `PKR ${n.toLocaleString("en-PK")}`;
 }
 
-function localTodayYmd() {
-  const d = new Date();
+/** Tomorrow in Pakistan time. Today is never a bookable session day. */
+function pktTomorrowYmd() {
+  const pkt = new Date(Date.now() + 5 * 60 * 60 * 1000);
+  pkt.setUTCDate(pkt.getUTCDate() + 1);
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${pkt.getUTCFullYear()}-${pad(pkt.getUTCMonth() + 1)}-${pad(pkt.getUTCDate())}`;
 }
 
 function ProgressBar({ stepIndex, steps = STEPS }) {
@@ -141,7 +143,7 @@ export default function MentorBookingModal({
     ? Number(packageCredit?.totalSessions ?? 0) || 0
     : Number(selectedPackage?.sessions ?? 0) || 0;
   const remainingSessions = Number(packageCredit?.remainingSessions ?? 0) || 0;
-  const minDate = useMemo(() => localTodayYmd(), []);
+  const minDate = useMemo(() => pktTomorrowYmd(), []);
   const selectedPayment =
     PAYMENT_OPTIONS.find((p) => p.value === paymentMethod) ?? PAYMENT_OPTIONS[0];
 
@@ -498,14 +500,15 @@ export default function MentorBookingModal({
                     value={date}
                     min={minDate}
                     onChange={(e) => {
-                      setDate(e.target.value);
+                      const next = e.target.value;
+                      setDate(!next || next < minDate ? minDate : next);
                       setTime("");
                       setError("");
                     }}
                     className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                   <p className="text-xs text-slate-500">
-                    6 slots per day · 45-minute sessions · times in PKT
+                    Booking starts tomorrow. Today is not available. 6 slots per day · 45-minute sessions · times in PKT
                   </p>
                 </div>
               )}

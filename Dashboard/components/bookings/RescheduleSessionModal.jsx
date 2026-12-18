@@ -7,10 +7,18 @@ import {
 import { getApiErrorMessage } from "../../../src/api/authApi";
 import AppIcon from "../../../src/components/ui/AppIcon";
 
-function localTodayYmd() {
-  const d = new Date();
+/** Tomorrow in Pakistan time. Today is never a bookable session day. */
+function pktTomorrowYmd() {
+  const pkt = new Date(Date.now() + 5 * 60 * 60 * 1000);
+  pkt.setUTCDate(pkt.getUTCDate() + 1);
   const pad = (n) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return `${pkt.getUTCFullYear()}-${pad(pkt.getUTCMonth() + 1)}-${pad(pkt.getUTCDate())}`;
+}
+
+function notBeforeTomorrow(ymd) {
+  const min = pktTomorrowYmd();
+  if (!ymd || ymd < min) return min;
+  return ymd;
 }
 
 function formatTimeLabel(time24) {
@@ -34,7 +42,7 @@ export default function RescheduleSessionModal({
   onRescheduled,
 }) {
   const mentorUserId = booking?.mentorUserId;
-  const [date, setDate] = useState(localTodayYmd());
+  const [date, setDate] = useState(pktTomorrowYmd);
   const [slots, setSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [selectedUtc, setSelectedUtc] = useState(null);
@@ -44,7 +52,7 @@ export default function RescheduleSessionModal({
 
   useEffect(() => {
     if (!open || !booking) return;
-    setDate(booking.localDate || booking.date || localTodayYmd());
+    setDate(notBeforeTomorrow(booking.localDate || booking.date));
     setSelectedUtc(null);
     setReason("");
     setError("");
@@ -152,9 +160,9 @@ export default function RescheduleSessionModal({
               New date
               <input
                 type="date"
-                min={localTodayYmd()}
+                min={pktTomorrowYmd()}
                 value={date}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => setDate(notBeforeTomorrow(e.target.value))}
                 className="mt-1.5 h-11 w-full rounded-xl border border-slate-300 px-3 text-sm font-medium normal-case text-slate-900 focus:border-[#0a66c2] focus:outline-none focus:ring-1 focus:ring-[#0a66c2]"
               />
             </label>

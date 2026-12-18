@@ -39,6 +39,9 @@ export default function OtpVerification() {
   const [sessionId, setSessionId] = useState(searchParams.get("sessionId") ?? "");
   const purpose = searchParams.get("purpose") ?? "signup";
   const isResetFlow = purpose === "reset-password";
+  const issuedAt = Number(location.state?.otpIssuedAt);
+  const justIssued =
+    Number.isFinite(issuedAt) && Date.now() - issuedAt < 2 * 60 * 1000;
 
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
   const [loading, setLoading] = useState(false);
@@ -47,14 +50,14 @@ export default function OtpVerification() {
   const [success, setSuccess] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS);
   const [expiresAt, setExpiresAt] = useState(() =>
-    email ? ensureOtpExpiry(email, purpose, searchParams.get("sessionId") ?? "") : null
+    email
+      ? ensureOtpExpiry(email, purpose, searchParams.get("sessionId") ?? "", {
+          forceReset: justIssued,
+        })
+      : null
   );
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
-    getOtpRemainingSeconds(
-      email
-        ? ensureOtpExpiry(email, purpose, searchParams.get("sessionId") ?? "")
-        : null
-    )
+    getOtpRemainingSeconds(expiresAt)
   );
 
   const inputRefs = useRef([]);
@@ -63,10 +66,12 @@ export default function OtpVerification() {
   // Resume / start 10-minute window when email/session is available (no reset on remount).
   useEffect(() => {
     if (!email) return;
-    const nextExpiry = ensureOtpExpiry(email, purpose, sessionId);
+    const nextExpiry = ensureOtpExpiry(email, purpose, sessionId, {
+      forceReset: justIssued,
+    });
     setExpiresAt(nextExpiry);
     setRemainingSeconds(getOtpRemainingSeconds(nextExpiry));
-  }, [email, purpose, sessionId]);
+  }, [email, purpose, sessionId, justIssued]);
 
   // Single interval for OTP validity countdown.
   useEffect(() => {

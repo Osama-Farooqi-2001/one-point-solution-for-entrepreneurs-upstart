@@ -240,7 +240,14 @@ export async function fetchCurrentUser() {
 export async function requestPasswordReset(email) {
   const trimmed = email.trim();
   const response = await API.post("/auth/forgot-password", { email: trimmed });
-  return response.data;
+  const data = response.data ?? {};
+  return {
+    ...data,
+    sessionId: data.sessionId ?? data.SessionId ?? null,
+    email: data.email ?? data.Email ?? trimmed,
+    otpSent: data.otpSent ?? data.OtpSent,
+    success: data.success ?? data.Success,
+  };
 }
 
 /** Signup or password-reset OTP verification. */

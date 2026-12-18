@@ -41,7 +41,7 @@ export default function ForgotPassword() {
 
       navigate(`/verify-otp?${params.toString()}`, {
         replace: true,
-        state: authLinkState(location),
+        state: { ...authLinkState(location), otpIssuedAt: Date.now() },
       });
     } catch (err) {
       setError(

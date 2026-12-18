@@ -32,12 +32,12 @@ export function writeOtpExpiresAt(email, purpose, sessionId, expiresAt) {
   }
 }
 
-/** Start or resume a 10-minute OTP window (does not restart on remount if still valid). */
+/** Start or resume a 10-minute OTP window. An already-expired saved time starts a new window. */
 export function ensureOtpExpiry(email, purpose, sessionId, { forceReset = false } = {}) {
   const now = Date.now();
   if (!forceReset) {
     const existing = readOtpExpiresAt(email, purpose, sessionId);
-    if (existing != null) return existing;
+    if (existing != null && existing > now) return existing;
   }
   const expiresAt = now + OTP_VALIDITY_SECONDS * 1000;
   writeOtpExpiresAt(email, purpose, sessionId, expiresAt);

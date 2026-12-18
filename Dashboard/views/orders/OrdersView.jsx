@@ -287,7 +287,7 @@ export default function OrdersView({ navigateToView, auth }) {
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                      <tr className="data-grid-head border-b border-slate-200 text-[11px] uppercase tracking-[0.08em]">
                         <th className="px-4 py-3.5 font-semibold sm:px-5">Order</th>
                         <th className="px-4 py-3.5 font-semibold">Items</th>
                         <th className="px-4 py-3.5 font-semibold">Total</th>
@@ -304,7 +304,7 @@ export default function OrdersView({ navigateToView, auth }) {
                         const title = orderTitle(order);
                         const canReceive = order.isOutForDelivery && !order.isReceived;
                         return (
-                          <tr key={order.id} className="transition hover:bg-[#f5f9fd]">
+                          <tr key={order.id} className="data-grid-row">
                             <td className="px-4 py-4 align-middle sm:px-5">
                               <button
                                 type="button"

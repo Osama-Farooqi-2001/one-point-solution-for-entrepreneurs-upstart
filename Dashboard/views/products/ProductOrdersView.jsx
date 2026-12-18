@@ -279,7 +279,7 @@ export default function ProductOrdersView({ navigateToView, auth }) {
           ) : null}
 
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-slate-100 bg-[linear-gradient(90deg,#f8fbff_0%,#ffffff_55%)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="data-grid-toolbar flex flex-col gap-3 border-b border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div>
                 <p className="text-sm font-semibold text-slate-900">
                   {isAdmin ? "All marketplace orders" : "Your sales"}
@@ -325,7 +325,7 @@ export default function ProductOrdersView({ navigateToView, auth }) {
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/90 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                  <tr className="data-grid-head border-b border-slate-200 text-[11px] uppercase tracking-[0.08em]">
                     <th className="px-4 py-3.5 font-semibold sm:px-5">Order</th>
                     <th className="px-4 py-3.5 font-semibold">Buyer</th>
                     {isAdmin ? (
@@ -350,7 +350,7 @@ export default function ProductOrdersView({ navigateToView, auth }) {
 
                     if (isAdmin) {
                       return (
-                        <tr key={order.id} className="transition hover:bg-[#f5f9fd]">
+                        <tr key={order.id} className="data-grid-row">
                           <td className="px-4 py-3.5 align-middle sm:px-5">
                             <button
                               type="button"
@@ -407,7 +407,7 @@ export default function ProductOrdersView({ navigateToView, auth }) {
                     }
 
                     return (
-                      <tr key={order.id} className="group transition hover:bg-[#f5f9fd]">
+                      <tr key={order.id} className="data-grid-row group">
                         <td className="px-4 py-4 align-middle sm:px-5">
                           <p className="font-mono text-xs font-bold text-[#0a66c2]">
                             {orderLabel(order)}

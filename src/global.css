@@ -570,3 +570,40 @@ body {
 .platform-shell[data-theme="dark"] tr.stock-alert-row:hover {
   background-color: rgba(127, 29, 29, 0.48) !important;
 }
+
+/* Data grid: header + row hover (light + dark) */
+.data-grid-toolbar {
+  background: linear-gradient(90deg, #f8fbff 0%, #ffffff 55%);
+}
+
+.platform-shell[data-theme="dark"] .data-grid-toolbar {
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 55%) !important;
+}
+
+.data-grid-head {
+  background-color: rgba(248, 250, 252, 0.9);
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+.platform-shell[data-theme="dark"] .data-grid-head {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #94a3b8 !important;
+}
+
+.data-grid-row {
+  transition: background-color 0.15s ease;
+}
+
+.data-grid-row:hover {
+  background-color: #f5f9fd;
+}
+
+.platform-shell[data-theme="dark"] .data-grid-row:hover {
+  background-color: rgba(51, 65, 85, 0.72) !important;
+}
+
+.platform-shell[data-theme="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #334155;
+}

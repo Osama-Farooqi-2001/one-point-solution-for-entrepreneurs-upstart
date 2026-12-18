@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "http://upstartsolution.runasp.net/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "http://upstartsolution.runasp.net/uploads/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "http://upstartsolution.runasp.net/media/:path*"
+    },
+    {
+      "source": "/files/:path*",
+      "destination": "http://upstartsolution.runasp.net/files/:path*"
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

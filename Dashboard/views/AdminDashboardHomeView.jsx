@@ -794,12 +794,8 @@ export default function AdminDashboardHomeView({
   const greeting =
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
-  const opsQueueTotal =
-    (ops.pendingProducts ?? 0) + (ops.paymentReviews ?? 0) + (ops.lowStock ?? 0);
+  const opsQueueTotal = (ops.paymentReviews ?? 0) + (ops.lowStock ?? 0);
   const attentionLines = [];
-  if ((ops.pendingProducts ?? 0) > 0) {
-    attentionLines.push(`${fmt(ops.pendingProducts)} product approval${ops.pendingProducts === 1 ? "" : "s"}`);
-  }
   if ((ops.paymentReviews ?? 0) > 0) {
     attentionLines.push(`${fmt(ops.paymentReviews)} payment review${ops.paymentReviews === 1 ? "" : "s"}`);
   }
@@ -900,15 +896,6 @@ export default function AdminDashboardHomeView({
             >
               Browse users
             </button>
-            {(ops.pendingProducts ?? 0) > 0 ? (
-              <button
-                type="button"
-                onClick={() => onNavigate?.("/products/approvals")}
-                className="w-full rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
-              >
-                Product approvals
-              </button>
-            ) : null}
           </div>
         </div>
       </section>
@@ -993,38 +980,32 @@ export default function AdminDashboardHomeView({
           </Panel>
 
           <Panel>
-            <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
                   <AppIcon name="store" size="sm" className="text-slate-500" />
-                  Marketplace pulse
+                  Marketplace ops
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  Catalog health, bookings mix, and featured sellers
-                </p>
+                <p className="mt-0.5 text-sm text-slate-500">Queues that need admin action</p>
               </div>
-              <p className="text-sm tabular-nums text-slate-400">
-                {fmt(ops.bestSellers)} best sellers · {fmt(s.totalBookings)} bookings
-              </p>
+              <div className="flex flex-wrap gap-2 text-[11px] font-semibold tabular-nums text-slate-500">
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
+                  {fmt(ops.bestSellers)} best sellers
+                </span>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
+                  {fmt(s.totalBookings)} bookings
+                </span>
+              </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
                 {
-                  label: "Product approvals",
-                  value: ops.pendingProducts,
-                  icon: "package",
-                  path: "/products/approvals",
-                  tone: "text-blue-700",
-                  hint: "Awaiting catalog review",
-                },
-                {
-                  label: "Payment reviews",
+                  label: "Payments",
                   value: ops.paymentReviews,
                   icon: "shopping-cart",
                   path: "/products/orders",
                   tone: "text-amber-700",
-                  hint: "IBFT proofs to decide",
                 },
                 {
                   label: "Low stock",
@@ -1032,124 +1013,124 @@ export default function AdminDashboardHomeView({
                   icon: "alert-triangle",
                   path: "/products/inventory",
                   tone: "text-slate-900",
-                  hint: "Inventory thresholds hit",
                 },
               ].map((card) => (
                 <button
                   key={card.path}
                   type="button"
                   onClick={() => onNavigate?.(card.path)}
-                  className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 text-left transition hover:border-slate-300 hover:bg-white"
+                  className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-left transition hover:border-slate-300 hover:bg-white"
                 >
-                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                    <AppIcon name={card.icon} size="xs" className="text-slate-400" />
-                    {card.label}
-                  </p>
-                  <p className={`mt-2 text-2xl font-semibold tabular-nums ${card.tone}`}>
-                    {fmt(card.value)}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">{card.hint}</p>
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200">
+                    <AppIcon name={card.icon} size="sm" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                      {card.label}
+                    </span>
+                    <span className={`block text-xl font-semibold tabular-nums ${card.tone}`}>
+                      {fmt(card.value)}
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>
 
-            <div className="mt-5 grid gap-5 border-t border-slate-100 pt-4 lg:grid-cols-2">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  Bookings by status
-                </p>
-                {ops.bookingBreakdown.length > 0 ? (
-                  <div className="mt-3 space-y-2.5">
-                    {(() => {
-                      const max = Math.max(...ops.bookingBreakdown.map((b) => b.total), 1);
-                      return ops.bookingBreakdown.map((b) => (
+            <div className="mt-4 min-w-0 border-t border-slate-100 pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Bookings by status
+              </p>
+              {ops.bookingBreakdown.length > 0 ? (
+                <div className="mt-3 space-y-2">
+                  {(() => {
+                    const bookingTotal = ops.bookingBreakdown.reduce(
+                      (sum, b) => sum + (Number(b.total) || 0),
+                      0
+                    );
+                    const max = Math.max(...ops.bookingBreakdown.map((b) => b.total), 1);
+                    return ops.bookingBreakdown.map((b) => {
+                      const share =
+                        bookingTotal > 0
+                          ? Math.round((Number(b.total) / bookingTotal) * 100)
+                          : 0;
+                      return (
                         <div key={b.status} className="min-w-0">
                           <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
                             <span className="truncate capitalize text-slate-700">{b.status}</span>
                             <span className="shrink-0 tabular-nums text-slate-500">
                               {fmt(b.total)}
+                              <span className="ml-1.5 text-slate-400">{share}%</span>
                             </span>
                           </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                             <div
                               className="h-full rounded-full bg-[#0a66c2]"
                               style={{
-                                width: `${Math.max(Math.round((b.total / max) * 100), b.total > 0 ? 8 : 0)}%`,
+                                width: `${Math.max(
+                                  Math.round((b.total / max) * 100),
+                                  b.total > 0 ? 6 : 0
+                                )}%`,
                               }}
                             />
                           </div>
                         </div>
-                      ));
-                    })()}
-                  </div>
-                ) : (
-                  <p className="mt-3 text-sm text-slate-400">No booking activity in the last 90 days.</p>
-                )}
-              </div>
-
-              <div className="min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                    Featured products
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate?.("/marketplace")}
-                    className="text-xs font-semibold text-blue-700 hover:text-blue-800"
-                  >
-                    Open marketplace
-                  </button>
+                      );
+                    });
+                  })()}
                 </div>
-                {ops.topBestSellers?.length ? (
-                  <ul className="mt-3 divide-y divide-slate-100">
-                    {ops.topBestSellers.map((item, index) => (
-                      <li key={item.id ?? `${item.name}-${index}`} className="flex items-center gap-3 py-2.5">
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold tabular-nums text-slate-600">
-                          {index + 1}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-slate-900">{item.name}</p>
-                          <p className="truncate text-xs text-slate-500">
-                            {item.vendorName}
-                            {item.isBestSeller ? " · Best seller" : ""}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-xs tabular-nums text-slate-500">
-                          {fmt(item.soldQuantity)} sold
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-sm text-slate-400">No catalog products to rank yet.</p>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <span>
-                <span className="font-semibold tabular-nums text-slate-800">
-                  {fmt(ops.newUsers90d)}
-                </span>{" "}
-                new users (90d)
-              </span>
-              <span>
-                <span className="font-semibold tabular-nums text-slate-800">
-                  {fmt(s.totalNotifications)}
-                </span>{" "}
-                notices sent
-              </span>
-              <span>
-                <span className="font-semibold tabular-nums text-slate-800">
-                  {fmt(s.totalBookmarks)}
-                </span>{" "}
-                saves
-              </span>
+              ) : (
+                <p className="mt-2 text-sm text-slate-400">No booking activity in the last 90 days.</p>
+              )}
             </div>
           </Panel>
         </div>
 
         <div className="flex flex-col gap-5 lg:col-span-5">
+          <Panel>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+                  <AppIcon name="package" size="sm" className="text-slate-500" />
+                  Featured products
+                </h3>
+                <p className="mt-0.5 text-sm text-slate-500">Top catalog movers</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate?.("/marketplace")}
+                className="shrink-0 text-xs font-semibold text-blue-700 hover:text-blue-800"
+              >
+                Marketplace
+              </button>
+            </div>
+            {ops.topBestSellers?.length ? (
+              <ul className="divide-y divide-slate-100">
+                {ops.topBestSellers.map((item, index) => (
+                  <li
+                    key={item.id ?? `${item.name}-${index}`}
+                    className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                  >
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold tabular-nums text-slate-600">
+                      {index + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-slate-900">{item.name}</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {item.vendorName}
+                        {item.isBestSeller ? " · Best seller" : ""}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs tabular-nums text-slate-500">
+                      {fmt(item.soldQuantity)} sold
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-400">No catalog products to rank yet.</p>
+            )}
+          </Panel>
+
           <Panel>
             <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
               <AppIcon name="users" size="xs" className="text-slate-400" />
@@ -1209,6 +1190,20 @@ export default function AdminDashboardHomeView({
                 onClick={() => onNavigate?.("/reports/users")}
               />
             </div>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <span>
+                <span className="font-semibold tabular-nums text-slate-800">
+                  {fmt(s.totalNotifications)}
+                </span>{" "}
+                notices sent
+              </span>
+              <span>
+                <span className="font-semibold tabular-nums text-slate-800">
+                  {fmt(s.totalBookmarks)}
+                </span>{" "}
+                saves
+              </span>
+            </div>
           </Panel>
 
           <Panel>
@@ -1228,14 +1223,6 @@ export default function AdminDashboardHomeView({
                   icon: "shield-check",
                   count: pending,
                   tone: "bg-blue-50 text-blue-800",
-                },
-                {
-                  title: "Product approvals",
-                  desc: "Catalog submissions to review",
-                  path: "/products/approvals",
-                  icon: "package",
-                  count: ops.pendingProducts,
-                  tone: "bg-sky-50 text-sky-800",
                 },
                 {
                   title: "Payment reviews",

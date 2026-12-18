@@ -505,3 +505,53 @@ body {
 .platform-shell[data-theme="dark"] .dash-metric-divider {
   background-color: rgba(148, 163, 184, 0.28) !important;
 }
+
+/*
+ * Sidebar: keep the light-mode layout; only retint surfaces in dark mode.
+ * (Do not switch to the alternate "dark tone" sidebar markup.)
+ */
+.platform-shell[data-theme="dark"] .dash-sidebar {
+  background: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .border-slate-200,
+.platform-shell[data-theme="dark"] .dash-sidebar .border-slate-200\/80 {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .bg-white,
+.platform-shell[data-theme="dark"] .dash-sidebar .bg-white\/95 {
+  background-color: #1e293b !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .hover\:bg-white:hover {
+  background-color: #1e293b !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-900,
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-700,
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-500,
+.platform-shell[data-theme="dark"] .dash-sidebar .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .bg-slate-900 {
+  background-color: #0f172a !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .hover\:bg-slate-800:hover {
+  background-color: #1e293b !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-sidebar .ring-slate-200\/80 {
+  --tw-ring-color: rgba(148, 163, 184, 0.28) !important;
+}

@@ -41,8 +41,7 @@ function NavColumn({
   onToggleCollapse,
   className = "",
 }) {
-  const { isDark } = usePlatformTheme();
-  const tone = isDark ? "dark" : "light";
+  // Always use the light sidebar layout; dark mode only retints it (see .dash-sidebar CSS).
   const navigateAndClose = (path) => {
     onNavigate(path);
     onRequestClose?.();
@@ -52,14 +51,10 @@ function NavColumn({
 
   return (
     <aside
-      className={`flex h-full min-h-0 flex-col border-r transition-[width] duration-200 ease-out ${
-        isDark ? "border-slate-700 bg-slate-950" : "border-slate-200 bg-slate-50/95"
-      } ${className}`}
+      className={`dash-sidebar flex h-full min-h-0 flex-col border-r border-slate-200 bg-slate-50/95 transition-[width] duration-200 ease-out ${className}`}
     >
       <div
-        className={`flex shrink-0 border-b ${
-          isDark ? "border-slate-700" : "border-slate-200"
-        } ${
+        className={`flex shrink-0 border-b border-slate-200 ${
           collapsed
             ? "flex-col items-center gap-2 px-2 py-3"
             : "items-start justify-between gap-2 px-3 py-4 sm:px-4 sm:py-5"
@@ -72,9 +67,7 @@ function NavColumn({
               if (collapsed) onToggleCollapse?.();
               else onNavigate("/dashboard");
             }}
-            className={`rounded-xl p-1 transition ${
-              isDark ? "hover:bg-slate-800" : "hover:bg-white"
-            }`}
+            className="rounded-xl p-1 transition hover:bg-white"
             title={collapsed ? "Expand navigation" : "Go to dashboard"}
             aria-label={collapsed ? "Expand navigation" : "Go to dashboard"}
           >
@@ -85,11 +78,7 @@ function NavColumn({
             />
           </button>
           {!collapsed && (
-            <p
-              className={`mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] ${
-                isDark ? "text-slate-500" : "text-slate-400"
-              }`}
-            >
+            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
               {label}
             </p>
           )}
@@ -100,11 +89,7 @@ function NavColumn({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
-                isDark
-                  ? "border-slate-600 bg-slate-800 text-slate-300 hover:border-blue-400 hover:text-blue-300"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700"
-              }`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-blue-300 hover:text-blue-700"
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               title={collapsed ? "Expand navigation" : "Collapse navigation"}
             >
@@ -116,11 +101,7 @@ function NavColumn({
             <button
               type="button"
               onClick={onRequestClose}
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border lg:hidden ${
-                isDark
-                  ? "border-slate-600 bg-slate-800 text-slate-300"
-                  : "border-slate-200 bg-white text-slate-600"
-              }`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 lg:hidden"
               aria-label="Close navigation"
             >
               <AppIcon name="x" size="sm" />
@@ -136,7 +117,7 @@ function NavColumn({
         onNavigate={navigateAndClose}
         unreadNotifications={unreadNotifications}
         favoritesCount={favoritesCount}
-        tone={tone}
+        tone="light"
         collapsed={collapsed}
       />
 
@@ -147,7 +128,7 @@ function NavColumn({
         roleLoading={auth.roleLoading}
         profileImageUrl={auth.profileImageUrl}
         onLogout={auth.handleLogout}
-        tone={tone}
+        tone="light"
         collapsed={collapsed}
       />
     </aside>

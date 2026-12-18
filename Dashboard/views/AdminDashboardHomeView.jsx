@@ -7,6 +7,7 @@ import { fetchOrdersForPaymentReview } from "../../src/api/ordersApi";
 import { fetchLowStockProducts } from "../../src/api/vendorProductsApi";
 import { fetchMarketplaceProducts } from "../../src/api/marketplaceApi";
 import { normalizeList } from "../../src/api/apiUtils";
+import { usePlatformTheme } from "../components/theme/ThemeProvider";
 
 function fmt(value, fallback = "0") {
   if (value === null || value === undefined) return fallback;
@@ -61,7 +62,9 @@ const ROLE_ROWS = [
     key: "totalEntrepreneurs",
     icon: "rocket",
     tone: "bg-[#080c1b]",
+    toneDark: "bg-sky-400",
     fill: "#080c1b",
+    fillDark: "#7dd3fc",
   },
   {
     label: "Mentors",
@@ -69,7 +72,9 @@ const ROLE_ROWS = [
     key: "totalMentors",
     icon: "graduation-cap",
     tone: "bg-slate-700",
+    toneDark: "bg-slate-400",
     fill: "#334155",
+    fillDark: "#94a3b8",
   },
   {
     label: "Vendors",
@@ -77,7 +82,9 @@ const ROLE_ROWS = [
     key: "totalVendors",
     icon: "store",
     tone: "bg-blue-600",
+    toneDark: "bg-blue-400",
     fill: "#2563eb",
+    fillDark: "#60a5fa",
   },
   {
     label: "Marketing",
@@ -85,7 +92,9 @@ const ROLE_ROWS = [
     key: "totalMarketing",
     icon: "megaphone",
     tone: "bg-slate-500",
+    toneDark: "bg-violet-400",
     fill: "#64748b",
+    fillDark: "#a78bfa",
   },
   {
     label: "Couriers",
@@ -93,7 +102,9 @@ const ROLE_ROWS = [
     key: "totalCouriers",
     icon: "truck",
     tone: "bg-slate-300",
+    toneDark: "bg-teal-400",
     fill: "#94a3b8",
+    fillDark: "#2dd4bf",
   },
 ];
 
@@ -104,9 +115,11 @@ const CHART_TYPES = [
   { id: "table", label: "Table" },
 ];
 
-function roleValues(stats) {
+function roleValues(stats, isDark = false) {
   return ROLE_ROWS.map((row) => ({
     ...row,
+    tone: isDark ? row.toneDark || row.tone : row.tone,
+    fill: isDark ? row.fillDark || row.fill : row.fill,
     value: Number(stats?.[row.key] ?? 0) || 0,
   }));
 }
@@ -120,8 +133,8 @@ function RoleEmptyNote({ total }) {
   );
 }
 
-function RoleBarChart({ stats, total }) {
-  const rows = roleValues(stats);
+function RoleBarChart({ stats, total, isDark = false }) {
+  const rows = roleValues(stats, isDark);
   const values = rows.map((r) => r.value);
   const max = Math.max(...values, 1);
   const width = 480;
@@ -134,6 +147,9 @@ function RoleBarChart({ stats, total }) {
   const chartH = height - padT - padB;
   const gap = 14;
   const barW = (chartW - gap * (ROLE_ROWS.length - 1)) / ROLE_ROWS.length;
+  const grid = isDark ? "#334155" : "#e2e8f0";
+  const valueFill = isDark ? "#e2e8f0" : "#334155";
+  const labelFill = isDark ? "#94a3b8" : "#64748b";
 
   return (
     <div className="w-full overflow-hidden">
@@ -153,14 +169,14 @@ function RoleBarChart({ stats, total }) {
                 x2={width - padR}
                 y1={y}
                 y2={y}
-                stroke="#e2e8f0"
+                stroke={grid}
                 strokeWidth="1"
               />
               <text
                 x={padL - 6}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-slate-400"
+                fill={labelFill}
                 style={{ fontSize: 9 }}
               >
                 {tick}
@@ -194,7 +210,7 @@ function RoleBarChart({ stats, total }) {
                   x={x + barW / 2}
                   y={y - 5}
                   textAnchor="middle"
-                  className="fill-slate-700"
+                  fill={valueFill}
                   style={{ fontSize: 10, fontWeight: 600 }}
                 >
                   {fmt(value)}
@@ -204,7 +220,7 @@ function RoleBarChart({ stats, total }) {
                 x={x + barW / 2}
                 y={height - 12}
                 textAnchor="middle"
-                className="fill-slate-500"
+                fill={labelFill}
                 style={{ fontSize: 10 }}
               >
                 {row.short}
@@ -218,8 +234,8 @@ function RoleBarChart({ stats, total }) {
   );
 }
 
-function RoleDonutChart({ stats, total }) {
-  const rows = roleValues(stats);
+function RoleDonutChart({ stats, total, isDark = false }) {
+  const rows = roleValues(stats, isDark);
   const safeTotal = Math.max(total, 1);
   const size = 180;
   const cx = size / 2;
@@ -228,6 +244,9 @@ function RoleDonutChart({ stats, total }) {
   const stroke = 22;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
+  const track = isDark ? "#334155" : "#e2e8f0";
+  const centerFill = isDark ? "#f1f5f9" : "#0f172a";
+  const subFill = isDark ? "#94a3b8" : "#94a3b8";
 
   return (
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -243,7 +262,7 @@ function RoleDonutChart({ stats, total }) {
             cy={cy}
             r={radius}
             fill="none"
-            stroke="#e2e8f0"
+            stroke={track}
             strokeWidth={stroke}
           />
           {rows.map((row) => {
@@ -278,7 +297,7 @@ function RoleDonutChart({ stats, total }) {
             x={cx}
             y={cy - 4}
             textAnchor="middle"
-            className="fill-slate-900"
+            fill={centerFill}
             style={{ fontSize: 22, fontWeight: 700 }}
           >
             {fmt(total)}
@@ -287,7 +306,7 @@ function RoleDonutChart({ stats, total }) {
             x={cx}
             y={cy + 14}
             textAnchor="middle"
-            className="fill-slate-400"
+            fill={subFill}
             style={{ fontSize: 10, fontWeight: 600 }}
           >
             accounts
@@ -317,8 +336,8 @@ function RoleDonutChart({ stats, total }) {
   );
 }
 
-function RoleHorizontalChart({ stats, total }) {
-  const rows = roleValues(stats);
+function RoleHorizontalChart({ stats, total, isDark = false }) {
+  const rows = roleValues(stats, isDark);
   const max = Math.max(...rows.map((r) => r.value), 1);
 
   return (
@@ -355,8 +374,8 @@ function RoleHorizontalChart({ stats, total }) {
   );
 }
 
-function RoleTableChart({ stats, total }) {
-  const rows = roleValues(stats);
+function RoleTableChart({ stats, total, isDark = false }) {
+  const rows = roleValues(stats, isDark);
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200">
       <table className="w-full min-w-0 text-left text-sm">
@@ -398,17 +417,17 @@ function RoleTableChart({ stats, total }) {
   );
 }
 
-function RoleDistributionChart({ stats, total, chartType }) {
+function RoleDistributionChart({ stats, total, chartType, isDark = false }) {
   return (
     <div className="min-w-0">
       {chartType === "donut" ? (
-        <RoleDonutChart stats={stats} total={total} />
+        <RoleDonutChart stats={stats} total={total} isDark={isDark} />
       ) : chartType === "horizontal" ? (
-        <RoleHorizontalChart stats={stats} total={total} />
+        <RoleHorizontalChart stats={stats} total={total} isDark={isDark} />
       ) : chartType === "table" ? (
-        <RoleTableChart stats={stats} total={total} />
+        <RoleTableChart stats={stats} total={total} isDark={isDark} />
       ) : (
-        <RoleBarChart stats={stats} total={total} />
+        <RoleBarChart stats={stats} total={total} isDark={isDark} />
       )}
       {chartType === "donut" ? <RoleEmptyNote total={total} /> : null}
     </div>
@@ -450,11 +469,7 @@ async function fetchPendingProductCount() {
 
 function Panel({ children, className = "" }) {
   return (
-    <section
-      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}
-    >
-      {children}
-    </section>
+    <section className={`dash-panel p-5 sm:p-6 ${className}`}>{children}</section>
   );
 }
 
@@ -464,6 +479,7 @@ export default function AdminDashboardHomeView({
   onNavigate,
   navigateToView,
 }) {
+  const { isDark } = usePlatformTheme();
   const s = stats ?? {};
   const activeUsers = s.activeUsers ?? s.totalUsers ?? 0;
   const pending = s.pendingVerifications ?? 0;
@@ -471,6 +487,7 @@ export default function AdminDashboardHomeView({
   const rejectedUsers = s.rejectedUsers ?? 0;
   const unverifiedUsers = s.unverifiedUsers ?? pending;
   const roleTotal = ROLE_ROWS.reduce((sum, row) => sum + (s[row.key] ?? 0), 0);
+  const themedRoles = roleValues(s, isDark);
   const [ops, setOps] = useState(EMPTY_OPS);
   const [roleChartType, setRoleChartType] = useState("bar");
 
@@ -601,7 +618,7 @@ export default function AdminDashboardHomeView({
               {fmt(activeUsers)}
             </p>
           </div>
-          <div className="hidden h-12 w-px bg-slate-200 sm:block" aria-hidden="true" />
+          <div className="dash-metric-divider hidden h-12 w-px bg-slate-200 sm:block" aria-hidden="true" />
           <div>
             <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
               <AppIcon name="shield-check" size="xs" className="text-slate-400" />
@@ -611,7 +628,7 @@ export default function AdminDashboardHomeView({
               {fmt(pending)}
             </p>
           </div>
-          <div className="hidden h-12 w-px bg-slate-200 lg:block" aria-hidden="true" />
+          <div className="dash-metric-divider hidden h-12 w-px bg-slate-200 lg:block" aria-hidden="true" />
           <div className="col-span-2 sm:col-span-1">
             <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-400 sm:text-[11px]">
               <AppIcon name="package" size="xs" className="text-slate-400" />
@@ -624,9 +641,9 @@ export default function AdminDashboardHomeView({
         </div>
       </header>
 
-      <section className="relative overflow-hidden rounded-2xl bg-[#080c1b] text-white">
+      <section className="dash-hero">
         <div
-          className="pointer-events-none absolute inset-0 opacity-40"
+          className="dash-hero-glow pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
               "radial-gradient(600px 280px at 15% 20%, rgba(37,99,235,0.45), transparent 60%)",
@@ -698,12 +715,12 @@ export default function AdminDashboardHomeView({
               <p className="text-sm tabular-nums text-slate-400">{fmt(roleTotal)} total</p>
             </div>
             <div className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-              {ROLE_ROWS.map((row) => (
+              {themedRoles.map((row) => (
                 <RoleRow
                   key={row.key}
                   label={row.label}
                   icon={row.icon}
-                  count={s[row.key]}
+                  count={row.value}
                   total={roleTotal}
                   tone={row.tone}
                 />
@@ -755,6 +772,7 @@ export default function AdminDashboardHomeView({
               stats={s}
               total={roleTotal}
               chartType={roleChartType}
+              isDark={isDark}
             />
           </Panel>
 

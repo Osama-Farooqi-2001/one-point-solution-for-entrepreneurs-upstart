@@ -19,41 +19,35 @@ import { isAdminRole } from "../../constants/roles";
 
 const PAGE_SIZE = 15;
 
-const GREEN = "bg-emerald-50 text-emerald-800 ring-emerald-200/80";
-const AMBER = "bg-amber-50 text-amber-900 ring-amber-200/80";
-const RED = "bg-red-50 text-red-700 ring-red-200/80";
-const SLATE = "bg-slate-100 text-slate-700 ring-slate-200/80";
-const BLUE = "bg-[#e8f1fb] text-[#0a66c2] ring-[#c9daf0]";
-
-const STATUS_CLASS = {
-  pending: SLATE,
-  pendingpayment: AMBER,
-  processing: AMBER,
-  proofuploaded: BLUE,
-  pendingapproval: BLUE,
-  approved: GREEN,
-  paid: GREEN,
-  outfordelivery: BLUE,
-  completed: GREEN,
-  delivered: GREEN,
-  rejected: RED,
-  cancelled: RED,
-  canceled: RED,
+const STATUS_TONE = {
+  pending: "slate",
+  pendingpayment: "amber",
+  processing: "amber",
+  proofuploaded: "blue",
+  pendingapproval: "blue",
+  approved: "green",
+  paid: "green",
+  outfordelivery: "blue",
+  completed: "green",
+  delivered: "green",
+  rejected: "red",
+  cancelled: "red",
+  canceled: "red",
 };
 
-const PAYMENT_CLASS = {
-  paid: GREEN,
-  approved: GREEN,
-  pending: SLATE,
-  pendingpayment: AMBER,
-  pendingproof: AMBER,
-  proofuploaded: BLUE,
-  pendingapproval: BLUE,
-  pendingreview: BLUE,
-  pendingverification: BLUE,
-  checkoutstarted: BLUE,
-  rejected: RED,
-  refunded: SLATE,
+const PAYMENT_TONE = {
+  paid: "green",
+  approved: "green",
+  pending: "slate",
+  pendingpayment: "amber",
+  pendingproof: "amber",
+  proofuploaded: "blue",
+  pendingapproval: "blue",
+  pendingreview: "blue",
+  pendingverification: "blue",
+  checkoutstarted: "blue",
+  rejected: "red",
+  refunded: "slate",
 };
 
 const STATUS_FILTERS = [
@@ -72,14 +66,18 @@ function statusKey(value) {
     .replace(/[\s_-]+/g, "");
 }
 
-function Chip({ children, className = "" }) {
+function Chip({ children, tone = "slate" }) {
   return (
-    <span
-      className={`inline-flex max-w-full items-center truncate rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${className}`}
-    >
-      {children}
-    </span>
+    <span className={`tone-chip tone-chip--${tone}`}>{children}</span>
   );
+}
+
+function statusTone(value) {
+  return STATUS_TONE[statusKey(value)] || "slate";
+}
+
+function paymentTone(value) {
+  return PAYMENT_TONE[statusKey(value)] || "slate";
 }
 
 function formatMoney(currency, total) {
@@ -220,16 +218,7 @@ export default function ProductOrdersView({ navigateToView, auth }) {
     });
   }, [orders, filter, search]);
 
-  const summary = useMemo(() => {
-    const total = orders.length;
-    const review = orders.filter(needsReview).length;
-    const shipping = orders.filter((o) => statusKey(o.status) === "outfordelivery").length;
-    const paid = orders.filter((o) => {
-      const p = statusKey(o.paymentStatus);
-      return p === "paid" || p === "approved";
-    }).length;
-    return { total, review, shipping, paid };
-  }, [orders]);
+  const reviewCount = useMemo(() => orders.filter(needsReview).length, [orders]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageOrders = useMemo(() => {
@@ -273,43 +262,19 @@ export default function ProductOrdersView({ navigateToView, auth }) {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {[
-              { label: "All orders", value: summary.total, icon: "package" },
-              { label: "Needs review", value: summary.review, icon: "clock" },
-              { label: "Out for delivery", value: summary.shipping, icon: "truck" },
-              { label: "Paid", value: summary.paid, icon: "circle-dollar-sign" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
-              >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#e8f1fb] text-[#0a66c2]">
-                  <AppIcon name={stat.icon} size="sm" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    {stat.label}
-                  </p>
-                  <p className="text-xl font-bold tabular-nums text-slate-900">{stat.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {summary.review > 0 ? (
+          {reviewCount > 0 ? (
             <button
               type="button"
               onClick={() => setFilter("needs-review")}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left text-sm text-amber-950 transition hover:bg-amber-100"
+              className="tone-banner-amber flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm transition"
             >
               <span>
                 <span className="font-semibold">
-                  {summary.review} order{summary.review === 1 ? "" : "s"} awaiting payment approval
+                  {reviewCount} order{reviewCount === 1 ? "" : "s"} awaiting payment approval
                 </span>
-                <span className="text-amber-800/80"> — open the order to decide</span>
+                <span className="opacity-80"> — open the order to decide</span>
               </span>
-              <AppIcon name="chevron-right" size="sm" className="shrink-0 text-amber-700" />
+              <AppIcon name="chevron-right" size="sm" className="shrink-0 opacity-80" />
             </button>
           ) : null}
 
@@ -426,18 +391,12 @@ export default function ProductOrdersView({ navigateToView, auth }) {
                             </p>
                           </td>
                           <td className="px-4 py-3.5 align-middle">
-                            <Chip className={STATUS_CLASS[statusKey(order.status)] ?? SLATE}>
+                            <Chip tone={statusTone(order.status)}>
                               {orderStatusLabel(order.status)}
                             </Chip>
                           </td>
                           <td className="px-4 py-3.5 align-middle">
-                            <Chip
-                              className={
-                                review
-                                  ? BLUE
-                                  : PAYMENT_CLASS[statusKey(order.paymentStatus)] ?? SLATE
-                              }
-                            >
+                            <Chip tone={review ? "blue" : paymentTone(order.paymentStatus)}>
                               {review
                                 ? "Needs approval"
                                 : paymentStatusLabel(order.paymentStatus)}
@@ -490,18 +449,12 @@ export default function ProductOrdersView({ navigateToView, auth }) {
                           </p>
                         </td>
                         <td className="px-4 py-4 align-middle">
-                          <Chip className={STATUS_CLASS[statusKey(order.status)] ?? SLATE}>
+                          <Chip tone={statusTone(order.status)}>
                             {orderStatusLabel(order.status)}
                           </Chip>
                         </td>
                         <td className="px-4 py-4 align-middle">
-                          <Chip
-                            className={
-                              review
-                                ? BLUE
-                                : PAYMENT_CLASS[statusKey(order.paymentStatus)] ?? SLATE
-                            }
-                          >
+                          <Chip tone={review ? "blue" : paymentTone(order.paymentStatus)}>
                             {review
                               ? "Needs approval"
                               : paymentStatusLabel(order.paymentStatus)}

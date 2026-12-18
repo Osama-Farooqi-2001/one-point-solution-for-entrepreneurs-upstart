@@ -15,11 +15,7 @@ function fmt(value, fallback = "0") {
 
 function Panel({ children, className = "" }) {
   return (
-    <section
-      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}
-    >
-      {children}
-    </section>
+    <section className={`dash-panel p-5 sm:p-6 ${className}`}>{children}</section>
   );
 }
 
@@ -79,9 +75,9 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
         </div>
       </header>
 
-      <section className="relative overflow-hidden rounded-2xl bg-[#080c1b] text-white">
+      <section className="dash-hero">
         <div
-          className="pointer-events-none absolute inset-0 opacity-40"
+          className="dash-hero-glow pointer-events-none absolute inset-0 opacity-40"
           style={{
             background:
               "radial-gradient(600px 280px at 15% 20%, rgba(37,99,235,0.45), transparent 60%)",

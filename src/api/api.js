@@ -1,11 +1,27 @@
 import axios from "axios";
 
-const apiRoot = import.meta.env.VITE_API_URL
-  ? `${String(import.meta.env.VITE_API_URL).replace(/\/$/, "")}/api`
-  : "/api";
+/**
+ * Prefer same-origin /api in the browser so HTTPS Vercel can proxy to MonsterASP.
+ * Direct http:// API URLs from an https:// page are blocked as mixed content.
+ */
+function resolveApiRoot() {
+  const configured = import.meta.env.VITE_API_URL
+    ? String(import.meta.env.VITE_API_URL).replace(/\/$/, "")
+    : "";
+  if (!configured) return "/api";
+
+  const isBrowser = typeof window !== "undefined";
+  const pageIsHttps = isBrowser && window.location.protocol === "https:";
+  const apiIsHttp = /^http:\/\//i.test(configured);
+  if (pageIsHttps && apiIsHttp) {
+    return "/api";
+  }
+
+  return `${configured}/api`;
+}
 
 const API = axios.create({
-  baseURL: apiRoot,
+  baseURL: resolveApiRoot(),
   headers: {
     "Content-Type": "application/json",
   },

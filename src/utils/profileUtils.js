@@ -18,28 +18,43 @@ const apiHost =
   configuredApiHost ||
   (import.meta.env.DEV ? "http://localhost:5185" : "");
 
-/** Turn relative API media paths into absolute URLs when needed. */
+function isBackendMediaPath(pathname = "") {
+  return (
+    pathname.startsWith("/uploads/") ||
+    pathname.startsWith("/media/") ||
+    pathname.startsWith("/files/")
+  );
+}
+
+/**
+ * Turn relative API media paths into usable URLs.
+ * Absolute http://upstartsolution.runasp.net/uploads/... links are rewritten to
+ * same-origin /uploads/... so HTTPS Vercel can proxy them (mixed content safe).
+ */
 export function resolveMediaUrl(url) {
   if (!url || typeof url !== "string") return null;
   const trimmed = url.trim();
   if (!trimmed) return null;
-  if (
-    /^https?:\/\//i.test(trimmed) ||
-    trimmed.startsWith("data:") ||
-    trimmed.startsWith("blob:")
-  ) {
+  if (trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
+    return trimmed;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const absolute = new URL(trimmed);
+      if (isBackendMediaPath(absolute.pathname)) {
+        return `${absolute.pathname}${absolute.search || ""}`;
+      }
+    } catch {
+      /* keep original */
+    }
     return trimmed;
   }
   // Frontend public assets stay on the app origin (e.g. /images/upstart-logo.png).
   if (trimmed.startsWith("/images/")) {
     return trimmed;
   }
-  // Uploaded media: keep same-origin paths so the Vite /uploads proxy works in dev.
-  if (
-    trimmed.startsWith("/uploads/") ||
-    trimmed.startsWith("/media/") ||
-    trimmed.startsWith("/files/")
-  ) {
+  // Uploaded media: keep same-origin paths so Vite / Vercel proxies can serve them.
+  if (isBackendMediaPath(trimmed)) {
     return trimmed;
   }
   // Absolute path on API host (e.g. /api/files/x.jpg)
@@ -47,10 +62,15 @@ export function resolveMediaUrl(url) {
     return apiHost ? `${apiHost}${trimmed}` : trimmed;
   }
   // Relative storage key (e.g. uploads/avatars/x.jpg)
-  if (apiHost) {
-    return `${apiHost}/${trimmed.replace(/^\.\//, "")}`;
+  const normalized = trimmed.replace(/^\.\//, "");
+  const asPath = normalized.startsWith("/") ? normalized : `/${normalized}`;
+  if (isBackendMediaPath(asPath)) {
+    return asPath;
   }
-  return `/${trimmed.replace(/^\.\//, "")}`;
+  if (apiHost) {
+    return `${apiHost}/${normalized}`;
+  }
+  return asPath;
 }
 
 function firstMediaUrl(...candidates) {

@@ -127,9 +127,63 @@ function roleValues(stats, isDark = false) {
 function RoleEmptyNote({ total }) {
   if (total > 0) return null;
   return (
-    <p className="mt-1 text-center text-xs text-slate-400">
+    <p className="mt-2 text-center text-xs text-slate-400">
       No role counts yet — chart will fill as users join.
     </p>
+  );
+}
+
+function roleAnalytics(rows, total) {
+  const ranked = [...rows].sort((a, b) => b.value - a.value);
+  const activeRoles = rows.filter((r) => r.value > 0).length;
+  const top = ranked[0] || null;
+  const topShare = total > 0 && top ? Math.round((top.value / total) * 100) : 0;
+  const avg = total > 0 ? total / Math.max(rows.length, 1) : 0;
+  return { ranked, activeRoles, top, topShare, avg };
+}
+
+function RoleInsightsStrip({ rows, total }) {
+  const { activeRoles, top, topShare, avg } = roleAnalytics(rows, total);
+  const cards = [
+    {
+      label: "Largest role",
+      value: top?.value ? top.short : "—",
+      detail: top?.value ? `${fmt(top.value)} users · ${topShare}%` : "No data",
+    },
+    {
+      label: "Concentration",
+      value: `${topShare}%`,
+      detail: "Share held by top role",
+    },
+    {
+      label: "Active roles",
+      value: `${activeRoles}/${rows.length}`,
+      detail: "Roles with ≥1 account",
+    },
+    {
+      label: "Avg / role",
+      value: avg ? avg.toFixed(1) : "0",
+      detail: `Across ${rows.length} role types`,
+    },
+  ];
+
+  return (
+    <div className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
+      {cards.map((card) => (
+        <div
+          key={card.label}
+          className="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-2.5"
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+            {card.label}
+          </p>
+          <p className="mt-1 text-sm font-semibold tabular-nums tracking-tight text-slate-900 sm:text-base">
+            {card.value}
+          </p>
+          <p className="mt-0.5 text-[11px] text-slate-500">{card.detail}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -137,29 +191,31 @@ function RoleBarChart({ stats, total, isDark = false }) {
   const rows = roleValues(stats, isDark);
   const values = rows.map((r) => r.value);
   const max = Math.max(...values, 1);
-  const width = 480;
-  const height = 168;
-  const padL = 28;
-  const padR = 12;
-  const padT = 18;
-  const padB = 36;
+  const width = 560;
+  const height = 236;
+  const padL = 36;
+  const padR = 16;
+  const padT = 28;
+  const padB = 48;
   const chartW = width - padL - padR;
   const chartH = height - padT - padB;
-  const gap = 14;
+  const gap = 16;
   const barW = (chartW - gap * (ROLE_ROWS.length - 1)) / ROLE_ROWS.length;
   const grid = isDark ? "#334155" : "#e2e8f0";
-  const valueFill = isDark ? "#e2e8f0" : "#334155";
+  const valueFill = isDark ? "#f1f5f9" : "#0f172a";
   const labelFill = isDark ? "#94a3b8" : "#64748b";
+  const mutedFill = isDark ? "#64748b" : "#94a3b8";
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
 
   return (
     <div className="w-full overflow-hidden">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-40 w-full sm:h-44"
+        className="h-52 w-full sm:h-56"
         role="img"
-        aria-label="Users by role bar chart"
+        aria-label="Users by role bar chart with counts and share"
       >
-        {[0, 0.5, 1].map((t) => {
+        {ticks.map((t) => {
           const y = padT + chartH * (1 - t);
           const tick = Math.round(max * t);
           return (
@@ -171,13 +227,14 @@ function RoleBarChart({ stats, total, isDark = false }) {
                 y2={y}
                 stroke={grid}
                 strokeWidth="1"
+                strokeDasharray={t === 0 || t === 1 ? "0" : "4 4"}
               />
               <text
-                x={padL - 6}
+                x={padL - 8}
                 y={y + 3}
                 textAnchor="end"
                 fill={labelFill}
-                style={{ fontSize: 9 }}
+                style={{ fontSize: 10, fontWeight: 600 }}
               >
                 {tick}
               </text>
@@ -187,6 +244,7 @@ function RoleBarChart({ stats, total, isDark = false }) {
 
         {rows.map((row, i) => {
           const value = row.value;
+          const share = total > 0 ? Math.round((value / total) * 100) : 0;
           const h = (value / max) * chartH;
           const x = padL + i * (barW + gap);
           const y = padT + chartH - h;
@@ -196,39 +254,79 @@ function RoleBarChart({ stats, total, isDark = false }) {
                 x={x}
                 y={y}
                 width={barW}
-                height={Math.max(h, value > 0 ? 3 : 0)}
-                rx="6"
+                height={Math.max(h, value > 0 ? 4 : 0)}
+                rx="7"
                 fill={row.fill}
-                opacity={value > 0 ? 0.95 : 0.25}
+                opacity={value > 0 ? 1 : 0.22}
               >
                 <title>
-                  {row.label}: {value}
+                  {row.label}: {fmt(value)} users ({share}% of directory)
                 </title>
               </rect>
-              {value > 0 && (
-                <text
-                  x={x + barW / 2}
-                  y={y - 5}
-                  textAnchor="middle"
-                  fill={valueFill}
-                  style={{ fontSize: 10, fontWeight: 600 }}
-                >
-                  {fmt(value)}
-                </text>
-              )}
               <text
                 x={x + barW / 2}
-                y={height - 12}
+                y={value > 0 ? y - 14 : padT + chartH - 14}
+                textAnchor="middle"
+                fill={valueFill}
+                style={{ fontSize: 12, fontWeight: 700 }}
+              >
+                {fmt(value)}
+              </text>
+              <text
+                x={x + barW / 2}
+                y={value > 0 ? y - 2 : padT + chartH - 2}
+                textAnchor="middle"
+                fill={mutedFill}
+                style={{ fontSize: 9, fontWeight: 600 }}
+              >
+                {share}%
+              </text>
+              <text
+                x={x + barW / 2}
+                y={height - 22}
                 textAnchor="middle"
                 fill={labelFill}
-                style={{ fontSize: 10 }}
+                style={{ fontSize: 11, fontWeight: 600 }}
               >
                 {row.short}
+              </text>
+              <text
+                x={x + barW / 2}
+                y={height - 8}
+                textAnchor="middle"
+                fill={mutedFill}
+                style={{ fontSize: 9 }}
+              >
+                {row.label === row.short ? "role" : "segment"}
               </text>
             </g>
           );
         })}
       </svg>
+
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-5">
+        {rows.map((row) => {
+          const share = total > 0 ? Math.round((row.value / total) * 100) : 0;
+          return (
+            <div
+              key={row.key}
+              className="flex items-center gap-2 rounded-lg border border-slate-200/70 px-2.5 py-2"
+            >
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: row.fill }}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-semibold text-slate-700">{row.label}</p>
+                <p className="tabular-nums text-[10px] text-slate-500">
+                  {fmt(row.value)} · {share}%
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
       <RoleEmptyNote total={total} />
     </div>
   );
@@ -236,24 +334,25 @@ function RoleBarChart({ stats, total, isDark = false }) {
 
 function RoleDonutChart({ stats, total, isDark = false }) {
   const rows = roleValues(stats, isDark);
+  const { ranked } = roleAnalytics(rows, total);
   const safeTotal = Math.max(total, 1);
-  const size = 180;
+  const size = 220;
   const cx = size / 2;
   const cy = size / 2;
-  const radius = 62;
-  const stroke = 22;
+  const radius = 72;
+  const stroke = 28;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
   const track = isDark ? "#334155" : "#e2e8f0";
-  const centerFill = isDark ? "#f1f5f9" : "#0f172a";
-  const subFill = isDark ? "#94a3b8" : "#94a3b8";
+  const centerFill = isDark ? "#f8fafc" : "#0f172a";
+  const subFill = isDark ? "#94a3b8" : "#64748b";
 
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="relative shrink-0">
+    <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-stretch lg:justify-between lg:gap-8">
+      <div className="relative shrink-0 self-center">
         <svg
           viewBox={`0 0 ${size} ${size}`}
-          className="h-40 w-40 sm:h-44 sm:w-44"
+          className="h-52 w-52 sm:h-56 sm:w-56"
           role="img"
           aria-label="Users by role donut chart"
         >
@@ -283,10 +382,10 @@ function RoleDonutChart({ stats, total, isDark = false }) {
                 strokeDashoffset={-offset}
                 strokeLinecap="butt"
                 transform={`rotate(-90 ${cx} ${cy})`}
-                opacity={value > 0 ? 0.95 : 0}
+                opacity={value > 0 ? 1 : 0}
               >
                 <title>
-                  {row.label}: {value}
+                  {row.label}: {fmt(value)} ({Math.round(portion * 100)}%)
                 </title>
               </circle>
             );
@@ -295,39 +394,75 @@ function RoleDonutChart({ stats, total, isDark = false }) {
           })}
           <text
             x={cx}
-            y={cy - 4}
+            y={cy - 8}
             textAnchor="middle"
             fill={centerFill}
-            style={{ fontSize: 22, fontWeight: 700 }}
+            style={{ fontSize: 28, fontWeight: 700 }}
           >
             {fmt(total)}
           </text>
           <text
             x={cx}
-            y={cy + 14}
+            y={cy + 12}
             textAnchor="middle"
             fill={subFill}
-            style={{ fontSize: 10, fontWeight: 600 }}
+            style={{ fontSize: 11, fontWeight: 600 }}
           >
-            accounts
+            total accounts
+          </text>
+          <text
+            x={cx}
+            y={cy + 28}
+            textAnchor="middle"
+            fill={subFill}
+            style={{ fontSize: 9 }}
+          >
+            live directory
           </text>
         </svg>
       </div>
-      <ul className="grid w-full min-w-0 grid-cols-1 gap-2 sm:max-w-xs">
-        {rows.map((row) => {
-          const pct = total > 0 ? Math.round((row.value / total) * 100) : 0;
+
+      <ul className="grid w-full min-w-0 flex-1 grid-cols-1 gap-2.5">
+        {ranked.map((row, index) => {
+          const pct = total > 0 ? (row.value / total) * 100 : 0;
+          const pctRounded = Math.round(pct);
           return (
-            <li key={row.key} className="flex items-center gap-2.5 text-sm">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: row.fill }}
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate text-slate-700">{row.label}</span>
-              <span className="shrink-0 tabular-nums text-slate-500">
-                {fmt(row.value)}
-                <span className="ml-1 text-slate-400">· {pct}%</span>
-              </span>
+            <li
+              key={row.key}
+              className="rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-2.5"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold tabular-nums text-slate-500">
+                  {index + 1}
+                </span>
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: row.fill }}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="truncate text-sm font-semibold text-slate-800">{row.label}</p>
+                    <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                      {fmt(row.value)}
+                    </p>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2">
+                    <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200/80">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(pct, row.value > 0 ? 3 : 0)}%`,
+                          backgroundColor: row.fill,
+                        }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-[11px] font-semibold tabular-nums text-slate-500">
+                      {pctRounded}%
+                    </span>
+                  </div>
+                </div>
+              </div>
             </li>
           );
         })}
@@ -338,37 +473,64 @@ function RoleDonutChart({ stats, total, isDark = false }) {
 
 function RoleHorizontalChart({ stats, total, isDark = false }) {
   const rows = roleValues(stats, isDark);
+  const { ranked, avg } = roleAnalytics(rows, total);
   const max = Math.max(...rows.map((r) => r.value), 1);
 
   return (
-    <div className="space-y-3">
-      {rows.map((row) => {
-        const pct = Math.round((row.value / max) * 100);
+    <div className="space-y-3.5">
+      {ranked.map((row, index) => {
+        const pctOfMax = Math.round((row.value / max) * 100);
         const share = total > 0 ? Math.round((row.value / total) * 100) : 0;
+        const vsAvg = avg > 0 ? row.value - avg : 0;
+        const vsAvgLabel =
+          Math.abs(vsAvg) < 0.05
+            ? "at average"
+            : vsAvg > 0
+              ? `+${vsAvg.toFixed(1)} vs avg`
+              : `${vsAvg.toFixed(1)} vs avg`;
         return (
-          <div key={row.key} className="min-w-0">
-            <div className="mb-1 flex items-baseline justify-between gap-2">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-medium text-slate-700">
+          <div
+            key={row.key}
+            className="rounded-xl border border-slate-200/80 bg-slate-50/40 px-3 py-3"
+          >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-800">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-bold tabular-nums text-slate-500">
+                  {index + 1}
+                </span>
                 <AppIcon name={row.icon} size="xs" className="shrink-0 text-slate-400" />
                 <span className="truncate">{row.label}</span>
               </span>
-              <span className="shrink-0 text-xs tabular-nums text-slate-500 sm:text-sm">
-                {fmt(row.value)}
-                <span className="ml-1 text-slate-400">· {share}%</span>
-              </span>
+              <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                <span className="font-semibold text-slate-900">{fmt(row.value)} users</span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                  {share}% share
+                </span>
+                <span className="text-slate-500">{vsAvgLabel}</span>
+              </div>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="relative h-3 overflow-hidden rounded-full bg-slate-200/70">
               <div
-                className="h-full rounded-full transition-[width] duration-700 ease-out"
+                className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out"
                 style={{
-                  width: `${Math.max(pct, row.value > 0 ? 6 : 0)}%`,
+                  width: `${Math.max(pctOfMax, row.value > 0 ? 6 : 0)}%`,
                   backgroundColor: row.fill,
                 }}
               />
+              {avg > 0 ? (
+                <span
+                  className="absolute inset-y-0 w-px bg-slate-500/70"
+                  style={{ left: `${Math.min(100, (avg / max) * 100)}%` }}
+                  title={`Directory average (${avg.toFixed(1)})`}
+                />
+              ) : null}
             </div>
           </div>
         );
       })}
+      <p className="text-[11px] text-slate-400">
+        Vertical marker = average users per role ({avg ? avg.toFixed(1) : "0"}).
+      </p>
       <RoleEmptyNote total={total} />
     </div>
   );
@@ -376,50 +538,102 @@ function RoleHorizontalChart({ stats, total, isDark = false }) {
 
 function RoleTableChart({ stats, total, isDark = false }) {
   const rows = roleValues(stats, isDark);
+  const { ranked, avg } = roleAnalytics(rows, total);
+  const max = Math.max(...rows.map((r) => r.value), 1);
+
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200">
-      <table className="w-full min-w-0 text-left text-sm">
-        <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-          <tr>
-            <th className="px-3 py-2.5">Role</th>
-            <th className="px-3 py-2.5 text-right">Users</th>
-            <th className="px-3 py-2.5 text-right">Share</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {rows.map((row) => {
-            const share = total > 0 ? Math.round((row.value / total) * 100) : 0;
-            return (
-              <tr key={row.key} className="bg-white">
-                <td className="px-3 py-2.5">
-                  <span className="inline-flex items-center gap-2 font-medium text-slate-800">
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: row.fill }}
-                      aria-hidden="true"
-                    />
-                    {row.label}
-                  </span>
-                </td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-slate-900">
-                  {fmt(row.value)}
-                </td>
-                <td className="px-3 py-2.5 text-right tabular-nums text-slate-500">
-                  {share}%
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            <tr>
+              <th className="px-3 py-2.5">#</th>
+              <th className="px-3 py-2.5">Role</th>
+              <th className="px-3 py-2.5 text-right">Users</th>
+              <th className="px-3 py-2.5 text-right">Share</th>
+              <th className="px-3 py-2.5 text-right">vs Avg</th>
+              <th className="min-w-[7rem] px-3 py-2.5">Distribution</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {ranked.map((row, index) => {
+              const share = total > 0 ? (row.value / total) * 100 : 0;
+              const vsAvg = avg > 0 ? row.value - avg : 0;
+              const barPct = Math.round((row.value / max) * 100);
+              return (
+                <tr key={row.key} className="bg-white hover:bg-slate-50/80">
+                  <td className="px-3 py-2.5 tabular-nums text-slate-400">{index + 1}</td>
+                  <td className="px-3 py-2.5">
+                    <span className="inline-flex items-center gap-2 font-medium text-slate-800">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: row.fill }}
+                        aria-hidden="true"
+                      />
+                      <AppIcon name={row.icon} size="xs" className="text-slate-400" />
+                      {row.label}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                    {fmt(row.value)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-slate-600">
+                    {share.toFixed(1)}%
+                  </td>
+                  <td
+                    className={`px-3 py-2.5 text-right tabular-nums ${
+                      vsAvg > 0.05
+                        ? "text-emerald-700"
+                        : vsAvg < -0.05
+                          ? "text-amber-700"
+                          : "text-slate-500"
+                    }`}
+                  >
+                    {vsAvg > 0.05 ? "+" : ""}
+                    {vsAvg.toFixed(1)}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(barPct, row.value > 0 ? 4 : 0)}%`,
+                          backgroundColor: row.fill,
+                        }}
+                      />
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot className="border-t border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
+            <tr>
+              <td className="px-3 py-2.5" colSpan={2}>
+                Directory total
+              </td>
+              <td className="px-3 py-2.5 text-right tabular-nums text-slate-900">
+                {fmt(total)}
+              </td>
+              <td className="px-3 py-2.5 text-right tabular-nums">100%</td>
+              <td className="px-3 py-2.5 text-right tabular-nums text-slate-500">
+                avg {avg.toFixed(1)}
+              </td>
+              <td className="px-3 py-2.5" />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
       <RoleEmptyNote total={total} />
     </div>
   );
 }
 
 function RoleDistributionChart({ stats, total, chartType, isDark = false }) {
+  const rows = roleValues(stats, isDark);
   return (
     <div className="min-w-0">
+      <RoleInsightsStrip rows={rows} total={total} />
       {chartType === "donut" ? (
         <RoleDonutChart stats={stats} total={total} isDark={isDark} />
       ) : chartType === "horizontal" ? (
@@ -736,11 +950,13 @@ export default function AdminDashboardHomeView({
                   Role distribution
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Visual breakdown of users by role
+                  Admin analytics — counts, share %, concentration, and ranking by role
                 </p>
               </div>
               <div className="flex flex-col items-stretch gap-2 sm:items-end">
-                <p className="text-sm tabular-nums text-slate-400">{fmt(roleTotal)} accounts</p>
+                <p className="text-sm font-semibold tabular-nums text-slate-500">
+                  {fmt(roleTotal)} accounts in directory
+                </p>
                 <div
                   className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5"
                   role="tablist"

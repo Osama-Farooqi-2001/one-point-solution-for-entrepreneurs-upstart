@@ -288,13 +288,16 @@ body {
 }
 
 .platform-shell[data-theme="dark"] :is(
+  .text-slate-950,
   .text-slate-900,
   .text-slate-800,
+  .text-gray-950,
   .text-gray-900,
   .text-gray-800,
+  .text-zinc-950,
   .text-zinc-900
 ):not(.tone-chip) {
-  color: #f1f5f9 !important;
+  color: #f8fafc !important;
 }
 
 .platform-shell[data-theme="dark"] :is(

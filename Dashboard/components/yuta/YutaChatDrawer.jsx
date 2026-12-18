@@ -25,25 +25,34 @@ function YutaTypingDots() {
   );
 }
 
+function isProductMatch(m) {
+  const source = String(m?.sourceType ?? m?.SourceType ?? "").toLowerCase();
+  const kind = String(m?.kind ?? m?.Kind ?? "").toLowerCase();
+  return source === "product" || Boolean(m?.productId) || kind === "product";
+}
+
 function normalizeMatches(raw) {
   if (!Array.isArray(raw)) return [];
   return raw
     .map((m) => {
       if (!m || typeof m !== "object") return null;
-      const userId = m.userId ?? m.recordId ?? m.id;
-      if (!userId) return null;
+      const recordId = m.recordId ?? m.productId ?? m.userId ?? m.id;
+      if (!recordId) return null;
+      const product = isProductMatch(m);
       return {
         ...m,
-        userId: String(userId),
-        recordId: String(m.recordId ?? userId),
+        sourceType: product ? "Product" : m.sourceType ?? m.SourceType ?? null,
+        productId: product ? String(m.productId ?? recordId) : null,
+        userId: product ? null : String(m.userId ?? recordId),
+        recordId: String(m.recordId ?? recordId),
         displayName: m.displayName ?? m.title ?? m.name,
         niche: m.niche,
-        bio: m.bio,
+        bio: m.bio ?? m.summary,
         profileImageUrl: m.profileImageUrl,
         startingPrice: m.startingPrice,
         currency: m.currency,
         packagesSummary: m.packagesSummary,
-        role: m.role,
+        role: product ? "Product" : m.role,
       };
     })
     .filter(Boolean);
@@ -143,7 +152,15 @@ export default function YutaChatDrawer({
     };
   }, [open]);
 
-  const openProfile = (userId) => {
+  const openMatch = (id, match) => {
+    if (isProductMatch(match) || match?.sourceType === "Product") {
+      const productId = match?.productId ?? match?.recordId ?? id;
+      if (!productId) return;
+      navigateToView?.(VIEW_KEYS.PRODUCTS_DETAIL, { productId: String(productId) });
+      setOpen(false);
+      return;
+    }
+    const userId = match?.userId ?? id;
     if (!userId) return;
     navigateToView?.(VIEW_KEYS.PUBLIC_PROFILE, { userId: String(userId) });
     setOpen(false);
@@ -382,9 +399,9 @@ export default function YutaChatDrawer({
                       <div className="ml-10 space-y-2">
                         {cards.map((match) => (
                           <YutaMatchCard
-                            key={match.userId || match.recordId}
+                            key={match.productId || match.userId || match.recordId}
                             match={match}
-                            onOpen={openProfile}
+                            onOpen={openMatch}
                           />
                         ))}
                       </div>

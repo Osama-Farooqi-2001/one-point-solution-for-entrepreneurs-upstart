@@ -234,3 +234,129 @@ body {
     opacity: 0.7;
   }
 }
+
+/*
+ * Platform-only dark theme (dashboard shell).
+ * Scoped to .platform-shell — landing, auth, and invoice PDFs are unaffected.
+ */
+.platform-shell[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e2e8f0;
+}
+
+.platform-shell[data-theme="dark"] .platform-main {
+  color: #e2e8f0;
+}
+
+.platform-shell[data-theme="dark"] .saas-card {
+  border-color: #334155;
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+.platform-shell[data-theme="dark"] .saas-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* Remap common light utility surfaces inside the signed-in shell */
+.platform-shell[data-theme="dark"] :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/80,
+  .bg-slate-50,
+  .bg-slate-50\/95,
+  .bg-slate-100,
+  .bg-gray-50,
+  .bg-gray-100
+) {
+  background-color: #1e293b !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .bg-slate-50\/80,
+  .bg-blue-50,
+  .bg-blue-50\/60,
+  .bg-blue-50\/40,
+  .bg-indigo-50,
+  .bg-sky-50,
+  .bg-emerald-50,
+  .bg-amber-50,
+  .bg-rose-50
+) {
+  background-color: #0f172a !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .border-slate-200,
+  .border-slate-200\/80,
+  .border-slate-100,
+  .border-gray-200,
+  .border-gray-100,
+  .border-blue-100,
+  .border-blue-200
+) {
+  border-color: #334155 !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .text-slate-900,
+  .text-slate-800,
+  .text-gray-900,
+  .text-gray-800,
+  .text-zinc-900
+) {
+  color: #f1f5f9 !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .text-slate-700,
+  .text-slate-600,
+  .text-gray-700,
+  .text-gray-600
+) {
+  color: #cbd5e1 !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .text-slate-500,
+  .text-slate-400,
+  .text-gray-500,
+  .text-gray-400
+) {
+  color: #94a3b8 !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  .placeholder\:text-slate-400::placeholder,
+  .placeholder-slate-400::placeholder
+) {
+  color: #64748b !important;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select
+) {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.platform-shell[data-theme="dark"] :is(
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus
+) {
+  border-color: #3b82f6;
+  outline-color: #3b82f6;
+}
+
+.platform-shell[data-theme="dark"] .AHLoaderWrapper {
+  background: #0b1220;
+}
+
+.platform-shell[data-theme="dark"] .AHLoaderWrapperLight {
+  background: rgba(15, 23, 42, 0.55);
+}

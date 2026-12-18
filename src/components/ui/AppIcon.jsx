@@ -58,6 +58,8 @@ import {
   LayoutGrid,
   List,
   Table2,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 /** Canonical Lucide icons keyed by kebab-case name. */
@@ -120,6 +122,8 @@ const ICONS = {
   sparkles: Sparkles,
   "refresh-cw": RefreshCw,
   "more-horizontal": MoreHorizontal,
+  sun: Sun,
+  moon: Moon,
 };
 
 /** Legacy emoji → Lucide name (keeps older call sites working). */

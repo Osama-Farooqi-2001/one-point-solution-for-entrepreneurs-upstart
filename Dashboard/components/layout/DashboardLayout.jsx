@@ -4,6 +4,7 @@ import SidebarNav from "./SidebarNav";
 import SidebarUserPanel from "./SidebarUserPanel";
 import AdminTopBar from "./AdminTopBar";
 import YutaChatDrawer from "../yuta/YutaChatDrawer";
+import { ThemeProvider, usePlatformTheme } from "../theme/ThemeProvider";
 import { isAdminRole, normalizeRole, ROLES } from "../../constants/roles";
 import { PERMISSIONS } from "../../constants/permissions";
 
@@ -40,6 +41,8 @@ function NavColumn({
   onToggleCollapse,
   className = "",
 }) {
+  const { isDark } = usePlatformTheme();
+  const tone = isDark ? "dark" : "light";
   const navigateAndClose = (path) => {
     onNavigate(path);
     onRequestClose?.();
@@ -49,10 +52,14 @@ function NavColumn({
 
   return (
     <aside
-      className={`flex h-full min-h-0 flex-col border-r border-slate-200 bg-slate-50/95 transition-[width] duration-200 ease-out ${className}`}
+      className={`flex h-full min-h-0 flex-col border-r transition-[width] duration-200 ease-out ${
+        isDark ? "border-slate-700 bg-slate-950" : "border-slate-200 bg-slate-50/95"
+      } ${className}`}
     >
       <div
-        className={`flex shrink-0 border-b border-slate-200 ${
+        className={`flex shrink-0 border-b ${
+          isDark ? "border-slate-700" : "border-slate-200"
+        } ${
           collapsed
             ? "flex-col items-center gap-2 px-2 py-3"
             : "items-start justify-between gap-2 px-3 py-4 sm:px-4 sm:py-5"
@@ -65,7 +72,9 @@ function NavColumn({
               if (collapsed) onToggleCollapse?.();
               else onNavigate("/dashboard");
             }}
-            className="rounded-xl p-1 transition hover:bg-white"
+            className={`rounded-xl p-1 transition ${
+              isDark ? "hover:bg-slate-800" : "hover:bg-white"
+            }`}
             title={collapsed ? "Expand navigation" : "Go to dashboard"}
             aria-label={collapsed ? "Expand navigation" : "Go to dashboard"}
           >
@@ -76,7 +85,11 @@ function NavColumn({
             />
           </button>
           {!collapsed && (
-            <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <p
+              className={`mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                isDark ? "text-slate-500" : "text-slate-400"
+              }`}
+            >
               {label}
             </p>
           )}
@@ -87,7 +100,11 @@ function NavColumn({
             <button
               type="button"
               onClick={onToggleCollapse}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-blue-300 hover:text-blue-700"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                isDark
+                  ? "border-slate-600 bg-slate-800 text-slate-300 hover:border-blue-400 hover:text-blue-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700"
+              }`}
               aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
               title={collapsed ? "Expand navigation" : "Collapse navigation"}
             >
@@ -99,7 +116,11 @@ function NavColumn({
             <button
               type="button"
               onClick={onRequestClose}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 lg:hidden"
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border lg:hidden ${
+                isDark
+                  ? "border-slate-600 bg-slate-800 text-slate-300"
+                  : "border-slate-200 bg-white text-slate-600"
+              }`}
               aria-label="Close navigation"
             >
               <AppIcon name="x" size="sm" />
@@ -115,7 +136,7 @@ function NavColumn({
         onNavigate={navigateAndClose}
         unreadNotifications={unreadNotifications}
         favoritesCount={favoritesCount}
-        tone="light"
+        tone={tone}
         collapsed={collapsed}
       />
 
@@ -126,7 +147,7 @@ function NavColumn({
         roleLoading={auth.roleLoading}
         profileImageUrl={auth.profileImageUrl}
         onLogout={auth.handleLogout}
-        tone="light"
+        tone={tone}
         collapsed={collapsed}
       />
     </aside>
@@ -238,8 +259,68 @@ export default function DashboardLayout({
   }, []);
 
   return (
-    <div className="flex h-svh min-h-0 w-full overflow-hidden bg-[radial-gradient(900px_480px_at_10%_-10%,#dbeafe_0%,transparent_55%),radial-gradient(700px_420px_at_90%_0%,#e2e8f0_0%,transparent_50%),linear-gradient(180deg,#f8fafc_0%,#eef2f7_100%)]">
-      <div className="relative flex h-full min-h-0 w-full overflow-hidden bg-white/95 shadow-sm">
+    <ThemeProvider>
+      <DashboardShell
+        auth={auth}
+        navSections={navSections}
+        openSection={openSection}
+        onToggleSection={onToggleSection}
+        handleToggleSection={handleToggleSection}
+        onNavigate={onNavigate}
+        unreadNotifications={unreadNotifications}
+        unreadMessages={unreadMessages}
+        favoritesCount={favoritesCount}
+        mobileNavOpen={mobileNavOpen}
+        setMobileNavOpen={setMobileNavOpen}
+        navCollapsed={navCollapsed}
+        toggleCollapse={toggleCollapse}
+        showYuta={showYuta}
+        yutaOpen={yutaOpen}
+        setYutaOpen={setYutaOpen}
+      >
+        {children}
+      </DashboardShell>
+    </ThemeProvider>
+  );
+}
+
+function DashboardShell({
+  auth,
+  navSections,
+  openSection,
+  onToggleSection,
+  handleToggleSection,
+  onNavigate,
+  unreadNotifications,
+  unreadMessages,
+  favoritesCount,
+  mobileNavOpen,
+  setMobileNavOpen,
+  navCollapsed,
+  toggleCollapse,
+  showYuta,
+  yutaOpen,
+  setYutaOpen,
+  children,
+}) {
+  const { isDark } = usePlatformTheme();
+
+  return (
+    <div
+      className={
+        "platform-shell flex h-svh min-h-0 w-full overflow-hidden " +
+        (isDark
+          ? "bg-[radial-gradient(900px_480px_at_10%_-10%,#1e3a5f_0%,transparent_55%),radial-gradient(700px_420px_at_90%_0%,#0f172a_0%,transparent_50%),linear-gradient(180deg,#0b1220_0%,#020617_100%)]"
+          : "bg-[radial-gradient(900px_480px_at_10%_-10%,#dbeafe_0%,transparent_55%),radial-gradient(700px_420px_at_90%_0%,#e2e8f0_0%,transparent_50%),linear-gradient(180deg,#f8fafc_0%,#eef2f7_100%)]")
+      }
+      data-theme={isDark ? "dark" : "light"}
+    >
+      <div
+        className={
+          "relative flex h-full min-h-0 w-full overflow-hidden shadow-sm " +
+          (isDark ? "bg-slate-900/95" : "bg-white/95")
+        }
+      >
         <NavColumn
           auth={auth}
           navSections={navSections}
@@ -288,7 +369,7 @@ export default function DashboardLayout({
               showYuta={showYuta}
               onOpenYuta={() => setYutaOpen(true)}
             />
-            <main className="min-w-0 px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 sm:pb-8 sm:pt-5 md:px-6 lg:px-7 xl:px-8">
+            <main className="platform-main min-w-0 px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 sm:px-5 sm:pb-8 sm:pt-5 md:px-6 lg:px-7 xl:px-8">
               {children}
             </main>
           </div>

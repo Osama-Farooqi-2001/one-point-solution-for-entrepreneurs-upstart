@@ -5,6 +5,7 @@ import ProductStatusBadge, {
   productStatusInfo,
 } from "../../components/products/ProductStatusBadge";
 import ConfirmDialog from "../../../src/components/ui/ConfirmDialog";
+import AppIcon from "../../../src/components/ui/AppIcon";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import { useToast } from "../../../src/components/ui/ToastProvider";
 import { VIEW_KEYS } from "../../constants/views";
@@ -23,6 +24,12 @@ import { isAdminRole } from "../../constants/roles";
 import TablePagination from "../../components/common/TablePagination";
 
 const PAGE_SIZE = 15;
+const VIEW_MODE_KEY = "upstart:products-manage-view-mode";
+const VIEW_MODES = [
+  { id: "cards", label: "Cards", icon: "layout-grid" },
+  { id: "list", label: "List", icon: "list" },
+  { id: "table", label: "Table", icon: "table-2" },
+];
 
 const STATUS_FILTERS = [
   { value: "", label: "All statuses" },
@@ -31,8 +38,53 @@ const STATUS_FILTERS = [
   { value: "inactive", label: "Inactive" },
 ];
 
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1560393464-5c69a73c5770?w=600&q=80";
+
 function isLive(product) {
   return product?.isActive === true || productStatusInfo(product).key === "active";
+}
+
+function productCover(product) {
+  return resolveMediaUrl(product?.images?.[0]) || FALLBACK_IMAGE;
+}
+
+function readStoredViewMode() {
+  try {
+    const raw = localStorage.getItem(VIEW_MODE_KEY);
+    if (VIEW_MODES.some((m) => m.id === raw)) return raw;
+  } catch {
+    /* ignore */
+  }
+  return "table";
+}
+
+function VisibilitySwitch({ live, canToggle, busy, onToggle }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={live}
+      disabled={!canToggle || busy}
+      title={
+        !canToggle
+          ? "Not eligible to toggle in this status"
+          : live
+            ? "Deactivate listing"
+            : "Activate listing"
+      }
+      onClick={onToggle}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${
+        live ? "bg-emerald-600" : "bg-slate-300"
+      }`}
+    >
+      <span
+        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+          live ? "translate-x-5" : "translate-x-0.5"
+        }`}
+      />
+    </button>
+  );
 }
 
 export default function ProductsManageView({ navigateToView, auth }) {
@@ -42,6 +94,7 @@ export default function ProductsManageView({ navigateToView, auth }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [viewMode, setViewMode] = useState(readStoredViewMode);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(() => new Set());
   const [busyId, setBusyId] = useState(null);
@@ -50,6 +103,14 @@ export default function ProductsManageView({ navigateToView, auth }) {
   const [deleting, setDeleting] = useState(false);
   const [deactivateTarget, setDeactivateTarget] = useState(null);
   const [toggling, setToggling] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_MODE_KEY, viewMode);
+    } catch {
+      /* ignore */
+    }
+  }, [viewMode]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -84,7 +145,7 @@ export default function ProductsManageView({ navigateToView, auth }) {
 
   useEffect(() => {
     setPage(1);
-  }, [search, statusFilter]);
+  }, [search, statusFilter, viewMode]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(Math.max(1, page), totalPages);
@@ -212,6 +273,78 @@ export default function ProductsManageView({ navigateToView, auth }) {
     }
   };
 
+  const renderActions = (p, { compact = false } = {}) => {
+    const live = isLive(p);
+    const canToggle = canToggleProductActive(p);
+    const rowBusy = busyId === p.id;
+    const btn = compact
+      ? "rounded-full border px-2.5 py-1 text-[11px] font-semibold"
+      : "rounded-full border px-3 py-1.5 text-xs font-semibold";
+
+    return (
+      <div className={`flex flex-wrap gap-2 ${compact ? "" : "justify-end"}`}>
+        <button
+          type="button"
+          onClick={() => go(VIEW_KEYS.PRODUCTS_DETAIL, { productId: p.id })}
+          className={`${btn} border-slate-300 text-slate-700 hover:bg-white`}
+        >
+          View
+        </button>
+        <button
+          type="button"
+          onClick={() => go(VIEW_KEYS.PRODUCTS_NEW, { productId: p.id })}
+          className={`${btn} border-blue-300 text-blue-700 hover:bg-blue-50`}
+        >
+          Edit
+        </button>
+        {canToggle && live ? (
+          <button
+            type="button"
+            disabled={rowBusy}
+            onClick={() => setDeactivateTarget(p)}
+            className={`${btn} border-slate-300 text-slate-700 hover:bg-slate-50 disabled:opacity-50`}
+          >
+            Deactivate
+          </button>
+        ) : null}
+        {canToggle && !live ? (
+          <button
+            type="button"
+            disabled={rowBusy}
+            onClick={() => runActivate(p)}
+            className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+          >
+            Activate
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => setDeleteTarget(p)}
+          className={`${btn} border-red-300 text-red-700 hover:bg-red-50`}
+        >
+          Delete
+        </button>
+      </div>
+    );
+  };
+
+  const emptyMessage =
+    products.length === 0
+      ? "You have no products yet. Add your first product to get started."
+      : "No products match your filters.";
+
+  const pagination =
+    filtered.length === 0 ? null : (
+      <TablePagination
+        page={safePage}
+        totalPages={totalPages}
+        totalItems={filtered.length}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+        itemLabel="products"
+      />
+    );
+
   return (
     <>
       <PageHeader
@@ -220,7 +353,7 @@ export default function ProductsManageView({ navigateToView, auth }) {
         subtitle=""
       />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
         <input
           type="search"
           value={search}
@@ -232,24 +365,54 @@ export default function ProductsManageView({ navigateToView, auth }) {
           }
           className="h-10 min-w-0 flex-1 rounded-full border border-slate-300 bg-white px-4 text-sm focus:border-[#0a66c2] focus:outline-none focus:ring-1 focus:ring-[#0a66c2]"
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-10 rounded-full border border-slate-300 bg-white px-4 text-sm"
-        >
-          {STATUS_FILTERS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => go(VIEW_KEYS.PRODUCTS_NEW)}
-          className="h-10 rounded-full bg-[#0a66c2] px-5 text-sm font-semibold text-white hover:bg-[#004182]"
-        >
-          + Add product
-        </button>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-10 rounded-full border border-slate-300 bg-white px-4 text-sm"
+          >
+            {STATUS_FILTERS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+
+          <div
+            className="inline-flex rounded-full border border-slate-200 bg-slate-50 p-1"
+            role="group"
+            aria-label="Product view style"
+          >
+            {VIEW_MODES.map((mode) => {
+              const active = viewMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setViewMode(mode.id)}
+                  aria-pressed={active}
+                  title={mode.label}
+                  className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition ${
+                    active
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <AppIcon name={mode.icon} size="sm" />
+                  <span className="hidden sm:inline">{mode.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => go(VIEW_KEYS.PRODUCTS_NEW)}
+            className="h-10 rounded-full bg-[#0a66c2] px-5 text-sm font-semibold text-white hover:bg-[#004182]"
+          >
+            + Add product
+          </button>
+        </div>
       </div>
 
       {selected.size > 0 ? (
@@ -286,6 +449,176 @@ export default function ProductsManageView({ navigateToView, auth }) {
 
       {loading ? (
         <LoadingInline label="Loading products…" />
+      ) : filtered.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-sm text-slate-500">
+          {emptyMessage}
+        </div>
+      ) : viewMode === "cards" ? (
+        <>
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              onChange={toggleSelectAllFiltered}
+              aria-label="Select all products on this page"
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            <span>Select page</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {pageProducts.map((p) => {
+              const live = isLive(p);
+              const canToggle = canToggleProductActive(p);
+              const rowBusy = busyId === p.id;
+              return (
+                <article
+                  key={p.id}
+                  className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+                >
+                  <div className="relative aspect-[4/3] bg-slate-100">
+                    <img
+                      src={productCover(p)}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                    <label className="absolute left-2.5 top-2.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/70 bg-white/90 shadow-sm">
+                      <input
+                        type="checkbox"
+                        checked={selected.has(String(p.id))}
+                        onChange={() => toggleSelect(p.id)}
+                        aria-label={`Select ${p.name}`}
+                        className="h-4 w-4 rounded border-slate-300"
+                      />
+                    </label>
+                    <div className="absolute right-2.5 top-2.5">
+                      <ProductStatusBadge product={p} />
+                    </div>
+                  </div>
+                  <div className="space-y-3 p-3.5">
+                    <div>
+                      <h3 className="line-clamp-2 text-sm font-semibold text-slate-900">
+                        {p.name}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-500">{p.category || "—"}</p>
+                      {isAdmin ? (
+                        <p className="mt-1 text-xs font-medium text-slate-600">
+                          {p.vendorName || "—"}
+                        </p>
+                      ) : null}
+                      <p className="mt-1 font-mono text-[11px] text-slate-500">
+                        {p.sku || "—"}
+                      </p>
+                    </div>
+                    <div className="flex items-end justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold tabular-nums text-slate-900">
+                          PKR {Number(p.price).toLocaleString("en-PK")}
+                        </p>
+                        <div className="mt-1 flex items-center gap-2">
+                          <span className="text-xs tabular-nums text-slate-600">
+                            Stock {p.stock}
+                          </span>
+                          <LowStockBadge product={p} hideInStock />
+                        </div>
+                      </div>
+                      <VisibilitySwitch
+                        live={live}
+                        canToggle={canToggle}
+                        busy={rowBusy}
+                        onToggle={() => {
+                          if (!canToggle || rowBusy) return;
+                          if (live) setDeactivateTarget(p);
+                          else runActivate(p);
+                        }}
+                      />
+                    </div>
+                    {renderActions(p, { compact: true })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {pagination}
+          </div>
+        </>
+      ) : viewMode === "list" ? (
+        <>
+          <div className="mb-3 flex items-center gap-2 text-sm text-slate-600">
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              onChange={toggleSelectAllFiltered}
+              aria-label="Select all products on this page"
+              className="h-4 w-4 rounded border-slate-300"
+            />
+            <span>Select page</span>
+          </div>
+          <div className="space-y-2">
+            {pageProducts.map((p) => {
+              const live = isLive(p);
+              const canToggle = canToggleProductActive(p);
+              const rowBusy = busyId === p.id;
+              return (
+                <article
+                  key={p.id}
+                  className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:gap-4"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected.has(String(p.id))}
+                    onChange={() => toggleSelect(p.id)}
+                    aria-label={`Select ${p.name}`}
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 self-start sm:self-center"
+                  />
+                  <img
+                    src={productCover(p)}
+                    alt=""
+                    loading="lazy"
+                    className="h-16 w-16 shrink-0 rounded-xl bg-slate-100 object-cover"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate text-sm font-semibold text-slate-900">
+                        {p.name}
+                      </h3>
+                      <ProductStatusBadge product={p} />
+                      <LowStockBadge product={p} hideInStock />
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {p.category || "—"}
+                      {isAdmin ? ` · ${p.vendorName || "—"}` : ""}
+                      {` · ${p.sku || "—"}`}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold tabular-nums text-slate-900">
+                      PKR {Number(p.price).toLocaleString("en-PK")}
+                      <span className="ml-2 font-normal text-slate-500">
+                        Stock {p.stock}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+                    <VisibilitySwitch
+                      live={live}
+                      canToggle={canToggle}
+                      busy={rowBusy}
+                      onToggle={() => {
+                        if (!canToggle || rowBusy) return;
+                        if (live) setDeactivateTarget(p);
+                        else runActivate(p);
+                      }}
+                    />
+                    {renderActions(p, { compact: true })}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {pagination}
+          </div>
+        </>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
@@ -331,15 +664,11 @@ export default function ProductsManageView({ navigateToView, auth }) {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          {p.images?.[0] ? (
-                            <img
-                              src={resolveMediaUrl(p.images[0])}
-                              alt=""
-                              className="h-10 w-10 rounded-lg border border-slate-200 object-cover"
-                            />
-                          ) : (
-                            <div className="h-10 w-10 rounded-lg border border-slate-200 bg-slate-100" />
-                          )}
+                          <img
+                            src={productCover(p)}
+                            alt=""
+                            className="h-10 w-10 rounded-lg border border-slate-200 object-cover"
+                          />
                           <div className="min-w-0">
                             <p className="truncate font-medium text-slate-900">
                               {p.name}
@@ -371,105 +700,25 @@ export default function ProductsManageView({ navigateToView, auth }) {
                         <ProductStatusBadge product={p} />
                       </td>
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={live}
-                          disabled={!canToggle || rowBusy}
-                          title={
-                            !canToggle
-                              ? "Not eligible to toggle in this status"
-                              : live
-                                ? "Deactivate listing"
-                                : "Activate listing"
-                          }
-                          onClick={() => {
+                        <VisibilitySwitch
+                          live={live}
+                          canToggle={canToggle}
+                          busy={rowBusy}
+                          onToggle={() => {
                             if (!canToggle || rowBusy) return;
                             if (live) setDeactivateTarget(p);
                             else runActivate(p);
                           }}
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                            live ? "bg-emerald-600" : "bg-slate-300"
-                          }`}
-                        >
-                          <span
-                            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
-                              live ? "translate-x-5" : "translate-x-0.5"
-                            }`}
-                          />
-                        </button>
+                        />
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-2 text-xs font-semibold">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              go(VIEW_KEYS.PRODUCTS_DETAIL, { productId: p.id })
-                            }
-                            className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-white"
-                          >
-                            View
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              go(VIEW_KEYS.PRODUCTS_NEW, { productId: p.id })
-                            }
-                            className="rounded-full border border-blue-300 px-3 py-1.5 text-blue-700 hover:bg-blue-50"
-                          >
-                            Edit
-                          </button>
-                          {canToggle && live ? (
-                            <button
-                              type="button"
-                              disabled={rowBusy}
-                              onClick={() => setDeactivateTarget(p)}
-                              className="rounded-full border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                            >
-                              Deactivate
-                            </button>
-                          ) : null}
-                          {canToggle && !live ? (
-                            <button
-                              type="button"
-                              disabled={rowBusy}
-                              onClick={() => runActivate(p)}
-                              className="rounded-full bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-500 disabled:opacity-50"
-                            >
-                              Activate
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(p)}
-                            className="rounded-full border border-red-300 px-3 py-1.5 text-red-700 hover:bg-red-50"
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      </td>
+                      <td className="px-4 py-3">{renderActions(p)}</td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          {filtered.length === 0 ? (
-            <div className="px-6 py-14 text-center text-sm text-slate-500">
-              {products.length === 0
-                ? "You have no products yet. Add your first product to get started."
-                : "No products match your filters."}
-            </div>
-          ) : (
-            <TablePagination
-              page={safePage}
-              totalPages={totalPages}
-              totalItems={filtered.length}
-              pageSize={PAGE_SIZE}
-              onPageChange={setPage}
-              itemLabel="products"
-            />
-          )}
+          {pagination}
         </div>
       )}
 

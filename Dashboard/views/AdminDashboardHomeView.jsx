@@ -917,7 +917,7 @@ export default function AdminDashboardHomeView({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate?.("/reports/users")}
+              onClick={() => onNavigate?.("/reports")}
               className="w-full rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
             >
               Open reports
@@ -1243,7 +1243,7 @@ export default function AdminDashboardHomeView({
                 value={ops.newUsers90d}
                 icon="trending-up"
                 tone="text-slate-900"
-                onClick={() => onNavigate?.("/reports/users")}
+                onClick={() => onNavigate?.("/reports")}
               />
             </div>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
@@ -1340,7 +1340,7 @@ export default function AdminDashboardHomeView({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate?.("/reports/users")}
+                onClick={() => onNavigate?.("/reports")}
                 className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
                 Reports

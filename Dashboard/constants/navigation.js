@@ -26,15 +26,12 @@ const messagesSection = {
   ],
 };
 
-const marketingReportsSection = {
+const reportsLink = {
   label: "Reports",
   icon: "trending-up",
+  path: "/reports",
   permission: PERMISSIONS.REPORTS_VIEW,
-  children: [
-    { label: "User Reports", path: "/reports/users", permission: PERMISSIONS.REPORTS_VIEW },
-    { label: "Vendor Reports", path: "/reports/vendors", permission: PERMISSIONS.REPORTS_VIEW },
-    { label: "Mentor Reports", path: "/reports/mentors", permission: PERMISSIONS.REPORTS_VIEW },
-  ],
+  children: null,
 };
 
 const dashboardLink = {
@@ -114,16 +111,6 @@ const adminMarketplaceSection = {
   ],
 };
 
-const adminReportsSection = {
-  label: "Reports",
-  icon: "trending-up",
-  permission: PERMISSIONS.REPORTS_VIEW,
-  children: [
-    { label: "User Reports", path: "/reports/users", permission: PERMISSIONS.REPORTS_VIEW },
-    { label: "Vendor Reports", path: "/reports/vendors", permission: PERMISSIONS.REPORTS_VIEW },
-    { label: "Mentor Reports", path: "/reports/mentors", permission: PERMISSIONS.REPORTS_VIEW },
-  ],
-};
 
 const adminNetworkSection = {
   label: "Network",
@@ -159,7 +146,7 @@ const ADMIN_NAV = [
       { label: "Verification Approvals", path: "/verification/approvals", permission: PERMISSIONS.VERIFICATION_APPROVE },
     ],
   },
-  adminReportsSection,
+  reportsLink,
 ];
 
 const connectionsSection = {
@@ -183,6 +170,7 @@ const ENTREPRENEUR_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
+  reportsLink,
 ];
 
 const VENDOR_NAV = [
@@ -200,6 +188,7 @@ const VENDOR_NAV = [
   },
   connectionsSection,
   messagesSection,
+  reportsLink,
 ];
 
 const MENTOR_NAV = [
@@ -219,6 +208,7 @@ const MENTOR_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
+  reportsLink,
 ];
 
 const MARKETING_NAV = [
@@ -228,7 +218,7 @@ const MARKETING_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  marketingReportsSection,
+  reportsLink,
 ];
 
 const COURIER_NAV = [
@@ -246,6 +236,7 @@ const COURIER_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
+  reportsLink,
 ];
 
 const DEFAULT_NAV = [
@@ -255,6 +246,7 @@ const DEFAULT_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
+  reportsLink,
 ];
 
 const NAV_BY_ROLE = {

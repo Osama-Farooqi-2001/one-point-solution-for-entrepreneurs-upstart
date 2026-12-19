@@ -27,9 +27,7 @@ import ComparePricesView from "./compare/ComparePricesView";
 import NonVerifiedView from "./verification/NonVerifiedView";
 import VerificationAllView from "./verification/VerificationAllView";
 import VerificationApprovalsView from "./verification/VerificationApprovalsView";
-import UserReportsView from "./reports/UserReportsView";
-import VendorReportsView from "./reports/VendorReportsView";
-import MentorReportsView from "./reports/MentorReportsView";
+import ReportsHubView from "./reports/ReportsHubView";
 import MessagesInboxView from "./messages/MessagesInboxView";
 import MarketplaceView from "./marketplace/MarketplaceView";
 import MarketplaceProductView from "./marketplace/MarketplaceProductView";
@@ -55,9 +53,10 @@ const VIEW_LABELS = {
   [VIEW_KEYS.VERIFICATION_NON_VERIFIED]: "Unverified Users",
   [VIEW_KEYS.VERIFICATION_ALL]: "Verification Records",
   [VIEW_KEYS.VERIFICATION_APPROVALS]: "Verification Approvals",
-  [VIEW_KEYS.REPORTS_USERS]: "User Reports",
-  [VIEW_KEYS.REPORTS_VENDORS]: "Vendor Reports",
-  [VIEW_KEYS.REPORTS_MENTORS]: "Mentor Reports",
+  [VIEW_KEYS.REPORTS]: "Reports",
+  [VIEW_KEYS.REPORTS_USERS]: "Reports",
+  [VIEW_KEYS.REPORTS_VENDORS]: "Reports",
+  [VIEW_KEYS.REPORTS_MENTORS]: "Reports",
   [VIEW_KEYS.PROFILE]: "Profile",
   [VIEW_KEYS.PROFILE_SETTINGS]: "Account Settings",
   [VIEW_KEYS.PROFILE_PRICING]: "Package Plans",
@@ -434,22 +433,13 @@ export default function DashboardContentRouter({
           <VerificationApprovalsView navigateToView={navigateToView} />
         </GuardedView>
       );
+    case VIEW_KEYS.REPORTS:
     case VIEW_KEYS.REPORTS_USERS:
-      return (
-        <GuardedView viewKey={VIEW_KEYS.REPORTS_USERS} canAccessView={canAccessView}>
-          <UserReportsView />
-        </GuardedView>
-      );
     case VIEW_KEYS.REPORTS_VENDORS:
-      return (
-        <GuardedView viewKey={VIEW_KEYS.REPORTS_VENDORS} canAccessView={canAccessView}>
-          <VendorReportsView />
-        </GuardedView>
-      );
     case VIEW_KEYS.REPORTS_MENTORS:
       return (
-        <GuardedView viewKey={VIEW_KEYS.REPORTS_MENTORS} canAccessView={canAccessView}>
-          <MentorReportsView />
+        <GuardedView viewKey={VIEW_KEYS.REPORTS} canAccessView={canAccessView}>
+          <ReportsHubView auth={auth} />
         </GuardedView>
       );
     default:

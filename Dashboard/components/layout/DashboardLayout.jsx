@@ -39,6 +39,7 @@ function NavColumn({
   onRequestClose,
   collapsed = false,
   onToggleCollapse,
+  activePath = "",
   className = "",
 }) {
   // Always use the light sidebar layout; dark mode only retints it (see .dash-sidebar CSS).
@@ -119,6 +120,7 @@ function NavColumn({
         favoritesCount={favoritesCount}
         tone="light"
         collapsed={collapsed}
+        activePath={activePath}
       />
 
       <SidebarUserPanel
@@ -150,6 +152,7 @@ export default function DashboardLayout({
   unreadNotifications,
   unreadMessages = 0,
   favoritesCount = 0,
+  activePath = "",
   children,
 }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -253,6 +256,7 @@ export default function DashboardLayout({
         unreadNotifications={unreadNotifications}
         unreadMessages={unreadMessages}
         favoritesCount={favoritesCount}
+        activePath={activePath}
         mobileNavOpen={mobileNavOpen}
         setMobileNavOpen={setMobileNavOpen}
         navCollapsed={navCollapsed}
@@ -277,6 +281,7 @@ function DashboardShell({
   unreadNotifications,
   unreadMessages,
   favoritesCount,
+  activePath,
   mobileNavOpen,
   setMobileNavOpen,
   navCollapsed,
@@ -312,6 +317,7 @@ function DashboardShell({
           onNavigate={onNavigate}
           unreadNotifications={unreadNotifications}
           favoritesCount={favoritesCount}
+          activePath={activePath}
           collapsed={navCollapsed}
           onToggleCollapse={toggleCollapse}
           className={`hidden shrink-0 lg:flex ${navCollapsed ? "w-[4.75rem]" : "w-[15.5rem]"}`}
@@ -334,6 +340,7 @@ function DashboardShell({
                 onNavigate={onNavigate}
                 unreadNotifications={unreadNotifications}
                 favoritesCount={favoritesCount}
+                activePath={activePath}
                 onRequestClose={() => setMobileNavOpen(false)}
                 className="w-full"
               />

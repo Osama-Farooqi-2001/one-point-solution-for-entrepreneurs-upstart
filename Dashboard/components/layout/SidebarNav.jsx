@@ -14,6 +14,7 @@ export default function SidebarNav({
   favoritesCount = 0,
   tone = "dark",
   collapsed = false,
+  activePath = "",
 }) {
   const isLight = tone === "light";
 
@@ -29,6 +30,9 @@ export default function SidebarNav({
   const childBase = isLight
     ? "w-full text-left rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-white hover:text-blue-700 transition"
     : "w-full text-left rounded-xl px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition";
+  const compactChildBase = isLight
+    ? "w-full text-left rounded-md px-2 py-1.5 text-[12px] leading-4 text-slate-500 hover:bg-white hover:text-blue-700 transition"
+    : "w-full text-left rounded-lg px-2 py-1.5 text-[12px] leading-4 text-slate-400 hover:text-white hover:bg-slate-800 transition";
 
   return (
     <nav
@@ -132,19 +136,30 @@ export default function SidebarNav({
             {section.children && isOpen && (
               <div
                 className={`mt-1 mb-2 space-y-0.5 ${
+                  section.compact ? "max-h-64 overflow-y-auto" : ""
+                } ${
                   isLight ? "ml-3 border-l border-slate-200 pl-3" : "ml-4 border-l border-slate-700 pl-3"
                 }`}
               >
-                {section.children.map((child) => (
-                  <button
-                    key={child.label}
-                    type="button"
-                    onClick={() => onNavigate(child.path)}
-                    className={childBase}
-                  >
-                    {child.label}
-                  </button>
-                ))}
+                {section.children.map((child) => {
+                  const selected = activePath === child.path;
+                  return (
+                    <button
+                      key={child.path || child.label}
+                      type="button"
+                      onClick={() => onNavigate(child.path)}
+                      className={`${section.compact ? compactChildBase : childBase} ${
+                        selected
+                          ? isLight
+                            ? "bg-white font-semibold text-blue-700 shadow-sm"
+                            : "bg-slate-800 font-semibold text-white"
+                          : ""
+                      }`}
+                    >
+                      {child.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

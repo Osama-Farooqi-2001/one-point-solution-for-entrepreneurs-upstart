@@ -9,6 +9,7 @@ import {
   runReport,
 } from "../../../src/api/reportsApi";
 import { isAdminRole } from "../../constants/roles";
+import { VIEW_KEYS } from "../../constants/views";
 
 function isoDate(date) {
   const year = date.getFullYear();
@@ -90,7 +91,7 @@ function emptyFilters(report, username, isAdmin) {
   return filters;
 }
 
-export default function ReportsHubView({ auth }) {
+export default function ReportsHubView({ auth, viewParams, navigateToView }) {
   const isAdmin = isAdminRole(auth?.role, auth?.isSuperAdmin);
   const [catalog, setCatalog] = useState([]);
   const [activeKey, setActiveKey] = useState("");
@@ -101,6 +102,7 @@ export default function ReportsHubView({ auth }) {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
 
+  const requestedKey = viewParams?.report || "";
   const active = useMemo(
     () => catalog.find((item) => item.key === activeKey) || null,
     [catalog, activeKey]
@@ -153,11 +155,14 @@ export default function ReportsHubView({ auth }) {
       .then((items) => {
         if (cancelled) return;
         setCatalog(items);
-        const first = items[0] || null;
-        setActiveKey(first?.key || "");
-        const next = emptyFilters(first, auth?.username, isAdmin);
+        const requested = items.find((item) => item.key === requestedKey) || items[0] || null;
+        setActiveKey(requested?.key || "");
+        const next = emptyFilters(requested, auth?.username, isAdmin);
         setFilters(next);
         setResult(null);
+        if (requested?.key && requested.key !== requestedKey) {
+          navigateToView?.(VIEW_KEYS.REPORTS, { report: requested.key });
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(getApiErrorMessage(err, "Unable to load reports."));
@@ -179,6 +184,13 @@ export default function ReportsHubView({ auth }) {
     setResult(null);
     setError("");
   };
+
+  useEffect(() => {
+    if (!requestedKey || catalog.length === 0 || requestedKey === activeKey) return;
+    if (!catalog.some((item) => item.key === requestedKey)) return;
+    selectReport(requestedKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestedKey, catalog]);
 
   const updateFilter = (key, value) => {
     setFilters((prev) => {
@@ -213,7 +225,7 @@ export default function ReportsHubView({ auth }) {
       <PageHeader
         title="Reports"
         icon="trending-up"
-        subtitle="Choose a report, enter a username if needed, set the dates, then generate."
+        subtitle="Choose a report from the sidebar, enter a username if needed, set the dates, then generate."
       />
 
       {loadingCatalog ? <LoadingInline label="Loading reports…" /> : null}
@@ -225,26 +237,6 @@ export default function ReportsHubView({ auth }) {
 
       {catalog.length > 0 ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {catalog.map((item) => {
-              const selected = item.key === activeKey;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => selectReport(item.key)}
-                  className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
-                    selected
-                      ? "border-[#0a66c2] bg-[#0a66c2] text-white"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {item.title}
-                </button>
-              );
-            })}
-          </div>
-
           {active ? (
             <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="mb-4">

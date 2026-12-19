@@ -1,5 +1,6 @@
 import { PERMISSIONS } from "./permissions";
 import { ROLES, isAdminRole, normalizeRole, isServiceProvider } from "./roles";
+import { reportPath, reportsForRole } from "./reportNav";
 
 const packagePlansLink = {
   label: "Package Plans",
@@ -26,13 +27,19 @@ const messagesSection = {
   ],
 };
 
-const reportsLink = {
-  label: "Reports",
-  icon: "trending-up",
-  path: "/reports",
-  permission: PERMISSIONS.REPORTS_VIEW,
-  children: null,
-};
+function reportsSection(role, isSuperAdmin) {
+  return {
+    label: "Reports",
+    icon: "trending-up",
+    permission: PERMISSIONS.REPORTS_VIEW,
+    compact: true,
+    children: reportsForRole(role, isSuperAdmin).map((report) => ({
+      label: report.title,
+      path: reportPath(report.key),
+      permission: PERMISSIONS.REPORTS_VIEW,
+    })),
+  };
+}
 
 const dashboardLink = {
   label: "Dashboard",
@@ -146,7 +153,6 @@ const ADMIN_NAV = [
       { label: "Verification Approvals", path: "/verification/approvals", permission: PERMISSIONS.VERIFICATION_APPROVE },
     ],
   },
-  reportsLink,
 ];
 
 const connectionsSection = {
@@ -170,7 +176,6 @@ const ENTREPRENEUR_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const VENDOR_NAV = [
@@ -188,7 +193,6 @@ const VENDOR_NAV = [
   },
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const MENTOR_NAV = [
@@ -208,7 +212,6 @@ const MENTOR_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const MARKETING_NAV = [
@@ -218,7 +221,6 @@ const MARKETING_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const COURIER_NAV = [
@@ -236,7 +238,6 @@ const COURIER_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const DEFAULT_NAV = [
@@ -246,7 +247,6 @@ const DEFAULT_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  reportsLink,
 ];
 
 const NAV_BY_ROLE = {
@@ -294,6 +294,10 @@ export function getNavSectionsForRole(role, isSuperAdmin, hasPermission, favorit
     nav = filterNavByPermission(ADMIN_NAV, hasPermission);
   } else {
     nav = filterNavByPermission(NAV_BY_ROLE[normalized] ?? DEFAULT_NAV, hasPermission);
+  }
+
+  if (hasPermission(PERMISSIONS.REPORTS_VIEW)) {
+    nav = [...nav, reportsSection(role, isSuperAdmin)];
   }
 
   const favoritesSection = buildFavoritesSection(favoritesCount);

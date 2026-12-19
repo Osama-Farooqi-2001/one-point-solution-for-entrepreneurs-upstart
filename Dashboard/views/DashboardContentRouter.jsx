@@ -439,7 +439,7 @@ export default function DashboardContentRouter({
     case VIEW_KEYS.REPORTS_MENTORS:
       return (
         <GuardedView viewKey={VIEW_KEYS.REPORTS} canAccessView={canAccessView}>
-          <ReportsHubView auth={auth} />
+          <ReportsHubView auth={auth} viewParams={viewParams} navigateToView={navigateToView} />
         </GuardedView>
       );
     default:

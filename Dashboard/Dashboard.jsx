@@ -10,6 +10,7 @@ import { BookmarksProvider, useBookmarksContext } from "./context/BookmarksConte
 import DashboardLayout from "./components/layout/DashboardLayout";
 import DashboardContentRouter from "./views/DashboardContentRouter";
 import { VIEW_KEYS } from "./constants/views";
+import { reportPath } from "./constants/reportNav";
 import { isProfileCompletionRequired } from "../src/utils/authSession";
 
 const PROFILE_COMPLETION_ALLOWED = new Set([
@@ -53,6 +54,19 @@ function DashboardInner() {
     [auth.role, auth.isSuperAdmin, auth.hasPermission, favoritesCount]
   );
 
+  const activePath =
+    navigation.currentView === VIEW_KEYS.REPORTS && navigation.viewParams?.report
+      ? reportPath(navigation.viewParams.report)
+      : "";
+
+  useEffect(() => {
+    if (navigation.currentView !== VIEW_KEYS.REPORTS) return;
+    if (navigation.openSection === "Reports") return;
+    navigation.toggleSection("Reports");
+    // Open the Reports accordion when the reports view is entered.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [navigation.currentView]);
+
   if (!auth.token) return null;
 
   return (
@@ -66,6 +80,7 @@ function DashboardInner() {
         unreadNotifications={unreadCount}
         unreadMessages={unreadMessages}
         favoritesCount={favoritesCount}
+        activePath={activePath}
       >
         <DashboardContentRouter
           currentView={navigation.currentView}

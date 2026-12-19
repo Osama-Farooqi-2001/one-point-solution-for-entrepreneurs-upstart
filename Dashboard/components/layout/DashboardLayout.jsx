@@ -123,12 +123,14 @@ function NavColumn({
 
       <SidebarUserPanel
         username={auth.username}
+        email={auth.email}
         role={auth.role}
         isSuperAdmin={auth.isSuperAdmin}
         roleLoading={auth.roleLoading}
         profileImageUrl={auth.profileImageUrl}
         onLogout={auth.handleLogout}
-        tone="light"
+        onNavigate={navigateAndClose}
+        unreadNotifications={unreadNotifications}
         collapsed={collapsed}
       />
     </aside>

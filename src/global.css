@@ -714,6 +714,114 @@ body {
   --tw-ring-color: rgba(148, 163, 184, 0.28) !important;
 }
 
+/* Sidebar user chip + account menu (light + dark) */
+.dash-user-chip {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.9rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  padding: 0.55rem 0.7rem;
+  text-align: left;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.dash-user-chip:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.dash-user-chip--collapsed {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline: auto;
+  justify-content: center;
+  padding: 0.2rem;
+}
+
+.dash-user-menu {
+  position: fixed;
+  z-index: 80;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dash-user-menu__rule {
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.dash-user-menu__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+  text-align: left;
+  transition: background-color 0.12s ease;
+}
+
+.dash-user-menu__item:hover,
+.dash-user-menu__item:focus-visible {
+  background: #f1f5f9;
+  outline: none;
+}
+
+.platform-shell[data-theme="dark"] .dash-user-chip {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #1e293b;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+
+.platform-shell[data-theme="dark"] .dash-user-chip:hover {
+  border-color: rgba(148, 163, 184, 0.38);
+  background: #243044;
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #1a2336;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(59, 130, 246, 0.06);
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu__rule {
+  background: rgba(148, 163, 184, 0.22);
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu__item {
+  color: #e2e8f0;
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu__item:hover,
+.platform-shell[data-theme="dark"] .dash-user-menu__item:focus-visible {
+  background: rgba(51, 65, 85, 0.72);
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.platform-shell[data-theme="dark"] .dash-user-menu .text-slate-500,
+.platform-shell[data-theme="dark"] .dash-user-menu .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
 /* Low / out-of-stock inventory rows */
 .stock-alert-row {
   background-color: #fef2f2 !important;

@@ -1,24 +1,32 @@
-import React from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AppIcon from "../../../src/components/ui/AppIcon";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import { formatDashboardRoleLabel } from "../../../src/utils/dashboardUtils";
 
+function menuHost() {
+  if (typeof document === "undefined") return null;
+  return document.querySelector(".platform-shell") || document.body;
+}
+
 export default function SidebarUserPanel({
   username,
+  email = "",
   role,
   isSuperAdmin,
   roleLoading,
   profileImageUrl = "",
   onLogout,
-  tone = "dark",
+  onNavigate,
+  unreadNotifications = 0,
   collapsed = false,
 }) {
-  const isLight = tone === "light";
   const roleLabel = isSuperAdmin
     ? "Super Admin"
     : roleLoading
       ? "…"
-      : formatDashboardRoleLabel(role) || "Admin";
+      : formatDashboardRoleLabel(role) || "User";
+  const subtitle = email || roleLabel;
 
   const avatarUser = {
     username,
@@ -27,117 +35,183 @@ export default function SidebarUserPanel({
     avatarUrl: profileImageUrl,
   };
 
-  if (collapsed) {
-    return (
-      <div
-        className={`mt-auto flex flex-col items-center gap-2 border-t px-2 py-3 ${
-          isLight ? "border-slate-200" : "border-slate-700"
-        }`}
-      >
-        <div title={`${username} · ${roleLabel}`}>
-          <UserAvatar
-            user={avatarUser}
-            name={username}
-            role={role}
-            imageUrl={profileImageUrl}
-            size="sm"
-            shape="rounded"
-            showVerifiedBadge={false}
-            className="[&>div]:!rounded-xl [&>div]:!border-slate-200"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          title="Logout"
-          className={`inline-flex h-10 w-10 items-center justify-center rounded-xl transition ${
-            isLight
-              ? "border border-slate-200 bg-white text-slate-700 hover:border-rose-300 hover:text-rose-600"
-              : "bg-slate-800 text-slate-200 hover:bg-rose-500 hover:text-white"
-          }`}
-          aria-label="Logout"
-        >
-          <AppIcon name="log-out" size="sm" />
-        </button>
-      </div>
-    );
-  }
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState(null);
 
-  if (isLight) {
-    return (
-      <div className="mt-auto border-t border-slate-200 px-3 py-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <UserAvatar
-              user={avatarUser}
-              name={username}
-              role={role}
-              imageUrl={profileImageUrl}
-              size="sm"
-              shape="rounded"
-              showVerifiedBadge={false}
-              className="[&>div]:!h-10 [&>div]:!w-10 [&>div]:!rounded-xl"
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">{username}</p>
-              <p className="truncate text-xs text-slate-500">
-                {roleLoading ? (
-                  <span className="italic text-slate-400">fetching…</span>
-                ) : (
-                  roleLabel
-                )}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
-          >
-            <AppIcon name="log-out" size="xs" className="text-white" />
-            Logout
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const placeMenu = () => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const width = collapsed ? 232 : Math.max(rect.width, 220);
+    if (collapsed) {
+      setCoords({
+        left: Math.min(rect.right + 8, window.innerWidth - width - 8),
+        bottom: Math.max(8, window.innerHeight - rect.bottom),
+        width,
+      });
+      return;
+    }
+    setCoords({
+      left: rect.left,
+      bottom: window.innerHeight - rect.top + 8,
+      width: Math.min(width, window.innerWidth - 16),
+    });
+  };
+
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    placeMenu();
+    const onWin = () => placeMenu();
+    window.addEventListener("resize", onWin);
+    window.addEventListener("scroll", onWin, true);
+    return () => {
+      window.removeEventListener("resize", onWin);
+      window.removeEventListener("scroll", onWin, true);
+    };
+  }, [open, collapsed]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    const onPointer = (event) => {
+      const target = event.target;
+      if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [open]);
+
+  const go = (path) => {
+    setOpen(false);
+    onNavigate?.(path);
+  };
+
+  const host = open ? menuHost() : null;
 
   return (
-    <div className="border-t border-slate-700 px-6 py-5">
-      <div className="mb-3 text-xs uppercase tracking-[0.2em] text-slate-500">Your Access</div>
-      <div className="rounded-3xl bg-slate-800 p-4">
-        <div className="mb-3 flex items-center gap-3">
-          <UserAvatar
-            user={avatarUser}
-            name={username}
-            role={role}
-            imageUrl={profileImageUrl}
-            size="sm"
-            shape="rounded"
-            showVerifiedBadge={false}
-            className="[&>div]:!rounded-xl"
-          />
-          <div className="min-w-0">
-            <p className="text-sm text-slate-300">{isSuperAdmin ? "Super Admin" : "User"}</p>
-            <p className="truncate font-semibold text-white">{username}</p>
-          </div>
-        </div>
-        <p className="mt-1 text-sm text-slate-400">
-          Role:{" "}
-          {roleLoading ? (
-            <span className="italic text-slate-500">fetching...</span>
-          ) : (
-            <span className="font-semibold text-white">{formatDashboardRoleLabel(role)}</span>
-          )}
-        </p>
-      </div>
+    <div
+      className={`dash-user-footer mt-auto border-t border-slate-200 ${
+        collapsed ? "px-2 py-3" : "px-3 py-3"
+      }`}
+    >
       <button
+        ref={triggerRef}
         type="button"
-        onClick={onLogout}
-        className="mt-5 w-full rounded-2xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={`${username} · ${roleLabel}`}
+        className={`dash-user-chip ${collapsed ? "dash-user-chip--collapsed" : ""}`}
       >
-        Logout
+        <UserAvatar
+          user={avatarUser}
+          name={username}
+          role={role}
+          imageUrl={profileImageUrl}
+          size="sm"
+          shape="rounded"
+          showVerifiedBadge={false}
+          className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
+        />
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1 text-left">
+              <span className="block truncate text-sm font-semibold text-slate-900">
+                {username}
+              </span>
+              <span className="block truncate text-xs text-slate-500">{subtitle}</span>
+            </span>
+            <AppIcon
+              name="chevrons-up-down"
+              size="xs"
+              className="shrink-0 text-slate-400"
+            />
+          </>
+        )}
       </button>
+
+      {open && host && coords
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              className="dash-user-menu"
+              style={{
+                left: coords.left,
+                bottom: coords.bottom,
+                width: coords.width,
+              }}
+            >
+              <div className="flex items-center gap-3 px-3 py-3">
+                <UserAvatar
+                  user={avatarUser}
+                  name={username}
+                  role={role}
+                  imageUrl={profileImageUrl}
+                  size="sm"
+                  shape="rounded"
+                  showVerifiedBadge={false}
+                  className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-slate-900">{username}</p>
+                  <p className="truncate text-xs text-slate-500">{subtitle}</p>
+                </div>
+              </div>
+
+              <div className="dash-user-menu__rule" />
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => go("/profile")}
+                className="dash-user-menu__item"
+              >
+                <AppIcon name="user" size="sm" className="text-slate-500" />
+                My Profile
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => go("/notifications")}
+                className="dash-user-menu__item"
+              >
+                <AppIcon name="bell" size="sm" className="text-slate-500" />
+                <span className="flex-1 text-left">Notifications</span>
+                {unreadNotifications > 0 ? (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                    {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                  </span>
+                ) : null}
+              </button>
+
+              <div className="dash-user-menu__rule" />
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onLogout?.();
+                }}
+                className="dash-user-menu__item"
+              >
+                <AppIcon name="log-out" size="sm" className="text-slate-500" />
+                Logout
+              </button>
+            </div>,
+            host
+          )
+        : null}
     </div>
   );
 }

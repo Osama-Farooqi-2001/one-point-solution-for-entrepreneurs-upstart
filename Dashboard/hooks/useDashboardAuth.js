@@ -47,6 +47,7 @@ function readStoredAuth() {
     username: String(localStorage.getItem("username") ?? "User").replace(/"/g, "").trim() || "User",
     isSuperAdmin: localStorage.getItem("isSuperAdmin") === "true",
     profileImageUrl: readStoredProfileImage(),
+    email: String(localStorage.getItem("email") ?? "").replace(/"/g, "").trim(),
   };
 }
 
@@ -58,6 +59,7 @@ export function useDashboardAuth() {
   const [username, setUsername] = useState(initial.username);
   const [isSuperAdmin, setIsSuperAdmin] = useState(initial.isSuperAdmin);
   const [profileImageUrl, setProfileImageUrl] = useState(initial.profileImageUrl);
+  const [email, setEmail] = useState(initial.email);
   // Hydrated from localStorage — no blank "..." wait before painting nav/home.
   const [roleLoading, setRoleLoading] = useState(false);
 
@@ -89,6 +91,11 @@ export function useDashboardAuth() {
         setUsername(cleanUsername);
         setIsSuperAdmin(superAdmin);
         setProfileImageUrl(nextImage);
+        const nextEmail = String(data.email ?? data.Email ?? localStorage.getItem("email") ?? "")
+          .trim()
+          .toLowerCase();
+        setEmail(nextEmail);
+        if (nextEmail) localStorage.setItem("email", nextEmail);
 
         localStorage.setItem("role", cleanRole);
         localStorage.setItem("username", cleanUsername);
@@ -113,6 +120,7 @@ export function useDashboardAuth() {
         setUsername(fallback.username);
         setIsSuperAdmin(fallback.isSuperAdmin);
         setProfileImageUrl(fallback.profileImageUrl);
+        setEmail(fallback.email);
       })
       .finally(() => {
         if (!cancelled) setRoleLoading(false);
@@ -133,8 +141,8 @@ export function useDashboardAuth() {
   }, []);
 
   const auth = useMemo(
-    () => ({ token, role, username, isSuperAdmin, roleLoading, profileImageUrl }),
-    [token, role, username, isSuperAdmin, roleLoading, profileImageUrl]
+    () => ({ token, role, username, email, isSuperAdmin, roleLoading, profileImageUrl }),
+    [token, role, username, email, isSuperAdmin, roleLoading, profileImageUrl]
   );
 
   const rbac = useMemo(() => createPermissionChecker(auth), [auth]);

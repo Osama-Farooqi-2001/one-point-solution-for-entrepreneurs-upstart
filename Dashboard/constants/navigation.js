@@ -1,14 +1,20 @@
 import { PERMISSIONS } from "./permissions";
 import { ROLES, isAdminRole, normalizeRole, isServiceProvider } from "./roles";
 
-const notificationsSection = {
-  label: "Notifications",
-  icon: "bell",
-  permission: PERMISSIONS.NOTIFICATIONS_VIEW,
-  children: [
-    { label: "All Notifications", path: "/notifications", permission: PERMISSIONS.NOTIFICATIONS_VIEW },
-    { label: "Send Notification", path: "/notifications/send", permission: PERMISSIONS.NOTIFICATIONS_SEND },
-  ],
+const packagePlansLink = {
+  label: "Package Plans",
+  icon: "circle-dollar-sign",
+  path: "/profile/pricing",
+  permission: PERMISSIONS.PRICING_MANAGE,
+  children: null,
+};
+
+const sendNotificationLink = {
+  label: "Send Notification",
+  icon: "send",
+  path: "/notifications/send",
+  permission: PERMISSIONS.NOTIFICATIONS_SEND,
+  children: null,
 };
 
 const messagesSection = {
@@ -96,26 +102,6 @@ const vendorMarketplaceSection = {
   ],
 };
 
-const myProfileOnlySection = {
-  label: "My Profile",
-  icon: "user",
-  permission: PERMISSIONS.PROFILE_VIEW,
-  children: [
-    { label: "My Profile", path: "/profile", permission: PERMISSIONS.PROFILE_VIEW },
-  ],
-};
-
-/** Mentors / marketing / courier — services, not physical products. */
-const serviceProviderProfileSection = {
-  label: "My Profile",
-  icon: "user",
-  permission: PERMISSIONS.PROFILE_VIEW,
-  children: [
-    { label: "My Profile", path: "/profile", permission: PERMISSIONS.PROFILE_VIEW },
-    { label: "Package Plans", path: "/profile/pricing", permission: PERMISSIONS.PRICING_MANAGE },
-  ],
-};
-
 /** Admin marketplace ops — catalog + inventory + orders. */
 const adminMarketplaceSection = {
   label: "Marketplace",
@@ -152,14 +138,6 @@ const adminNetworkSection = {
 const ADMIN_NAV = [
   dashboardLink,
   {
-    label: "My Profile",
-    icon: "user",
-    permission: PERMISSIONS.PROFILE_VIEW,
-    children: [
-      { label: "My Profile", path: "/profile", permission: PERMISSIONS.PROFILE_VIEW },
-    ],
-  },
-  {
     label: "Manage Users",
     icon: "users",
     permission: PERMISSIONS.USERS_VIEW,
@@ -170,7 +148,7 @@ const ADMIN_NAV = [
   },
   adminMarketplaceSection,
   adminNetworkSection,
-  notificationsSection,
+  sendNotificationLink,
   {
     label: "Verification",
     icon: "shield-check",
@@ -200,25 +178,15 @@ const connectionsSection = {
 
 const ENTREPRENEUR_NAV = [
   dashboardLink,
-  {
-    label: "My Profile",
-    icon: "user",
-    permission: PERMISSIONS.PROFILE_VIEW,
-    children: [
-      { label: "My Profile", path: "/profile", permission: PERMISSIONS.PROFILE_VIEW },
-    ],
-  },
   discoverSection,
   myMentorSection,
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  notificationsSection,
 ];
 
 const VENDOR_NAV = [
   dashboardLink,
-  myProfileOnlySection,
   vendorMarketplaceSection,
   {
     label: "Network",
@@ -232,12 +200,11 @@ const VENDOR_NAV = [
   },
   connectionsSection,
   messagesSection,
-  notificationsSection,
 ];
 
 const MENTOR_NAV = [
   dashboardLink,
-  serviceProviderProfileSection,
+  packagePlansLink,
   {
     label: "Mentor Center",
     icon: "graduation-cap",
@@ -252,23 +219,21 @@ const MENTOR_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  notificationsSection,
 ];
 
 const MARKETING_NAV = [
   dashboardLink,
-  serviceProviderProfileSection,
+  packagePlansLink,
   discoverSection,
   marketplaceSection,
   connectionsSection,
   messagesSection,
   marketingReportsSection,
-  notificationsSection,
 ];
 
 const COURIER_NAV = [
   dashboardLink,
-  serviceProviderProfileSection,
+  packagePlansLink,
   {
     label: "Network",
     icon: "truck",
@@ -281,25 +246,15 @@ const COURIER_NAV = [
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  notificationsSection,
 ];
 
 const DEFAULT_NAV = [
   dashboardLink,
-  {
-    label: "My Profile",
-    icon: "user",
-    permission: PERMISSIONS.PROFILE_VIEW,
-    children: [
-      { label: "My Profile", path: "/profile", permission: PERMISSIONS.PROFILE_VIEW },
-    ],
-  },
   discoverSection,
   myMentorSection,
   marketplaceSection,
   connectionsSection,
   messagesSection,
-  notificationsSection,
 ];
 
 const NAV_BY_ROLE = {

@@ -110,18 +110,25 @@ export default function SidebarUserPanel({
         aria-haspopup="menu"
         aria-expanded={open}
         title={`${username} · ${roleLabel}`}
-        className={`dash-user-chip ${collapsed ? "dash-user-chip--collapsed" : ""}`}
+        className={`dash-user-chip relative ${collapsed ? "dash-user-chip--collapsed" : ""}`}
       >
-        <UserAvatar
-          user={avatarUser}
-          name={username}
-          role={role}
-          imageUrl={profileImageUrl}
-          size="sm"
-          shape="rounded"
-          showVerifiedBadge={false}
-          className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
-        />
+        <span className="relative shrink-0">
+          <UserAvatar
+            user={avatarUser}
+            name={username}
+            role={role}
+            imageUrl={profileImageUrl}
+            size="sm"
+            shape="rounded"
+            showVerifiedBadge={false}
+            className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
+          />
+          {unreadNotifications > 0 ? (
+            <span className="dash-user-unread-badge">
+              {unreadNotifications > 9 ? "9+" : unreadNotifications}
+            </span>
+          ) : null}
+        </span>
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 text-left">
@@ -188,7 +195,7 @@ export default function SidebarUserPanel({
                 <AppIcon name="bell" size="sm" className="text-slate-500" />
                 <span className="flex-1 text-left">Notifications</span>
                 {unreadNotifications > 0 ? (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+                  <span className="dash-user-unread-count">
                     {unreadNotifications > 9 ? "9+" : unreadNotifications}
                   </span>
                 ) : null}

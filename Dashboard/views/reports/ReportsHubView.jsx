@@ -10,6 +10,7 @@ import {
 } from "../../../src/api/reportsApi";
 import { isAdminRole } from "../../constants/roles";
 import { VIEW_KEYS } from "../../constants/views";
+import { defaultReportRoute } from "../../constants/reportNav";
 
 function isoDate(date) {
   const year = date.getFullYear();
@@ -160,8 +161,12 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
         const next = emptyFilters(requested, auth?.username, isAdmin);
         setFilters(next);
         setResult(null);
-        if (requested?.key && requested.key !== requestedKey) {
-          navigateToView?.(VIEW_KEYS.REPORTS, { report: requested.key });
+        if (requested?.key && (requested.key !== requestedKey || !viewParams?.group)) {
+          const route = defaultReportRoute(auth?.role, auth?.isSuperAdmin, requested.key);
+          navigateToView?.(VIEW_KEYS.REPORTS, {
+            report: requested.key,
+            group: viewParams?.group || route?.group || "",
+          });
         }
       })
       .catch((err) => {

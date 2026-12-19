@@ -55,8 +55,10 @@ function DashboardInner() {
   );
 
   const activePath =
-    navigation.currentView === VIEW_KEYS.REPORTS && navigation.viewParams?.report
-      ? reportPath(navigation.viewParams.report)
+    navigation.currentView === VIEW_KEYS.REPORTS &&
+    navigation.viewParams?.report &&
+    navigation.viewParams?.group
+      ? reportPath(navigation.viewParams.group, navigation.viewParams.report)
       : "";
 
   useEffect(() => {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import AppIcon from "../../../src/components/ui/AppIcon";
 
 /**
@@ -17,6 +17,26 @@ export default function SidebarNav({
   activePath = "",
 }) {
   const isLight = tone === "light";
+  const [openGroup, setOpenGroup] = useState("");
+
+  useEffect(() => {
+    if (!activePath) return;
+    for (const section of navSections) {
+      for (const child of section.children || []) {
+        if (child.children?.some((item) => item.path === activePath)) {
+          setOpenGroup(child.label);
+          return;
+        }
+      }
+    }
+  }, [activePath, navSections]);
+
+  useEffect(() => {
+    if (openSection !== "Reports" || openGroup) return;
+    const reports = navSections.find((section) => section.label === "Reports");
+    const groups = (reports?.children || []).filter((child) => child.children);
+    if (groups.length === 1) setOpenGroup(groups[0].label);
+  }, [openSection, openGroup, navSections]);
 
   const itemBase = isLight
     ? collapsed
@@ -136,12 +156,67 @@ export default function SidebarNav({
             {section.children && isOpen && (
               <div
                 className={`mt-1 mb-2 space-y-0.5 ${
-                  section.compact ? "max-h-64 overflow-y-auto" : ""
+                  section.compact ? "max-h-80 overflow-y-auto" : ""
                 } ${
                   isLight ? "ml-3 border-l border-slate-200 pl-3" : "ml-4 border-l border-slate-700 pl-3"
                 }`}
               >
                 {section.children.map((child) => {
+                  if (child.children) {
+                    const groupOpen = openGroup === child.label;
+                    return (
+                      <div key={child.label}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenGroup((prev) => (prev === child.label ? "" : child.label))}
+                          className={`${compactChildBase} flex items-center justify-between gap-2 font-semibold ${
+                            groupOpen
+                              ? isLight
+                                ? "text-slate-800"
+                                : "text-white"
+                              : ""
+                          }`}
+                        >
+                          <span>{child.label}</span>
+                          <AppIcon
+                            name="chevron-down"
+                            size="xs"
+                            className={`shrink-0 text-slate-400 transition-transform duration-300 ${
+                              groupOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                        {groupOpen ? (
+                          <div
+                            className={`mt-0.5 space-y-0.5 ${
+                              isLight ? "ml-2 border-l border-slate-200 pl-2" : "ml-2 border-l border-slate-700 pl-2"
+                            }`}
+                          >
+                            {child.children.map((item) => {
+                              const selected = activePath === item.path;
+                              return (
+                                <button
+                                  key={item.path || item.label}
+                                  type="button"
+                                  onClick={() => onNavigate(item.path)}
+                                  className={`${compactChildBase} ${
+                                    selected
+                                      ? isLight
+                                        ? "bg-white font-semibold text-blue-700 shadow-sm"
+                                        : "bg-slate-800 font-semibold text-white"
+                                      : ""
+                                  }`}
+                                >
+                                  {item.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  }
+
                   const selected = activePath === child.path;
                   return (
                     <button

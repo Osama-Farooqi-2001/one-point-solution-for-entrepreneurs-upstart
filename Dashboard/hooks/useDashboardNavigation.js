@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { PATH_TO_VIEW, VIEW_KEYS } from "../constants/views";
-import { reportKeyFromPath } from "../constants/reportNav";
+import { reportRouteFromPath } from "../constants/reportNav";
 
 function parseDashboardSearch(search) {
   const params = new URLSearchParams(search);
@@ -72,9 +72,12 @@ export function useDashboardNavigation() {
 
   const handleNavigate = useCallback(
     (path) => {
-      const reportKey = reportKeyFromPath(path);
-      if (reportKey) {
-        navigateToView(VIEW_KEYS.REPORTS, { report: reportKey });
+      const reportRoute = reportRouteFromPath(path);
+      if (reportRoute?.key) {
+        navigateToView(VIEW_KEYS.REPORTS, {
+          report: reportRoute.key,
+          group: reportRoute.group,
+        });
         return;
       }
       const viewKey = PATH_TO_VIEW[path] || VIEW_KEYS.DASHBOARD;

@@ -1,6 +1,6 @@
 import { PERMISSIONS } from "./permissions";
 import { ROLES, isAdminRole, normalizeRole, isServiceProvider } from "./roles";
-import { reportPath, reportsForRole } from "./reportNav";
+import { reportGroupsForRole, reportPath } from "./reportNav";
 
 const packagePlansLink = {
   label: "Package Plans",
@@ -33,10 +33,14 @@ function reportsSection(role, isSuperAdmin) {
     icon: "trending-up",
     permission: PERMISSIONS.REPORTS_VIEW,
     compact: true,
-    children: reportsForRole(role, isSuperAdmin).map((report) => ({
-      label: report.title,
-      path: reportPath(report.key),
+    children: reportGroupsForRole(role, isSuperAdmin).map((group) => ({
+      label: group.label,
       permission: PERMISSIONS.REPORTS_VIEW,
+      children: group.reports.map((report) => ({
+        label: report.title,
+        path: reportPath(group.key, report.key),
+        permission: PERMISSIONS.REPORTS_VIEW,
+      })),
     })),
   };
 }
@@ -262,9 +266,17 @@ function filterNavByPermission(sections, hasPermission) {
   return sections
     .map((section) => {
       if (section.children) {
-        const children = section.children.filter(
-          (child) => !child.permission || hasPermission(child.permission)
-        );
+        const children = section.children
+          .map((child) => {
+            if (child.permission && !hasPermission(child.permission)) return null;
+            if (!child.children) return child;
+            const nested = child.children.filter(
+              (item) => !item.permission || hasPermission(item.permission)
+            );
+            if (nested.length === 0) return null;
+            return { ...child, children: nested };
+          })
+          .filter(Boolean);
         if (children.length === 0) return null;
         return { ...section, children };
       }

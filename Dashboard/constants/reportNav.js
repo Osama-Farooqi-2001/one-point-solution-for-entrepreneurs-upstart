@@ -18,53 +18,146 @@ const REPORTS = {
   marketingPackageInterest: { key: "marketing-package-interest", title: "Package interest" },
 };
 
-const ALL_REPORTS = Object.values(REPORTS);
+const REPORT_GROUPS = [
+  {
+    key: "user",
+    label: "User Report",
+    roles: [ROLES.ENTREPRENEUR, ROLES.ADMIN],
+    reports: [
+      REPORTS.orderStatus,
+      REPORTS.connectionRequests,
+      REPORTS.pendingVerification,
+    ],
+  },
+  {
+    key: "vendor",
+    label: "Vendor Report",
+    roles: [ROLES.VENDOR, ROLES.ADMIN],
+    reports: [
+      REPORTS.vendorSales,
+      REPORTS.sales,
+      REPORTS.monthlyOrders,
+      REPORTS.stockBalance,
+      REPORTS.orderStatus,
+      REPORTS.connectionRequests,
+    ],
+  },
+  {
+    key: "mentor",
+    label: "Mentor Report",
+    roles: [ROLES.MENTOR, ROLES.ADMIN],
+    reports: [REPORTS.sales, REPORTS.orderStatus, REPORTS.connectionRequests],
+  },
+  {
+    key: "marketing",
+    label: "Marketing Report",
+    roles: [ROLES.MARKETING, ROLES.ADMIN],
+    reports: [
+      REPORTS.sales,
+      REPORTS.connectionRequests,
+      REPORTS.serviceListings,
+      REPORTS.inquiries,
+      REPORTS.favorites,
+      REPORTS.ratings,
+      REPORTS.marketingPackageInterest,
+    ],
+  },
+  {
+    key: "courier",
+    label: "Courier Report",
+    roles: [ROLES.COURIER, ROLES.ADMIN],
+    reports: [
+      REPORTS.sales,
+      REPORTS.orderStatus,
+      REPORTS.connectionRequests,
+      REPORTS.serviceListings,
+      REPORTS.inquiries,
+      REPORTS.favorites,
+      REPORTS.ratings,
+      REPORTS.courierAssignments,
+      REPORTS.courierOutForDelivery,
+      REPORTS.courierDelivered,
+    ],
+  },
+];
 
-const REPORTS_BY_ROLE = {
-  [ROLES.ENTREPRENEUR]: [REPORTS.orderStatus, REPORTS.connectionRequests],
+const ROLE_REPORT_KEYS = {
+  [ROLES.ENTREPRENEUR]: ["order-status", "connection-requests"],
   [ROLES.VENDOR]: [
-    REPORTS.vendorSales,
-    REPORTS.sales,
-    REPORTS.monthlyOrders,
-    REPORTS.stockBalance,
-    REPORTS.orderStatus,
-    REPORTS.connectionRequests,
+    "vendor-sales",
+    "sales",
+    "monthly-orders",
+    "stock-balance",
+    "order-status",
+    "connection-requests",
   ],
-  [ROLES.MENTOR]: [REPORTS.sales, REPORTS.orderStatus, REPORTS.connectionRequests],
+  [ROLES.MENTOR]: ["sales", "order-status", "connection-requests"],
   [ROLES.MARKETING]: [
-    REPORTS.sales,
-    REPORTS.connectionRequests,
-    REPORTS.serviceListings,
-    REPORTS.inquiries,
-    REPORTS.favorites,
-    REPORTS.ratings,
-    REPORTS.marketingPackageInterest,
+    "sales",
+    "connection-requests",
+    "service-listings",
+    "inquiries",
+    "favorites",
+    "ratings",
+    "marketing-package-interest",
   ],
   [ROLES.COURIER]: [
-    REPORTS.sales,
-    REPORTS.orderStatus,
-    REPORTS.connectionRequests,
-    REPORTS.serviceListings,
-    REPORTS.inquiries,
-    REPORTS.favorites,
-    REPORTS.ratings,
-    REPORTS.courierAssignments,
-    REPORTS.courierOutForDelivery,
-    REPORTS.courierDelivered,
+    "sales",
+    "order-status",
+    "connection-requests",
+    "service-listings",
+    "inquiries",
+    "favorites",
+    "ratings",
+    "courier-assignments",
+    "courier-out-for-delivery",
+    "courier-delivered",
   ],
 };
 
-export function reportPath(key) {
-  return `/reports/${key}`;
+export function reportPath(groupKey, reportKey) {
+  return `/reports/${groupKey}/${reportKey}`;
+}
+
+export function reportRouteFromPath(path) {
+  const value = String(path || "");
+  if (!value.startsWith("/reports/")) return null;
+  const parts = value
+    .slice("/reports/".length)
+    .split("/")
+    .filter(Boolean)
+    .map((part) => decodeURIComponent(part));
+  if (parts.length >= 2) return { group: parts[0], key: parts[1] };
+  if (parts.length === 1) return { group: "", key: parts[0] };
+  return null;
 }
 
 export function reportKeyFromPath(path) {
-  const value = String(path || "");
-  if (!value.startsWith("/reports/")) return "";
-  return decodeURIComponent(value.slice("/reports/".length));
+  return reportRouteFromPath(path)?.key || "";
 }
 
-export function reportsForRole(role, isSuperAdmin) {
-  if (isAdminRole(role, isSuperAdmin)) return ALL_REPORTS;
-  return REPORTS_BY_ROLE[normalizeRole(role)] || REPORTS_BY_ROLE[ROLES.ENTREPRENEUR];
+function reportsAllowedForRole(role, isSuperAdmin) {
+  if (isAdminRole(role, isSuperAdmin)) return null;
+  return new Set(ROLE_REPORT_KEYS[normalizeRole(role)] || ROLE_REPORT_KEYS[ROLES.ENTREPRENEUR]);
+}
+
+export function reportGroupsForRole(role, isSuperAdmin) {
+  const normalized = isAdminRole(role, isSuperAdmin) ? ROLES.ADMIN : normalizeRole(role);
+  const allowed = reportsAllowedForRole(role, isSuperAdmin);
+
+  return REPORT_GROUPS.filter((group) => group.roles.includes(normalized)).map((group) => ({
+    ...group,
+    reports: group.reports.filter((report) => !allowed || allowed.has(report.key)),
+  })).filter((group) => group.reports.length > 0);
+}
+
+export function defaultReportRoute(role, isSuperAdmin, reportKey = "") {
+  const groups = reportGroupsForRole(role, isSuperAdmin);
+  for (const group of groups) {
+    const match = reportKey
+      ? group.reports.find((report) => report.key === reportKey)
+      : group.reports[0];
+    if (match) return { group: group.key, key: match.key };
+  }
+  return null;
 }

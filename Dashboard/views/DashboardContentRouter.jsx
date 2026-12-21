@@ -23,6 +23,10 @@ import FavoritesView from "./connections/FavoritesView";
 import MyConnectionsView from "./connections/MyConnectionsView";
 import ConnectionRequestsView from "./connections/ConnectionRequestsView";
 import PublicProfileView from "./connections/PublicProfileView";
+import InquiriesSplitView from "./inquiries/InquiriesSplitView";
+import MentorAvailabilityView from "./bookings/MentorAvailabilityView";
+import MarketingPackagesView from "./marketing/MarketingPackagesView";
+import AdminServiceOfferingsView from "./admin/AdminServiceOfferingsView";
 import ComparePricesView from "./compare/ComparePricesView";
 import NonVerifiedView from "./verification/NonVerifiedView";
 import VerificationAllView from "./verification/VerificationAllView";
@@ -74,6 +78,11 @@ const VIEW_LABELS = {
   [VIEW_KEYS.MY_CONNECTIONS]: "My Connections",
   [VIEW_KEYS.CONNECTION_REQUESTS]: "Sent Requests",
   [VIEW_KEYS.PUBLIC_PROFILE]: "Provider Profile",
+  [VIEW_KEYS.MY_INQUIRIES]: "My Inquiries",
+  [VIEW_KEYS.INQUIRY_INBOX]: "Inquiry Inbox",
+  [VIEW_KEYS.MENTOR_AVAILABILITY]: "My Availability",
+  [VIEW_KEYS.MARKETING_PACKAGES]: "Marketing packages",
+  [VIEW_KEYS.SERVICES_ADMIN]: "Service offerings",
   [VIEW_KEYS.MESSAGES]: "Messages",
   [VIEW_KEYS.MARKETPLACE]: "Marketplace",
   [VIEW_KEYS.MARKETPLACE_PRODUCT]: "Product",
@@ -413,6 +422,40 @@ export default function DashboardContentRouter({
             currentUserRole={auth.role}
             navigateToView={navigateToView}
           />
+        </GuardedView>
+      );
+    case VIEW_KEYS.MY_INQUIRIES:
+      return (
+        <GuardedView viewKey={VIEW_KEYS.MY_INQUIRIES} canAccessView={canAccessView}>
+          <InquiriesSplitView mode="mine" />
+        </GuardedView>
+      );
+    case VIEW_KEYS.INQUIRY_INBOX:
+      return (
+        <GuardedView viewKey={VIEW_KEYS.INQUIRY_INBOX} canAccessView={canAccessView}>
+          <InquiriesSplitView mode="inbox" />
+        </GuardedView>
+      );
+    case VIEW_KEYS.MENTOR_AVAILABILITY:
+      return (
+        <GuardedView viewKey={VIEW_KEYS.MENTOR_AVAILABILITY} canAccessView={canAccessView}>
+          <MentorAvailabilityView />
+        </GuardedView>
+      );
+    case VIEW_KEYS.MARKETING_PACKAGES:
+      return (
+        <GuardedView viewKey={VIEW_KEYS.MARKETING_PACKAGES} canAccessView={canAccessView}>
+          <MarketingPackagesView
+            navigateToView={navigateToView}
+            onOpenProfile={openProfile}
+            currentUserRole={auth.role}
+          />
+        </GuardedView>
+      );
+    case VIEW_KEYS.SERVICES_ADMIN:
+      return (
+        <GuardedView viewKey={VIEW_KEYS.SERVICES_ADMIN} canAccessView={canAccessView}>
+          <AdminServiceOfferingsView />
         </GuardedView>
       );
     case VIEW_KEYS.VERIFICATION_NON_VERIFIED:

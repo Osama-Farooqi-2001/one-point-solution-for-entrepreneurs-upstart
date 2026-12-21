@@ -4,6 +4,7 @@ import { LoadingInline } from "../../../Constants/LoadingScreen";
 import { goBack } from "../../../src/utils/browserBack";
 import BookmarkButton from "../../components/bookmarks/BookmarkButton";
 import MentorBookingModal from "../../components/bookings/MentorBookingModal";
+import RequestQuoteModal from "../../components/inquiries/RequestQuoteModal";
 import ConnectionActions from "../../components/connections/ConnectionActions";
 import ConnectWarningDialog from "../../components/connections/ConnectWarningDialog";
 import { fetchPublicProfileSafe } from "../../../src/api/profilesApi";
@@ -61,6 +62,8 @@ export default function PublicProfileView({
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [quoteSubject, setQuoteSubject] = useState("");
   const [connectionGateOpen, setConnectionGateOpen] = useState(false);
   const currentUserId = getCurrentUserId();
 
@@ -75,11 +78,14 @@ export default function PublicProfileView({
 
   const role = normalizeRole(profile?.role);
   const viewerRole = normalizeRole(currentUserRole);
-  const canBook =
-    (viewerRole === ROLES.ENTREPRENEUR ||
-      viewerRole === ROLES.USER ||
-      viewerRole === "user") &&
-    role === ROLES.MENTOR;
+  const isEntrepreneurViewer =
+    viewerRole === ROLES.ENTREPRENEUR ||
+    viewerRole === ROLES.USER ||
+    viewerRole === "user";
+  const canBook = isEntrepreneurViewer && role === ROLES.MENTOR;
+  const canRequestQuote =
+    isEntrepreneurViewer &&
+    (role === ROLES.VENDOR || role === ROLES.MARKETING || role === ROLES.COURIER);
   const isSelf = Boolean(
     userId && currentUserId && String(userId) === String(currentUserId)
   );
@@ -238,6 +244,19 @@ export default function PublicProfileView({
                     Book 1-on-1
                   </button>
                 ) : null}
+                {canRequestQuote ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuoteSubject("");
+                      setQuoteOpen(true);
+                    }}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004182]"
+                  >
+                    <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+                    Request quote
+                  </button>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -332,6 +351,18 @@ export default function PublicProfileView({
                         ) : null}
                       </p>
                     ) : null}
+                    {canRequestQuote ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuoteSubject(`Quote for ${pkg.title || "package"}`);
+                          setQuoteOpen(true);
+                        }}
+                        className="mt-3 inline-flex h-8 items-center rounded-lg bg-[#0a66c2] px-3 text-xs font-semibold text-white hover:bg-[#004182]"
+                      >
+                        Select / Request quote
+                      </button>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -355,6 +386,19 @@ export default function PublicProfileView({
           });
         }}
       />
+
+      {canRequestQuote ? (
+        <RequestQuoteModal
+          open={quoteOpen}
+          onClose={() => setQuoteOpen(false)}
+          provider={{
+            userId: profile.userId ?? userId,
+            displayName: fullName,
+            username: profile.username,
+          }}
+          initialSubject={quoteSubject}
+        />
+      ) : null}
 
       {canBook && isConnected && bookingOpen ? (
         <MentorBookingModal

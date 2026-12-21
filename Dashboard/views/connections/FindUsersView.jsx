@@ -3,6 +3,11 @@ import UserDirectoryCard from "../../components/users/UserDirectoryCard";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import AppIcon from "../../../src/components/ui/AppIcon";
 import { fetchUsers } from "../../../src/api/usersApi";
+import {
+  fetchSearchFilters,
+  searchAutocomplete,
+  searchServices,
+} from "../../../src/api/searchApi";
 import { fetchConnectionStatuses } from "../../../src/api/connectionsApi";
 import { isUserVerified } from "../../../src/utils/profileUtils";
 import { getCurrentUserId } from "../../../src/utils/connectionRules";
@@ -24,6 +29,17 @@ const VERIFICATION_FILTERS = [
   { value: "verified", label: "Verified only", icon: "badge-check" },
   { value: "unverified", label: "Unverified", icon: "shield" },
 ];
+
+const PROVIDER_ROLES = new Set(["mentor", "vendor", "marketing", "courier"]);
+
+function matchReasonLabel(reasons) {
+  const list = Array.isArray(reasons) ? reasons.map((r) => String(r).toLowerCase()) : [];
+  if (list.some((r) => r.includes("exact-title") || r.includes("title"))) return "Name match";
+  if (list.some((r) => r.includes("category"))) return "Category match";
+  if (list.some((r) => r.includes("city"))) return "City match";
+  if (list.some((r) => r.startsWith("fuzzy"))) return "Close match";
+  return "";
+}
 
 function FilterDropdown({
   label,
@@ -219,9 +235,18 @@ export default function FindUsersView({
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState(initialRoleFilter || "all");
   const [verification, setVerification] = useState("all");
+  const [category, setCategory] = useState("all");
+  const [categoryOptions, setCategoryOptions] = useState([
+    { value: "all", label: "All categories", icon: "filter" },
+  ]);
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [usedFallback, setUsedFallback] = useState(false);
   const [statusByUserId, setStatusByUserId] = useState({});
+  const searchBoxRef = useRef(null);
   const lockRole = Boolean(initialRoleFilter && initialRoleFilter !== "all");
 
   const currentUserId = String(getCurrentUserId() || localStorage.getItem("userId") || "").trim();
@@ -238,29 +263,62 @@ export default function FindUsersView({
   }, [initialRoleFilter]);
 
   useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    const onDoc = (e) => {
+      if (!searchBoxRef.current?.contains(e.target)) setShowSuggestions(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    fetchUsers()
-      .then((data) => {
-        if (!cancelled) setUsers(data);
+    const roleForFilters = roleFilter === "all" || roleFilter === "entrepreneur" ? "" : roleFilter;
+    fetchSearchFilters(roleForFilters)
+      .then((filters) => {
+        if (cancelled) return;
+        const categories = filters?.categories ?? filters?.Categories ?? [];
+        setCategoryOptions([
+          { value: "all", label: "All categories", icon: "filter" },
+          ...categories.map((name) => ({
+            value: String(name),
+            label: String(name),
+            icon: "filter",
+          })),
+        ]);
       })
-      .catch((err) => {
+      .catch(() => {
         if (!cancelled) {
-          setUsers([]);
-          showToast({
-            title: "Could not load directory",
-            description: err?.message || "Please try again.",
-            tone: "error",
-          });
+          setCategoryOptions([{ value: "all", label: "All categories", icon: "filter" }]);
         }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [showToast]);
+  }, [roleFilter]);
+
+  useEffect(() => {
+    if (debouncedSearch.length < 2 || roleFilter === "entrepreneur") {
+      setSuggestions([]);
+      return undefined;
+    }
+    let cancelled = false;
+    const role = roleFilter === "all" ? "" : roleFilter;
+    searchAutocomplete(debouncedSearch, role, category === "all" ? "" : category)
+      .then((rows) => {
+        if (!cancelled) setSuggestions(Array.isArray(rows) ? rows.slice(0, 8) : []);
+      })
+      .catch(() => {
+        if (!cancelled) setSuggestions([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, roleFilter, category]);
 
   const directoryUsers = useMemo(
     () =>
@@ -272,6 +330,77 @@ export default function FindUsersView({
       }),
     [users, currentUserId, currentUsername, currentEmail]
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    const q = debouncedSearch;
+    const selectedCategory = category === "all" ? "" : category;
+
+    async function loadDirectoryFallback() {
+      const data = await fetchUsers();
+      if (cancelled) return;
+      setUsers(data);
+      setUsedFallback(true);
+    }
+
+    async function loadEntrepreneurs(query) {
+      const data = await fetchUsers();
+      const qLower = query.toLowerCase();
+      return data.filter((user) => {
+        const role = normalizeRole(user.role);
+        if (role !== "entrepreneur" && role !== "user") return false;
+        if (!qLower) return true;
+        return buildSearchBlob(user).includes(qLower);
+      });
+    }
+
+    async function loadRanked() {
+      setLoading(true);
+      setUsedFallback(false);
+      try {
+        if (roleFilter === "entrepreneur") {
+          const entrepreneurs = await loadEntrepreneurs(q);
+          if (!cancelled) setUsers(entrepreneurs);
+          return;
+        }
+
+        const type = PROVIDER_ROLES.has(roleFilter) ? roleFilter : "";
+        const ranked = await searchServices({
+          query: q,
+          type,
+          category: selectedCategory,
+        });
+        if (cancelled) return;
+
+        if (roleFilter === "all" && !selectedCategory) {
+          const entrepreneurs = await loadEntrepreneurs(q);
+          setUsers([...ranked, ...entrepreneurs]);
+        } else {
+          setUsers(ranked);
+        }
+      } catch (err) {
+        try {
+          await loadDirectoryFallback();
+        } catch (fallbackErr) {
+          if (!cancelled) {
+            setUsers([]);
+            showToast({
+              title: "Could not load directory",
+              description: fallbackErr?.message || err?.message || "Please try again.",
+              tone: "error",
+            });
+          }
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadRanked();
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, roleFilter, category, showToast]);
 
   useEffect(() => {
     const ids = directoryUsers
@@ -296,7 +425,7 @@ export default function FindUsersView({
   }, [directoryUsers]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = debouncedSearch.toLowerCase();
     return directoryUsers.filter((user) => {
       const role = normalizeRole(user.role);
       const matchesRole = roleFilter === "all" || role === roleFilter;
@@ -306,12 +435,19 @@ export default function FindUsersView({
         (verification === "verified" && verified) ||
         (verification === "unverified" && !verified);
 
-      const searchBlob = buildSearchBlob(user);
-      const matchesSearch = !q || searchBlob.includes(q);
+      const needsLocalSearch = usedFallback || roleFilter === "entrepreneur";
+      const matchesSearch = !needsLocalSearch || !q || buildSearchBlob(user).includes(q);
 
-      return matchesRole && matchesVerification && matchesSearch;
+      const matchesCategory =
+        category === "all" ||
+        !usedFallback ||
+        String(user.category ?? user.primaryCategory ?? "")
+          .toLowerCase()
+          .includes(category.toLowerCase());
+
+      return matchesRole && matchesVerification && matchesSearch && matchesCategory;
     });
-  }, [directoryUsers, search, roleFilter, verification]);
+  }, [directoryUsers, debouncedSearch, roleFilter, verification, usedFallback, category]);
 
   const openProfile = (user) => {
     const userId = user.id ?? user.userId;
@@ -335,15 +471,29 @@ export default function FindUsersView({
     });
   };
 
+  const pickSuggestion = (item) => {
+    const label = item.label ?? item.userName ?? item.displayName ?? "";
+    setSearch(label);
+    setDebouncedSearch(label.trim());
+    setShowSuggestions(false);
+    if (item.userId && onOpenProfile) {
+      onOpenProfile(VIEW_KEYS.PUBLIC_PROFILE, { userId: item.userId });
+    }
+  };
+
   const clearFilters = () => {
     if (!lockRole) setRoleFilter("all");
     setVerification("all");
+    setCategory("all");
     setSearch("");
+    setDebouncedSearch("");
+    setSuggestions([]);
   };
 
   const hasActiveFilters =
     (!lockRole && roleFilter !== "all") ||
     verification !== "all" ||
+    category !== "all" ||
     Boolean(search.trim());
 
   return (
@@ -359,7 +509,10 @@ export default function FindUsersView({
         </div>
 
         <div className="relative flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
-          <div className="relative min-w-0 w-full flex-1 basis-full sm:min-w-[16rem] sm:basis-[18rem] md:min-w-[20rem]">
+          <div
+            ref={searchBoxRef}
+            className="relative min-w-0 w-full flex-1 basis-full sm:min-w-[16rem] sm:basis-[18rem] md:min-w-[20rem]"
+          >
             <AppIcon
               name="search"
               size="sm"
@@ -368,10 +521,35 @@ export default function FindUsersView({
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
               aria-label="Search directory"
+              placeholder="Search by name, category, city, or package"
               className="h-11 w-full rounded-xl border-0 bg-white py-2 pl-10 pr-3 text-sm font-medium text-slate-900 shadow-sm outline-none transition focus-visible:ring-2 focus-visible:ring-white/90"
             />
+            {showSuggestions && suggestions.length > 0 ? (
+              <ul className="absolute left-0 right-0 top-[calc(100%+0.4rem)] z-50 overflow-hidden rounded-xl border border-slate-100 bg-white py-1 shadow-xl">
+                {suggestions.map((item, idx) => (
+                  <li key={item.userId || item.id || `${item.label}-${idx}`}>
+                    <button
+                      type="button"
+                      onClick={() => pickSuggestion(item)}
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-slate-50"
+                    >
+                      <span className="truncate font-semibold text-slate-800">
+                        {item.label || item.userName || "Suggestion"}
+                      </span>
+                      <span className="shrink-0 text-xs capitalize text-slate-400">
+                        {item.matchType || item.role || item.category || ""}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
 
           <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:flex sm:flex-1 sm:flex-wrap sm:items-center">
@@ -382,6 +560,17 @@ export default function FindUsersView({
                 options={ROLE_FILTERS}
                 onChange={setRoleFilter}
                 active={roleFilter !== "all"}
+                className="min-w-0 w-full sm:w-auto"
+              />
+            ) : null}
+
+            {roleFilter !== "entrepreneur" ? (
+              <FilterDropdown
+                label="Category"
+                value={category}
+                options={categoryOptions}
+                onChange={setCategory}
+                active={category !== "all"}
                 className="min-w-0 w-full sm:w-auto"
               />
             ) : null}
@@ -426,6 +615,9 @@ export default function FindUsersView({
                   {ROLE_FILTERS.find((r) => r.value === roleFilter)?.label}
                 </span>
               ) : null}
+              {usedFallback ? (
+                <span className="text-slate-400"> · Directory fallback</span>
+              ) : null}
             </p>
           </div>
 
@@ -452,14 +644,21 @@ export default function FindUsersView({
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filtered.map((user) => {
                 const id = String(user.id ?? user.userId ?? "").trim();
+                const hint = matchReasonLabel(user.matchReasons);
                 return (
-                  <UserDirectoryCard
-                    key={id || user.email}
-                    user={user}
-                    connectionStatus={statusByUserId[id] ?? null}
-                    onViewProfile={openProfile}
-                    onMessage={openMessage}
-                  />
+                  <div key={id || user.email} className="min-w-0">
+                    <UserDirectoryCard
+                      user={user}
+                      connectionStatus={statusByUserId[id] ?? null}
+                      onViewProfile={openProfile}
+                      onMessage={openMessage}
+                    />
+                    {hint ? (
+                      <p className="mt-1 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#0a66c2]">
+                        {hint}
+                      </p>
+                    ) : null}
+                  </div>
                 );
               })}
             </div>

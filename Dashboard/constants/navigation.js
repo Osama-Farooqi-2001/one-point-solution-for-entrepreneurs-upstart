@@ -60,6 +60,13 @@ const discoverSection = {
   permission: PERMISSIONS.SEARCH_VIEW,
   children: [
     { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
+    { label: "Find Marketing", path: "/find/marketing", permission: PERMISSIONS.SEARCH_VIEW },
+    { label: "Find Couriers", path: "/find/courier", permission: PERMISSIONS.SEARCH_VIEW },
+    {
+      label: "Marketing packages",
+      path: "/marketing/packages",
+      permission: PERMISSIONS.SEARCH_VIEW,
+    },
     {
       label: "Compare Prices",
       path: "/compare-prices",
@@ -119,6 +126,7 @@ const adminMarketplaceSection = {
     { label: "All Products", path: "/products/manage", permission: PERMISSIONS.PRODUCTS_MANAGE },
     { label: "Inventory", path: "/products/inventory", permission: PERMISSIONS.PRODUCTS_MANAGE },
     { label: "Orders", path: "/products/orders", permission: PERMISSIONS.PRODUCTS_MANAGE },
+    { label: "Service offerings", path: "/services/admin", permission: PERMISSIONS.SERVICES_ADMIN },
   ],
 };
 
@@ -129,6 +137,7 @@ const adminNetworkSection = {
   permission: PERMISSIONS.SEARCH_VIEW,
   children: [
     { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
+    { label: "Inquiry Inbox", path: "/inquiries/inbox", permission: PERMISSIONS.INQUIRIES_INBOX },
     { label: "Messages", path: "/messages", permission: PERMISSIONS.MESSAGES_VIEW },
   ],
 };
@@ -170,6 +179,8 @@ const connectionsSection = {
       path: "/connections/requests",
       permission: PERMISSIONS.CONNECTIONS_MANAGE,
     },
+    { label: "My Inquiries", path: "/inquiries/mine", permission: PERMISSIONS.INQUIRIES_MINE },
+    { label: "Inquiry Inbox", path: "/inquiries/inbox", permission: PERMISSIONS.INQUIRIES_INBOX },
   ],
 };
 
@@ -208,6 +219,7 @@ const MENTOR_NAV = [
     permission: PERMISSIONS.CONNECTIONS_SESSIONS,
     children: [
       { label: "My Sessions", path: "/mentor/book", permission: PERMISSIONS.CONNECTIONS_SESSIONS },
+      { label: "My Availability", path: "/mentor/availability", permission: PERMISSIONS.CONNECTIONS_SESSIONS },
       { label: "Find Vendors", path: "/find/vendors", permission: PERMISSIONS.CONNECTIONS_VENDORS },
       { label: "Browse Users", path: "/find/users", permission: PERMISSIONS.CONNECTIONS_USERS },
       { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },

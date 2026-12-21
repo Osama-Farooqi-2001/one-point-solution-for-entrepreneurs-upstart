@@ -292,8 +292,10 @@ export default function ProfileSettingsView({
     hasProfilePicture(profile) || Boolean(avatarPreview) || localPictureUploaded;
   const cnicFrontOk = hasCnicFront(profile) || localUploads.cnicFront;
   const cnicBackOk = hasCnicBack(profile) || localUploads.cnicBack;
+  const existingCnic = String(profile?.cnic ?? "").trim();
   const cnicLocked =
-    cnicLockedLocal || Boolean(String(profile?.cnic ?? "").trim());
+    cnicLockedLocal ||
+    (Boolean(existingCnic) && existingCnic !== PLACEHOLDER_CNIC);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

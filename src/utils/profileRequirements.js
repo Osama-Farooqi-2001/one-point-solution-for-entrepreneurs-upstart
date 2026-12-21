@@ -20,21 +20,17 @@ const BUSINESS_NTN_ROLES = new Set(["vendor", "courier", "marketing"]);
 /** Roles that may manage payout bank details (not Admin / Entrepreneur). */
 const BANK_ACCOUNT_ROLES = new Set(["vendor", "courier", "marketing", "mentor"]);
 
-/** Marketing / Courier: no CNIC textbox — server stores this placeholder. */
+/** Legacy placeholder previously stored for Marketing / Courier. */
 export const PLACEHOLDER_CNIC = "00000-0000000-0";
-const PLACEHOLDER_CNIC_ROLES = new Set(["courier", "marketing"]);
 
 export function roleUsesPlaceholderCnic(role, profile = {}) {
-  if (profile?.usesPlaceholderCnic === true || profile?.UsesPlaceholderCnic === true) {
-    return true;
-  }
-  if (profile?.requiresCnicNumber === false || profile?.RequiresCnicNumber === false) {
-    return true;
-  }
   if (profile?.requiresCnicNumber === true || profile?.RequiresCnicNumber === true) {
     return false;
   }
-  return PLACEHOLDER_CNIC_ROLES.has(normalizeRole(role ?? profile?.role));
+  if (profile?.usesPlaceholderCnic === true || profile?.UsesPlaceholderCnic === true) {
+    return true;
+  }
+  return false;
 }
 
 export function roleRequiresNtn(role, profile = {}) {
@@ -53,19 +49,18 @@ export function roleRequiresNtn(role, profile = {}) {
 export function roleShowsIdentityDocuments(role, profile = {}, isSuperAdmin = false) {
   if (isAdminRole(role ?? profile?.role, isSuperAdmin)) return false;
   if (profile?.requiresIdentityDocuments === false) return false;
-  // Marketing / Courier: no CNIC number or CNIC PDF uploads.
   if (roleUsesPlaceholderCnic(role, profile)) return false;
   return true;
 }
 
-/** CNIC number textbox — hidden for Marketing / Courier (placeholder used instead). */
+/** CNIC number textbox for every non-admin role, including Marketing and Courier. */
 export function roleShowsCnicNumber(role, profile = {}, isSuperAdmin = false) {
   if (isAdminRole(role ?? profile?.role, isSuperAdmin)) return false;
   if (roleUsesPlaceholderCnic(role, profile)) return false;
   return true;
 }
 
-/** CNIC front/back PDF uploads — hidden for Marketing / Courier. */
+/** CNIC front/back PDF uploads for every non-admin role. */
 export function roleShowsCnicDocuments(role, profile = {}, isSuperAdmin = false) {
   return roleShowsIdentityDocuments(role, profile, isSuperAdmin);
 }

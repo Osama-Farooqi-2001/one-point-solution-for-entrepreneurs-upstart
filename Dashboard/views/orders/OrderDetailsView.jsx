@@ -398,8 +398,9 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
   const ownsOrderAsProvider =
     Boolean(currentUserId) &&
     String(order.vendorUserId || "").toLowerCase() === currentUserId.toLowerCase();
-  const canVerify = isAdmin || ownsOrderAsProvider;
-  const isBuyerView = !canVerify;
+  const canVerify = isAdmin;
+  const canFulfill = isAdmin || ownsOrderAsProvider;
+  const isBuyerView = !canFulfill;
   const canCancel = !cancelled && !isPaidPaymentStatus(order.paymentStatus) && isBuyerView;
   const canUpload =
     method === "ibft" &&
@@ -419,7 +420,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
     (payKey === "checkoutstarted" || payKey === "pending" || isStripeFailed);
   const showBankPanel = method === "ibft" && !cancelled;
   const canMarkOutForDelivery =
-    canVerify &&
+    canFulfill &&
     !cancelled &&
     !order.isOutForDelivery &&
     !order.isReceived &&
@@ -465,7 +466,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
       (isStripeFailed && isBuyerView) ||
       (awaitingReview && canVerify) ||
       (awaitingReview && !canVerify && method === "ibft") ||
-      (isPaidPaymentStatus(order.paymentStatus) && canVerify && !order.isOutForDelivery) ||
+      (isPaidPaymentStatus(order.paymentStatus) && canFulfill && !order.isOutForDelivery) ||
       (order.isOutForDelivery && !order.isReceived) ||
       order.isReceived ||
       order.cancellationReason ? (
@@ -498,11 +499,11 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
           ) : null}
           {awaitingReview && !canVerify && method === "ibft" ? (
             <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
-              Proof submitted — waiting for vendor verification.
+              Proof submitted — waiting for admin verification.
             </p>
           ) : null}
           {isPaidPaymentStatus(order.paymentStatus) &&
-          canVerify &&
+          canFulfill &&
           !order.isOutForDelivery ? (
             <p className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
               Payment received. Mark the order out for delivery when it ships.

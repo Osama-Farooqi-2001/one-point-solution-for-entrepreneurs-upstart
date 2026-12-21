@@ -42,6 +42,16 @@ export async function fetchMyPackageCredits() {
  * Backend stores UTC; labels are Pakistan wall time (PKT).
  * Prefer startUtc as scheduledAt when booking.
  */
+export async function fetchMyWeeklyAvailability() {
+  const response = await API.get("/bookings/mentor/availability");
+  return response.data;
+}
+
+export async function saveMyWeeklyAvailability(days) {
+  const response = await API.put("/bookings/mentor/availability", { days });
+  return response.data?.item ?? response.data;
+}
+
 export async function fetchMentorAvailability(mentorUserId, date) {
   const response = await API.get(`/bookings/mentors/${mentorUserId}/availability`, {
     params: date ? { date } : {},

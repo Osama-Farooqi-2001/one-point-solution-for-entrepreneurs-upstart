@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PageHeader from "../../components/common/PageHeader";
 import TablePagination from "../../components/common/TablePagination";
+import UsernameAutocomplete from "../../components/reports/UsernameAutocomplete";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import ExportExcelButton from "../../../src/components/ui/ExportExcelButton";
 import { getApiErrorMessage } from "../../../src/api/authApi";
@@ -277,19 +278,27 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                 }}
               >
                 {active.usernameFilter ? (
-                  <label className="block text-sm">
-                    <span className="mb-1 block font-medium text-slate-700">
-                      {active.usernameLabel || "Username"}
-                    </span>
-                    <input
-                      type="text"
+                  isAdmin ? (
+                    <UsernameAutocomplete
+                      label={active.usernameLabel || "Username"}
                       value={filters.username || ""}
-                      onChange={(e) => updateFilter("username", e.target.value)}
-                      readOnly={!isAdmin}
+                      onChange={(value) => updateFilter("username", value)}
                       placeholder={active.usernamePlaceholder || "amna.salman"}
-                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 read-only:bg-slate-50"
                     />
-                  </label>
+                  ) : (
+                    <label className="block text-sm">
+                      <span className="mb-1 block font-medium text-slate-700">
+                        {active.usernameLabel || "Username"}
+                      </span>
+                      <input
+                        type="text"
+                        value={filters.username || ""}
+                        readOnly
+                        placeholder={active.usernamePlaceholder || "amna.salman"}
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 read-only:bg-slate-50"
+                      />
+                    </label>
+                  )
                 ) : null}
 
                 {usesDates(active) ? (

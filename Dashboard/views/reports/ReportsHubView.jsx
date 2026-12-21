@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PageHeader from "../../components/common/PageHeader";
+import TablePagination from "../../components/common/TablePagination";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import ExportExcelButton from "../../../src/components/ui/ExportExcelButton";
 import { getApiErrorMessage } from "../../../src/api/authApi";
@@ -76,6 +77,8 @@ const DATELESS_REPORTS = new Set([
   "pending-verification",
 ]);
 
+const PAGE_SIZE = 10;
+
 function usesDates(report) {
   return Boolean(report?.monthly) || !DATELESS_REPORTS.has(report?.key);
 }
@@ -102,6 +105,7 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
   const [running, setRunning] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
 
   const requestedKey = viewParams?.report || "";
   const active = useMemo(
@@ -141,8 +145,10 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
       });
       const data = await runReport(report.key, params);
       setResult(data);
+      setPage(1);
     } catch (err) {
       setResult(null);
+      setPage(1);
       setError(getApiErrorMessage(err, "Unable to generate this report."));
     } finally {
       setRunning(false);
@@ -187,6 +193,7 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
     const next = emptyFilters(report, auth?.username, isAdmin);
     setFilters(next);
     setResult(null);
+    setPage(1);
     setError("");
   };
 
@@ -224,6 +231,19 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
     : result?.rows?.[0]
       ? Object.keys(result.rows[0])
       : [];
+
+  const allRows = result?.rows || [];
+  const totalRows = allRows.length;
+  const totalPages = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const pageRows = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return allRows.slice(start, start + PAGE_SIZE);
+  }, [allRows, safePage]);
+
+  useEffect(() => {
+    if (page !== safePage) setPage(safePage);
+  }, [page, safePage]);
 
   return (
     <>
@@ -364,8 +384,8 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {(result.rows || []).map((row, index) => (
-                      <tr key={index} className="data-grid-row">
+                    {pageRows.map((row, index) => (
+                      <tr key={`${safePage}-${index}`} className="data-grid-row">
                         {columns.map((column) => (
                           <td key={column} className="whitespace-nowrap px-4 py-3 text-slate-700">
                             {formatCell(row[column] ?? row[column?.charAt(0)?.toLowerCase() + column?.slice(1)])}
@@ -373,7 +393,7 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                         ))}
                       </tr>
                     ))}
-                    {(result.rows || []).length === 0 ? (
+                    {totalRows === 0 ? (
                       <tr>
                         <td
                           colSpan={Math.max(columns.length, 1)}
@@ -386,6 +406,14 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                page={safePage}
+                totalPages={totalPages}
+                totalItems={totalRows}
+                pageSize={PAGE_SIZE}
+                onPageChange={setPage}
+                itemLabel="rows"
+              />
             </section>
           ) : null}
         </div>

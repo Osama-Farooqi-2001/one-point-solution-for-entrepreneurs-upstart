@@ -137,6 +137,7 @@ const adminNetworkSection = {
   permission: PERMISSIONS.SEARCH_VIEW,
   children: [
     { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
+    { label: "My Inquiries", path: "/inquiries/mine", permission: PERMISSIONS.INQUIRIES_MINE },
     { label: "Inquiry Inbox", path: "/inquiries/inbox", permission: PERMISSIONS.INQUIRIES_INBOX },
     { label: "Messages", path: "/messages", permission: PERMISSIONS.MESSAGES_VIEW },
   ],

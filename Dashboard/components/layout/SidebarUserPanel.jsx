@@ -27,10 +27,14 @@ export default function SidebarUserPanel({
       ? "…"
       : formatDashboardRoleLabel(role) || "User";
   const subtitle = email || roleLabel;
+  const isAdminAvatar =
+    Boolean(isSuperAdmin) || String(role || "").toLowerCase() === "admin";
+  // Admin / Super Admin with no uploaded photo → Upstart logo (not shield).
+  const usePlatformLogo = isAdminAvatar && !String(profileImageUrl || "").trim();
 
   const avatarUser = {
     username,
-    role,
+    role: isAdminAvatar ? "admin" : role,
     profileImageUrl,
     avatarUrl: profileImageUrl,
   };
@@ -116,11 +120,12 @@ export default function SidebarUserPanel({
           <UserAvatar
             user={avatarUser}
             name={username}
-            role={role}
+            role={avatarUser.role}
             imageUrl={profileImageUrl}
             size="sm"
             shape="rounded"
             showVerifiedBadge={false}
+            usePlatformLogo={usePlatformLogo}
             className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
           />
           {unreadNotifications > 0 ? (
@@ -162,11 +167,12 @@ export default function SidebarUserPanel({
                 <UserAvatar
                   user={avatarUser}
                   name={username}
-                  role={role}
+                  role={avatarUser.role}
                   imageUrl={profileImageUrl}
                   size="sm"
                   shape="rounded"
                   showVerifiedBadge={false}
+                  usePlatformLogo={usePlatformLogo}
                   className="[&>div]:!h-9 [&>div]:!w-9 [&>div]:!rounded-xl"
                 />
                 <div className="min-w-0">

@@ -40,12 +40,13 @@ export default function UserAvatar({
       user?.AvatarUrl
   );
   const isPlatformRole =
+    normalizedRole === "admin" ||
     normalizedRole === "support" ||
     normalizedRole === "upstart" ||
     normalizedRole === "upstart-admin" ||
     normalizedRole === "upstart admin";
   // Explicit platform flag → Upstart logo. Otherwise prefer the peer's photo;
-  // only fall back to the brand logo for support-like roles with no image.
+  // Admin / support roles with no image fall back to the Upstart brand logo.
   const platformLogo = Boolean(usePlatformLogo) || (isPlatformRole && !photoSrc);
   const resolvedSrc = platformLogo ? UPSTART_LOGO_SRC : photoSrc;
   const [src, setSrc] = useState(resolvedSrc);
@@ -93,7 +94,11 @@ export default function UserAvatar({
             onError={() => setSrc(platformLogo ? null : null)}
           />
         ) : platformLogo ? (
-          <AppIcon name="shield" size={iconSize[size] ?? 22} className="text-slate-700" />
+          <img
+            src={UPSTART_LOGO_SRC}
+            alt="Upstart"
+            className="h-full w-full object-contain p-0.5"
+          />
         ) : useInitial ? (
           <span aria-hidden className="text-lg">
             {initial}
@@ -103,7 +108,7 @@ export default function UserAvatar({
         )}
       </div>
       {showVerifiedBadge && verified && !platformLogo && (
-        <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white p-0.5 shadow ring-1 ring-slate-200">
+        <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white p-[1px] shadow-sm ring-1 ring-white">
           <VerifiedBadge isVerified size={badgeSize} />
         </span>
       )}

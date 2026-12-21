@@ -1,13 +1,20 @@
 import { ROLES, isAdminRole, normalizeRole } from "./roles";
 
 const REPORTS = {
-  vendorSales: { key: "vendor-sales", title: "Vendor sales" },
-  sales: { key: "sales", title: "Sales ledger" },
+  // FYP-visible reports
+  pendingVerification: { key: "pending-verification", title: "Pending verification" },
+  connectionRequests: { key: "connection-requests", title: "Connection requests" },
+  incompleteProfiles: { key: "incomplete-profiles", title: "Incomplete profiles" },
+  productSales: { key: "vendor-sales", title: "Product sales" },
   monthlyOrders: { key: "monthly-orders", title: "Monthly orders" },
   stockBalance: { key: "stock-balance", title: "Stock balance" },
   orderStatus: { key: "order-status", title: "Order status" },
-  connectionRequests: { key: "connection-requests", title: "Connection requests" },
-  pendingVerification: { key: "pending-verification", title: "Pending verification" },
+  paymentStatus: { key: "payment-status", title: "Payment status" },
+  mentorSessions: { key: "mentor-sessions", title: "Mentor sessions" },
+  mentorUpcomingSessions: { key: "mentor-upcoming-sessions", title: "Upcoming sessions" },
+
+  // Kept in code for later; not shown in FYP accordions
+  sales: { key: "sales", title: "Sales ledger" },
   serviceListings: { key: "service-listings", title: "Service listings" },
   inquiries: { key: "inquiries", title: "Inquiries" },
   favorites: { key: "favorites", title: "Favorites" },
@@ -18,100 +25,86 @@ const REPORTS = {
   marketingPackageInterest: { key: "marketing-package-interest", title: "Package interest" },
 };
 
+const ALL_ROLE_VIEWERS = [
+  ROLES.ENTREPRENEUR,
+  ROLES.VENDOR,
+  ROLES.MENTOR,
+  ROLES.MARKETING,
+  ROLES.COURIER,
+  ROLES.ADMIN,
+];
+
 const REPORT_GROUPS = [
   {
-    key: "user",
-    label: "User Report",
-    roles: [ROLES.ENTREPRENEUR, ROLES.ADMIN],
+    key: "user-account",
+    label: "User & Account Reports",
+    roles: ALL_ROLE_VIEWERS,
     reports: [
-      REPORTS.orderStatus,
-      REPORTS.connectionRequests,
       REPORTS.pendingVerification,
+      REPORTS.connectionRequests,
+      REPORTS.incompleteProfiles,
     ],
   },
   {
-    key: "vendor",
-    label: "Vendor Report",
+    key: "marketplace",
+    label: "Marketplace Reports",
     roles: [ROLES.VENDOR, ROLES.ADMIN],
     reports: [
-      REPORTS.vendorSales,
-      REPORTS.sales,
+      REPORTS.productSales,
       REPORTS.monthlyOrders,
       REPORTS.stockBalance,
-      REPORTS.orderStatus,
-      REPORTS.connectionRequests,
     ],
   },
   {
-    key: "mentor",
-    label: "Mentor Report",
+    key: "order-payment",
+    label: "Order & Payment Reports",
+    roles: ALL_ROLE_VIEWERS,
+    reports: [
+      REPORTS.orderStatus,
+      REPORTS.paymentStatus,
+    ],
+  },
+  {
+    key: "mentorship",
+    label: "Mentorship Reports",
     roles: [ROLES.MENTOR, ROLES.ADMIN],
-    reports: [REPORTS.sales, REPORTS.orderStatus, REPORTS.connectionRequests],
-  },
-  {
-    key: "marketing",
-    label: "Marketing Report",
-    roles: [ROLES.MARKETING, ROLES.ADMIN],
     reports: [
-      REPORTS.sales,
-      REPORTS.connectionRequests,
-      REPORTS.serviceListings,
-      REPORTS.inquiries,
-      REPORTS.favorites,
-      REPORTS.ratings,
-      REPORTS.marketingPackageInterest,
-    ],
-  },
-  {
-    key: "courier",
-    label: "Courier Report",
-    roles: [ROLES.COURIER, ROLES.ADMIN],
-    reports: [
-      REPORTS.sales,
-      REPORTS.orderStatus,
-      REPORTS.connectionRequests,
-      REPORTS.serviceListings,
-      REPORTS.inquiries,
-      REPORTS.favorites,
-      REPORTS.ratings,
-      REPORTS.courierAssignments,
-      REPORTS.courierOutForDelivery,
-      REPORTS.courierDelivered,
+      REPORTS.mentorSessions,
+      REPORTS.mentorUpcomingSessions,
     ],
   },
 ];
 
 const ROLE_REPORT_KEYS = {
-  [ROLES.ENTREPRENEUR]: ["order-status", "connection-requests"],
+  [ROLES.ENTREPRENEUR]: [
+    "connection-requests",
+    "order-status",
+    "payment-status",
+  ],
   [ROLES.VENDOR]: [
     "vendor-sales",
-    "sales",
     "monthly-orders",
     "stock-balance",
     "order-status",
+    "payment-status",
     "connection-requests",
   ],
-  [ROLES.MENTOR]: ["sales", "order-status", "connection-requests"],
-  [ROLES.MARKETING]: [
-    "sales",
+  [ROLES.MENTOR]: [
+    "mentor-sessions",
+    "mentor-upcoming-sessions",
+    "order-status",
+    "payment-status",
     "connection-requests",
-    "service-listings",
-    "inquiries",
-    "favorites",
-    "ratings",
-    "marketing-package-interest",
+  ],
+  [ROLES.MARKETING]: [
+    "order-status",
+    "payment-status",
+    "connection-requests",
   ],
   [ROLES.COURIER]: [
-    "sales",
     "order-status",
+    "payment-status",
     "connection-requests",
-    "service-listings",
-    "inquiries",
-    "favorites",
-    "ratings",
-    "courier-assignments",
-    "courier-out-for-delivery",
-    "courier-delivered",
   ],
 };
 

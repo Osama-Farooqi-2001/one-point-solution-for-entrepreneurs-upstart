@@ -22,6 +22,16 @@ function Footer() {
               <AppIcon name="mail" size="sm" className="text-blue-300" />
               info@upstart.com
             </p>
+            <a
+              href="https://www.instagram.com/upstart.solutions?cnvx=cGRpOGNtYjA0dG1r"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Upstart on Instagram"
+              className="inline-flex w-fit items-center gap-2 text-gray-300 transition hover:text-white"
+            >
+              <AppIcon name="instagram" size="sm" className="text-blue-300" />
+              Instagram
+            </a>
           </div>
         </div>
 
@@ -53,7 +63,7 @@ function Footer() {
       <hr className="border-t border-gray-700 max-w-7xl mx-auto my-6" />
 
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-sm text-gray-400 gap-4">
-        <p>© 2025 Upstart. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Upstart. All rights reserved.</p>
         <p className="inline-flex items-center gap-1.5">
           Made with <AppIcon name="heart" size="xs" className="text-rose-400" /> for entrepreneurs
         </p>

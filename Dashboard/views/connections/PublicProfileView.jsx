@@ -281,7 +281,7 @@ export default function PublicProfileView({
         </div>
 
         {/* About */}
-        <section className="border-t border-slate-100 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] px-5 py-7 sm:px-8">
+        <section className="public-profile-about border-t border-slate-100 bg-slate-50 px-5 py-7 sm:px-8">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-white">
               <AppIcon name="file-text" size="sm" className="!h-3.5 !w-3.5" />

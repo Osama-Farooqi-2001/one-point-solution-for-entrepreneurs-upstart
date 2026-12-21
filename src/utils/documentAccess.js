@@ -1,4 +1,5 @@
 import API from "../api/api";
+import { getApiErrorMessage } from "../api/authApi";
 import { resolveMediaUrl } from "./profileUtils";
 
 const DOC_TYPES = {
@@ -64,6 +65,25 @@ function isProtectedApiDocumentUrl(url) {
   );
 }
 
+async function readBlobErrorMessage(data, fallback) {
+  if (!(data instanceof Blob)) {
+    return getApiErrorMessage({ response: { data } }, fallback);
+  }
+
+  try {
+    const text = await data.text();
+    if (!text) return fallback;
+    try {
+      const parsed = JSON.parse(text);
+      return parsed.message || parsed.title || fallback;
+    } catch {
+      return text.slice(0, 200) || fallback;
+    }
+  } catch {
+    return fallback;
+  }
+}
+
 /**
  * Open a document in a new tab with Authorization.
  * Required for /api/profiles/me/documents/... style endpoints.
@@ -101,19 +121,26 @@ export async function openAuthenticatedDocument(urlOrPath) {
     requestPath = `/${requestPath}`;
   }
 
-  const response = await API.get(requestPath, { responseType: "blob" });
+  let response;
+  try {
+    response = await API.get(requestPath, { responseType: "blob" });
+  } catch (err) {
+    const status = err?.response?.status;
+    const fallback =
+      status === 404
+        ? "Document not found. It may not have been uploaded, or the file is missing on the server."
+        : status === 403
+          ? "You are not allowed to open this document."
+          : "Unable to open document.";
+    const message = await readBlobErrorMessage(err?.response?.data, fallback);
+    throw new Error(message);
+  }
+
   const blob = response.data;
 
   // ASP.NET sometimes returns JSON error body with 200-ish mishandling; detect JSON blobs.
   if (blob?.type && blob.type.includes("application/json")) {
-    const text = await blob.text();
-    let message = "Unable to open document.";
-    try {
-      const parsed = JSON.parse(text);
-      message = parsed.message || parsed.title || message;
-    } catch {
-      /* ignore */
-    }
+    const message = await readBlobErrorMessage(blob, "Unable to open document.");
     throw new Error(message);
   }
 

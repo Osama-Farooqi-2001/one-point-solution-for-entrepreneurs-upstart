@@ -108,7 +108,7 @@ export default function UserAvatar({
         )}
       </div>
       {showVerifiedBadge && verified && !platformLogo && (
-        <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white p-[1px] shadow-sm ring-1 ring-white">
+        <span className="absolute -bottom-0.5 -right-0.5 leading-none">
           <VerifiedBadge isVerified size={badgeSize} />
         </span>
       )}

@@ -76,7 +76,7 @@ export default function SearchableSelect({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Type to search banks…"
-              className="w-full rounded-md border border-slate-200 px-3 py-1.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-md border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
               autoComplete="off"
             />
           </div>
@@ -96,10 +96,10 @@ export default function SearchableSelect({
                       role="option"
                       aria-selected={selected}
                       onClick={() => select(opt)}
-                      className={`flex w-full px-3 py-2 text-left text-sm hover:bg-slate-50 ${
+                      className={`flex w-full px-3 py-2 text-left text-sm transition hover:bg-slate-100 ${
                         selected
                           ? "bg-blue-50 font-semibold text-blue-800"
-                          : "text-slate-800"
+                          : "bg-transparent text-slate-800"
                       }`}
                     >
                       {opt}

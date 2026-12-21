@@ -29,7 +29,20 @@ function Footer() {
               aria-label="Upstart on Instagram"
               className="inline-flex w-fit items-center gap-2 text-gray-300 transition hover:text-white"
             >
-              <AppIcon name="instagram" size="sm" className="text-blue-300" />
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4 shrink-0 text-blue-300"
+                aria-hidden="true"
+              >
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                <circle cx="12" cy="12" r="4.5" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
               Instagram
             </a>
           </div>

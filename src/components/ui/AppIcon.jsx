@@ -61,7 +61,6 @@ import {
   Table2,
   Sun,
   Moon,
-  Instagram,
 } from "lucide-react";
 
 /** Canonical Lucide icons keyed by kebab-case name. */
@@ -127,7 +126,6 @@ const ICONS = {
   "more-horizontal": MoreHorizontal,
   sun: Sun,
   moon: Moon,
-  instagram: Instagram,
 };
 
 /** Legacy emoji → Lucide name (keeps older call sites working). */

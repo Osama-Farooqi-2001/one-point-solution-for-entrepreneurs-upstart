@@ -3,6 +3,10 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { PATH_TO_VIEW, VIEW_KEYS } from "../constants/views";
 import { reportRouteFromPath } from "../constants/reportNav";
 
+/** Never put these identifiers in the browser address bar. */
+const SENSITIVE_PARAM_KEYS = new Set(["userId"]);
+const PRIVATE_PARAMS_STORAGE_KEY = "dashboardPrivateViewParams";
+
 function parseDashboardSearch(search) {
   const params = new URLSearchParams(search);
   const view = params.get("view") || VIEW_KEYS.DASHBOARD;
@@ -19,12 +23,68 @@ function buildDashboardSearch(viewKey, viewParams = {}) {
     params.set("view", viewKey);
   }
   Object.entries(viewParams).forEach(([key, value]) => {
+    if (SENSITIVE_PARAM_KEYS.has(key)) return;
     if (value != null && value !== "") {
       params.set(key, String(value));
     }
   });
   const qs = params.toString();
   return qs ? `?${qs}` : "";
+}
+
+function readPrivateParamsStore() {
+  try {
+    const raw = sessionStorage.getItem(PRIVATE_PARAMS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function savePrivateParamsForView(viewKey, params = {}) {
+  const store = readPrivateParamsStore();
+  const privateOnly = {};
+  const publicOnly = {};
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value == null || value === "") return;
+    if (SENSITIVE_PARAM_KEYS.has(key)) {
+      privateOnly[key] = String(value);
+    } else {
+      publicOnly[key] = value;
+    }
+  });
+
+  if (Object.keys(privateOnly).length > 0) {
+    store[viewKey] = privateOnly;
+  } else {
+    delete store[viewKey];
+  }
+
+  try {
+    sessionStorage.setItem(PRIVATE_PARAMS_STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    /* ignore quota / private mode */
+  }
+
+  return publicOnly;
+}
+
+function getPrivateParamsForView(viewKey) {
+  const store = readPrivateParamsStore();
+  const value = store?.[viewKey];
+  return value && typeof value === "object" ? value : {};
+}
+
+function splitSensitiveParams(viewParams = {}) {
+  const sensitive = {};
+  const publicParams = {};
+  Object.entries(viewParams).forEach(([key, value]) => {
+    if (SENSITIVE_PARAM_KEYS.has(key)) sensitive[key] = value;
+    else publicParams[key] = value;
+  });
+  return { sensitive, publicParams };
 }
 
 const OPEN_SECTION_KEY = "dashboardOpenSection";
@@ -40,13 +100,34 @@ export function useDashboardNavigation() {
 
   const parsed = parseDashboardSearch(location.search);
   const [currentView, setCurrentView] = useState(parsed.view);
-  const [viewParams, setViewParams] = useState(parsed.viewParams);
+  const [viewParams, setViewParams] = useState(() => ({
+    ...getPrivateParamsForView(parsed.view),
+    ...splitSensitiveParams(parsed.viewParams).publicParams,
+  }));
 
   useEffect(() => {
     const next = parseDashboardSearch(location.search);
+    const { sensitive, publicParams } = splitSensitiveParams(next.viewParams);
+
+    // Legacy / shared links: move userId out of the URL immediately.
+    if (Object.keys(sensitive).length > 0) {
+      savePrivateParamsForView(next.view, { ...getPrivateParamsForView(next.view), ...sensitive });
+      const pathname = location.pathname.startsWith("/dashboard")
+        ? location.pathname
+        : "/dashboard";
+      navigate(
+        { pathname, search: buildDashboardSearch(next.view, publicParams) },
+        { replace: true }
+      );
+      return;
+    }
+
     setCurrentView(next.view);
-    setViewParams(next.viewParams);
-  }, [location.search]);
+    setViewParams({
+      ...getPrivateParamsForView(next.view),
+      ...publicParams,
+    });
+  }, [location.search, location.pathname, navigate]);
 
   const toggleSection = useCallback((label) => {
     setOpenSection((prev) => {
@@ -59,7 +140,8 @@ export function useDashboardNavigation() {
 
   const navigateToView = useCallback(
     (viewKey, params = {}) => {
-      const search = buildDashboardSearch(viewKey, params);
+      const publicParams = savePrivateParamsForView(viewKey, params);
+      const search = buildDashboardSearch(viewKey, publicParams);
       // Stay on the current dashboard route (e.g. /dashboard/admin) so the
       // matched route — and therefore the Dashboard component — does not remount.
       const pathname = location.pathname.startsWith("/dashboard")

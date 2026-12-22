@@ -838,6 +838,14 @@ export default function AdminDashboardHomeView({
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
             People, verifications, marketplace ops, reports, and network tools — in one workspace view.
           </p>
+          <button
+            type="button"
+            onClick={() => onNavigate?.("/inquiries/inbox")}
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white transition hover:bg-[#004182]"
+          >
+            <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+            Inquiry
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3">

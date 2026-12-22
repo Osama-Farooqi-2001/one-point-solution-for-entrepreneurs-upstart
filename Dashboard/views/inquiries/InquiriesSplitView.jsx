@@ -57,6 +57,16 @@ function inquiryCopy(mode, role, isSuperAdmin) {
     };
   }
 
+  if (normalized === ROLES.MENTOR) {
+    return {
+      title: "Inquiry Inbox",
+      subtitle: "Questions and pricing talks from entrepreneurs",
+      empty: "No entrepreneur inquiries yet.",
+      startLabel: null,
+      startView: null,
+    };
+  }
+
   return {
     title: "Bulk inquiries",
     subtitle: "Negotiate bulk stock and pricing directly with a vendor",

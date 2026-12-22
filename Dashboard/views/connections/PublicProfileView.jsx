@@ -85,9 +85,13 @@ export default function PublicProfileView({
   const canBook = isEntrepreneurViewer && role === ROLES.MENTOR;
   const canRequestQuote =
     isEntrepreneurViewer &&
-    (role === ROLES.VENDOR || role === ROLES.MARKETING || role === ROLES.COURIER);
+    (role === ROLES.VENDOR ||
+      role === ROLES.MENTOR ||
+      role === ROLES.MARKETING ||
+      role === ROLES.COURIER);
   const quoteIntent = role === ROLES.VENDOR ? "vendor" : "pricing";
-  const quoteActionLabel = role === ROLES.VENDOR ? "Direct inquiry" : "Request quote";
+  const quoteActionLabel =
+    role === ROLES.VENDOR || role === ROLES.MENTOR ? "Inquiry" : "Request quote";
   const isSelf = Boolean(
     userId && currentUserId && String(userId) === String(currentUserId)
   );
@@ -399,7 +403,7 @@ export default function PublicProfileView({
             username: profile.username,
           }}
           initialSubject={quoteSubject}
-          initialCategory={role === ROLES.VENDOR ? "BulkQuote" : "Pricing"}
+          initialCategory={role === ROLES.VENDOR ? "BulkQuote" : role === ROLES.MENTOR ? "General" : "Pricing"}
           intent={quoteIntent}
         />
       ) : null}

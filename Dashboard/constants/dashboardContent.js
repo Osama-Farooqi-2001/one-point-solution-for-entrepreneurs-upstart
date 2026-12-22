@@ -109,7 +109,7 @@ export function getActionCards(role) {
 
   const cardsByRole = {
     [ROLES.ENTREPRENEUR]: [
-      { icon: "mail", title: "Bulk inquiries", desc: "Negotiate bulk stock and pricing with a vendor.", action: "Open inquiries", path: "/inquiries/mine" },
+      { icon: "mail", title: "Inquiry", desc: "Negotiate bulk stock and pricing with a vendor.", action: "Inquiry", path: "/inquiries/mine" },
       { icon: "store", title: "Find Vendors", desc: "Open a vendor profile and send a direct inquiry.", action: "Browse Vendors", path: "/find/vendors" },
       { icon: "graduation-cap", title: "Find a Mentor", desc: "Connect with mentors for guidance.", action: "Browse Mentors", path: "/find/mentors" },
       { icon: "briefcase", title: "Edit Profile", desc: "Update your details and get verified.", action: "Edit", path: "/profile" },
@@ -120,7 +120,7 @@ export function getActionCards(role) {
       { icon: "search", title: "Discover", desc: "Browse people across Upstart.", action: "Browse", path: "/discover" },
     ],
     [ROLES.VENDOR]: [
-      { icon: "mail", title: "Inquiry Inbox", desc: "Reply to entrepreneur bulk and pricing inquiries.", action: "Open inbox", path: "/inquiries/inbox" },
+      { icon: "mail", title: "Inquiry", desc: "Reply to entrepreneur bulk and pricing inquiries.", action: "Inquiry", path: "/inquiries/inbox" },
       { icon: "package", title: "My Inventory", desc: "Add and stock products for the marketplace.", action: "Inventory", path: "/products/inventory" },
       { icon: "briefcase", title: "Edit Profile", desc: "Build your vendor storefront profile.", action: "Edit", path: "/profile" },
       { icon: "shopping-cart", title: "Sales Orders", desc: "Fulfill and track customer orders.", action: "Orders", path: "/products/orders" },
@@ -131,6 +131,7 @@ export function getActionCards(role) {
       { icon: "shield-check", title: "Get Verified", desc: "Upload CNIC and NTN for admin approval.", action: "Verify", path: "/profile" },
     ],
     [ROLES.MENTOR]: [
+      { icon: "mail", title: "Inquiry", desc: "Reply to entrepreneur questions and pricing talks.", action: "Inquiry", path: "/inquiries/inbox" },
       { icon: "calendar", title: "Upcoming Sessions", desc: "Prepare for your next mentee calls.", action: "View Sessions", path: "/mentor/book" },
       { icon: "briefcase", title: "Edit Profile", desc: "Update your public mentor profile.", action: "Edit", path: "/profile" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "List your mentorship packages.", action: "Plans", path: "/profile/pricing" },
@@ -141,7 +142,7 @@ export function getActionCards(role) {
       { icon: "search", title: "Discover", desc: "Find founders who need coaching.", action: "Browse", path: "/discover" },
     ],
     [ROLES.MARKETING]: [
-      { icon: "mail", title: "Quote Inbox", desc: "Reply to entrepreneur pricing quote requests.", action: "Open inbox", path: "/inquiries/inbox" },
+      { icon: "mail", title: "Inquiry", desc: "Reply to entrepreneur pricing quote requests.", action: "Inquiry", path: "/inquiries/inbox" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish campaign and engagement packages.", action: "Plans", path: "/profile/pricing" },
       { icon: "megaphone", title: "Edit Profile", desc: "Showcase your marketing services.", action: "Edit", path: "/profile" },
       { icon: "search", title: "Get Discovered", desc: "Appear in entrepreneur searches.", action: "Discover", path: "/discover" },
@@ -152,7 +153,7 @@ export function getActionCards(role) {
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and tools.", action: "Shop", path: "/marketplace" },
     ],
     [ROLES.COURIER]: [
-      { icon: "mail", title: "Quote Inbox", desc: "Reply to entrepreneur delivery pricing quotes.", action: "Open inbox", path: "/inquiries/inbox" },
+      { icon: "mail", title: "Inquiry", desc: "Reply to entrepreneur delivery pricing quotes.", action: "Inquiry", path: "/inquiries/inbox" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish delivery package rates.", action: "Plans", path: "/profile/pricing" },
       { icon: "truck", title: "Edit Profile", desc: "Update coverage and fleet details.", action: "Edit", path: "/profile" },
       { icon: "users", title: "Browse Users", desc: "Find clients who need logistics.", action: "Browse", path: "/find/users" },
@@ -173,6 +174,23 @@ export function getActionCards(role) {
 }
 
 /** Extra launch tiles for role home — beyond primary action cards. */
+export function getInquiryDashboardPath(role, isSuperAdmin) {
+  if (isAdminRole(role, isSuperAdmin)) return "/inquiries/inbox";
+  const normalized = normalizeRole(role);
+  if (normalized === ROLES.ENTREPRENEUR || normalized === ROLES.USER) {
+    return "/inquiries/mine";
+  }
+  if (
+    normalized === ROLES.VENDOR ||
+    normalized === ROLES.MENTOR ||
+    normalized === ROLES.MARKETING ||
+    normalized === ROLES.COURIER
+  ) {
+    return "/inquiries/inbox";
+  }
+  return "/inquiries/mine";
+}
+
 export function getLaunchTiles(role, isSuperAdmin) {
   if (isAdminRole(role, isSuperAdmin)) {
     return [

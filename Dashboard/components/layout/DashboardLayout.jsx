@@ -299,7 +299,7 @@ function DashboardShell({
         "platform-shell flex h-svh min-h-0 w-full overflow-hidden " +
         (isDark
           ? "bg-[radial-gradient(900px_480px_at_10%_-10%,#1e3a5f_0%,transparent_55%),radial-gradient(700px_420px_at_90%_0%,#0f172a_0%,transparent_50%),linear-gradient(180deg,#0b1220_0%,#020617_100%)]"
-          : "bg-[radial-gradient(900px_480px_at_10%_-10%,#dbeafe_0%,transparent_55%),radial-gradient(700px_420px_at_90%_0%,#e2e8f0_0%,transparent_50%),linear-gradient(180deg,#f8fafc_0%,#eef2f7_100%)]")
+          : "bg-white")
       }
       data-theme={isDark ? "dark" : "light"}
     >

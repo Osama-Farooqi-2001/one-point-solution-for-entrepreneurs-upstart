@@ -5,6 +5,7 @@ import {
   getStatCards,
   getActionCards,
   getLaunchTiles,
+  getInquiryDashboardPath,
 } from "../constants/dashboardContent";
 import { normalizeRole } from "../constants/roles";
 
@@ -44,6 +45,7 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
   const actionCards = getActionCards(auth.role);
   const launchTiles = getLaunchTiles(auth.role, auth.isSuperAdmin);
   const unread = stats?.unreadNotifications ?? 0;
+  const inquiryPath = getInquiryDashboardPath(auth.role, auth.isSuperAdmin);
   const primaryAction = actionCards[0];
   const secondaryAction = actionCards[1];
   const tertiaryAction = actionCards[2];
@@ -54,8 +56,6 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
 
   return (
     <div className="dash-home relative mx-auto w-full max-w-7xl space-y-5 pb-8 sm:space-y-6">
-      <div className="dash-home-atmosphere pointer-events-none absolute inset-x-0 -top-6 h-72" aria-hidden="true" />
-
       <header className="relative flex flex-col gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-[11px]">
@@ -67,6 +67,14 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
             {hero.intro}
           </p>
+          <button
+            type="button"
+            onClick={() => onNavigate?.(inquiryPath)}
+            className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white transition hover:bg-[#004182]"
+          >
+            <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+            Inquiry
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-3">

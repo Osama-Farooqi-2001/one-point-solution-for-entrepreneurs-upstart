@@ -825,8 +825,6 @@ export default function AdminDashboardHomeView({
 
   return (
     <div className="dash-home relative mx-auto w-full max-w-7xl space-y-5 pb-8 sm:space-y-6">
-      <div className="dash-home-atmosphere pointer-events-none absolute inset-x-0 -top-6 h-72" aria-hidden="true" />
-
       <header className="relative flex flex-col gap-4 border-b border-slate-200/80 pb-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-700 sm:text-[11px]">

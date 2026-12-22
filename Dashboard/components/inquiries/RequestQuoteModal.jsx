@@ -8,8 +8,11 @@ export default function RequestQuoteModal({
   initialSubject = "",
   initialMessage = "",
   initialCategory = "BulkQuote",
+  intent = "vendor",
 }) {
-  const [category, setCategory] = useState(initialCategory);
+  const isVendorDeal = intent === "vendor";
+  const defaultCategory = isVendorDeal ? initialCategory || "BulkQuote" : "Pricing";
+  const [category, setCategory] = useState(defaultCategory);
   const [subject, setSubject] = useState(initialSubject);
   const [message, setMessage] = useState(initialMessage);
   const [submitting, setSubmitting] = useState(false);
@@ -18,18 +21,22 @@ export default function RequestQuoteModal({
 
   useEffect(() => {
     if (!open) return;
-    setCategory(initialCategory || "BulkQuote");
+    setCategory(isVendorDeal ? initialCategory || "BulkQuote" : "Pricing");
     setSubject(initialSubject || "");
     setMessage(initialMessage || "");
     setError("");
     setSuccess("");
-  }, [open, initialCategory, initialSubject, initialMessage]);
+  }, [open, initialCategory, initialSubject, initialMessage, isVendorDeal]);
 
   if (!open) {
     return null;
   }
 
   const providerName = provider?.displayName ?? provider?.username ?? "provider";
+  const title = isVendorDeal ? "Direct inquiry" : "Request a quote";
+  const helper = isVendorDeal
+    ? `Negotiate bulk stock or pricing directly with ${providerName}.`
+    : `Ask ${providerName} for a pricing quote.`;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -39,21 +46,25 @@ export default function RequestQuoteModal({
     try {
       await requestQuote({
         toUserId: provider?.userId ?? provider?.id,
-        category,
-        subject: subject.trim() || `Quote request for ${providerName}`,
+        category: isVendorDeal ? category : "Pricing",
+        subject:
+          subject.trim() ||
+          (isVendorDeal
+            ? `Bulk inquiry for ${providerName}`
+            : `Pricing quote for ${providerName}`),
         message: message.trim(),
       });
-      setSuccess("Quote request sent.");
+      setSuccess(isVendorDeal ? "Inquiry sent." : "Quote request sent.");
       setTimeout(() => {
         onClose?.();
         setSuccess("");
         setSubject("");
         setMessage("");
-        setCategory("BulkQuote");
+        setCategory(defaultCategory);
       }, 700);
     } catch (err) {
       setError(
-        err?.response?.data?.message || err?.message || "Could not send quote request."
+        err?.response?.data?.message || err?.message || "Could not send this inquiry."
       );
     } finally {
       setSubmitting(false);
@@ -64,7 +75,7 @@ export default function RequestQuoteModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h3 className="text-lg font-semibold text-slate-900">Request a quote</h3>
+          <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
           <button
             type="button"
             onClick={onClose}
@@ -75,9 +86,7 @@ export default function RequestQuoteModal({
           </button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
-          <p className="text-sm text-slate-500">
-            Send a bulk order or pricing inquiry to <strong>{providerName}</strong>.
-          </p>
+          <p className="text-sm text-slate-500">{helper}</p>
           {error ? (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
               {error}
@@ -88,25 +97,31 @@ export default function RequestQuoteModal({
               {success}
             </div>
           ) : null}
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Category</label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2"
-            >
-              <option value="BulkQuote">Bulk quote</option>
-              <option value="Pricing">Pricing</option>
-              <option value="BulkOrder">Bulk order</option>
-            </select>
-          </div>
+          {isVendorDeal ? (
+            <div>
+              <label className="mb-1 block text-sm font-medium text-slate-700">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2"
+              >
+                <option value="BulkQuote">Bulk quote</option>
+                <option value="Pricing">Pricing</option>
+                <option value="BulkOrder">Bulk order</option>
+              </select>
+            </div>
+          ) : null}
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">Subject</label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2"
-              placeholder={`Quote request for ${providerName}`}
+              placeholder={
+                isVendorDeal
+                  ? `Bulk inquiry for ${providerName}`
+                  : `Pricing quote for ${providerName}`
+              }
             />
           </div>
           <div>
@@ -118,7 +133,11 @@ export default function RequestQuoteModal({
               minLength={5}
               rows={4}
               className="w-full resize-none rounded-lg border border-slate-300 px-3 py-2"
-              placeholder="Quantity, budget, timeline…"
+              placeholder={
+                isVendorDeal
+                  ? "Quantity, target price, city, and timeline…"
+                  : "What pricing do you need quoted?"
+              }
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">

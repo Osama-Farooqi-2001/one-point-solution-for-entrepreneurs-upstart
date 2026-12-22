@@ -86,6 +86,8 @@ export default function PublicProfileView({
   const canRequestQuote =
     isEntrepreneurViewer &&
     (role === ROLES.VENDOR || role === ROLES.MARKETING || role === ROLES.COURIER);
+  const quoteIntent = role === ROLES.VENDOR ? "vendor" : "pricing";
+  const quoteActionLabel = role === ROLES.VENDOR ? "Direct inquiry" : "Request quote";
   const isSelf = Boolean(
     userId && currentUserId && String(userId) === String(currentUserId)
   );
@@ -254,7 +256,7 @@ export default function PublicProfileView({
                     className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004182]"
                   >
                     <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-                    Request quote
+                    {quoteActionLabel}
                   </button>
                 ) : null}
               </div>
@@ -360,7 +362,7 @@ export default function PublicProfileView({
                         }}
                         className="mt-3 inline-flex h-8 items-center rounded-lg bg-[#0a66c2] px-3 text-xs font-semibold text-white hover:bg-[#004182]"
                       >
-                        Select / Request quote
+                        {role === ROLES.VENDOR ? "Inquire" : "Select / Request quote"}
                       </button>
                     ) : null}
                   </li>
@@ -397,6 +399,8 @@ export default function PublicProfileView({
             username: profile.username,
           }}
           initialSubject={quoteSubject}
+          initialCategory={role === ROLES.VENDOR ? "BulkQuote" : "Pricing"}
+          intent={quoteIntent}
         />
       ) : null}
 

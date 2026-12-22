@@ -1,20 +1,13 @@
 import React, { useEffect, useState } from "react";
 import PageHeader from "../../components/common/PageHeader";
 import { VIEW_KEYS } from "../../constants/views";
+import { isAdminRole, normalizeRole, ROLES } from "../../constants/roles";
 import {
-  createInquiry,
   fetchInquiryDetail,
   fetchInquiryInbox,
   fetchMyInquiries,
   replyToInquiry,
 } from "../../../src/api/inquiriesApi";
-
-const COMPOSE_CATEGORIES = [
-  { value: "General", label: "General" },
-  { value: "BulkOrder", label: "Bulk order" },
-  { value: "Pricing", label: "Pricing" },
-  { value: "Partnership", label: "Partnership" },
-];
 
 function StatusPill({ status }) {
   const tone =
@@ -30,8 +23,56 @@ function StatusPill({ status }) {
   );
 }
 
-export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
+function inquiryCopy(mode, role, isSuperAdmin) {
+  const normalized = normalizeRole(role);
   const isInbox = mode === "inbox";
+
+  if (isAdminRole(role, isSuperAdmin) || normalized === ROLES.ADMIN) {
+    return {
+      title: "Support inquiries",
+      subtitle: "Contact Us messages sent to Upstart support",
+      empty: "No support inquiries yet.",
+      startLabel: null,
+      startView: null,
+    };
+  }
+
+  if (normalized === ROLES.VENDOR) {
+    return {
+      title: isInbox ? "Inquiry Inbox" : "Inquiries",
+      subtitle: "One-on-one bulk stock and pricing talks with entrepreneurs",
+      empty: "No entrepreneur inquiries yet.",
+      startLabel: null,
+      startView: null,
+    };
+  }
+
+  if (normalized === ROLES.MARKETING || normalized === ROLES.COURIER) {
+    return {
+      title: "Quote Inbox",
+      subtitle: "Pricing quote requests from entrepreneurs",
+      empty: "No quote requests yet.",
+      startLabel: null,
+      startView: null,
+    };
+  }
+
+  return {
+    title: "Bulk inquiries",
+    subtitle: "Negotiate bulk stock and pricing directly with a vendor",
+    empty: "No inquiries yet. Open a vendor profile and send a direct inquiry.",
+    startLabel: "Find a vendor",
+    startView: VIEW_KEYS.FIND_VENDORS,
+  };
+}
+
+export default function InquiriesSplitView({
+  mode = "mine",
+  navigateToView,
+  currentUserRole,
+}) {
+  const isInbox = mode === "inbox";
+  const copy = inquiryCopy(mode, currentUserRole);
   const [items, setItems] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [detail, setDetail] = useState(null);
@@ -40,12 +81,6 @@ export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
-  const [composing, setComposing] = useState(!isInbox);
-  const [composeCategory, setComposeCategory] = useState("General");
-  const [composeSubject, setComposeSubject] = useState("");
-  const [composeMessage, setComposeMessage] = useState("");
-  const [composeSending, setComposeSending] = useState(false);
-  const [composeSuccess, setComposeSuccess] = useState("");
 
   async function loadList() {
     setLoading(true);
@@ -65,8 +100,6 @@ export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
   }
 
   useEffect(() => {
-    setComposing(!isInbox);
-    setComposeSuccess("");
     loadList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
@@ -82,36 +115,6 @@ export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
       .catch(() => setDetail(null))
       .finally(() => setDetailLoading(false));
   }, [selectedId]);
-
-  async function handleCompose(e) {
-    e.preventDefault();
-    if (!composeMessage.trim()) return;
-    setComposeSending(true);
-    setError("");
-    setComposeSuccess("");
-    try {
-      const created = await createInquiry({
-        category: composeCategory,
-        subject: composeSubject.trim() || `${composeCategory} inquiry`,
-        message: composeMessage.trim(),
-      });
-      setComposeSuccess("Inquiry sent.");
-      setComposeCategory("General");
-      setComposeSubject("");
-      setComposeMessage("");
-      if (isInbox && navigateToView) {
-        navigateToView(VIEW_KEYS.MY_INQUIRIES);
-        return;
-      }
-      setComposing(true);
-      await loadList();
-      if (created?.inquiryId) setSelectedId(created.inquiryId);
-    } catch (err) {
-      setError(err?.response?.data?.message || err?.message || "Could not send inquiry.");
-    } finally {
-      setComposeSending(false);
-    }
-  }
 
   async function handleReply(e) {
     e.preventDefault();
@@ -135,113 +138,28 @@ export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <PageHeader
-          title={isInbox ? "Inquiry Inbox" : "My Inquiries"}
-          icon="mail"
-          subtitle={
-            isInbox
-              ? "Quotes and contact messages sent to you. Use New inquiry to send one."
-              : "Send a new inquiry, then track replies here"
-          }
-        />
-        <button
-          type="button"
-          onClick={() => {
-            setComposing(true);
-            setComposeSuccess("");
-          }}
-          className="inline-flex h-10 items-center rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182]"
-        >
-          New inquiry
-        </button>
+        <PageHeader title={copy.title} icon="mail" subtitle={copy.subtitle} />
+        {copy.startLabel ? (
+          <button
+            type="button"
+            onClick={() => navigateToView?.(copy.startView)}
+            className="inline-flex h-10 items-center rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182]"
+          >
+            {copy.startLabel}
+          </button>
+        ) : null}
       </div>
       {error ? (
         <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       ) : null}
-      {composeSuccess ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          {composeSuccess}
-        </div>
-      ) : null}
-      {composing ? (
-        <form
-          onSubmit={handleCompose}
-          className="mb-4 space-y-3 rounded-2xl border border-slate-200 bg-white p-5"
-        >
-          <h3 className="text-base font-semibold text-slate-900">Send an inquiry</h3>
-          <p className="text-sm text-slate-500">
-            This goes to Upstart support. Open a provider profile to request a quote instead.
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Category</span>
-              <select
-                value={composeCategory}
-                onChange={(e) => setComposeCategory(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-300 px-3"
-              >
-                {COMPOSE_CATEGORIES.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">Subject</span>
-              <input
-                value={composeSubject}
-                onChange={(e) => setComposeSubject(e.target.value)}
-                className="h-10 w-full rounded-xl border border-slate-300 px-3"
-                placeholder="Optional subject"
-              />
-            </label>
-          </div>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium text-slate-700">Message</span>
-            <textarea
-              value={composeMessage}
-              onChange={(e) => setComposeMessage(e.target.value)}
-              required
-              minLength={5}
-              rows={4}
-              className="w-full resize-none rounded-xl border border-slate-300 px-3 py-2"
-              placeholder="Describe the bulk order, pricing question, or request…"
-            />
-          </label>
-          <div className="flex justify-end gap-2">
-            {isInbox ? (
-              <button
-                type="button"
-                onClick={() => setComposing(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700"
-              >
-                Cancel
-              </button>
-            ) : null}
-            <button
-              type="submit"
-              disabled={composeSending}
-              className="rounded-xl bg-[#0a66c2] px-4 py-2 text-sm font-semibold text-white hover:bg-[#004182] disabled:opacity-60"
-            >
-              {composeSending ? "Sending…" : "Submit inquiry"}
-            </button>
-          </div>
-        </form>
-      ) : null}
       <div className="grid min-h-[480px] gap-4 lg:grid-cols-[320px_1fr]">
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
           {loading ? (
             <div className="p-6 text-sm text-slate-500">Loading…</div>
           ) : items.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500">
-              No inquiries yet.
-              {composing
-                ? " Use the form above to send one."
-                : " Click New inquiry to send one."}
-            </div>
+            <div className="p-6 text-sm text-slate-500">{copy.empty}</div>
           ) : (
             <ul className="max-h-[70vh] divide-y divide-slate-100 overflow-y-auto">
               {items.map((item) => (
@@ -315,7 +233,7 @@ export default function InquiriesSplitView({ mode = "mine", navigateToView }) {
                   rows={3}
                   required
                   minLength={5}
-                  placeholder="Write a reply…"
+                  placeholder="Write a reply to continue the negotiation…"
                   className="w-full resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm"
                 />
                 <button

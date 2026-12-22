@@ -2,9 +2,7 @@ import React, { useState } from "react";
 import { createInquiry } from "../../../../src/api/inquiriesApi";
 
 const CATEGORIES = [
-  { value: "General", label: "General" },
-  { value: "BulkOrder", label: "Bulk order" },
-  { value: "Pricing", label: "Pricing" },
+  { value: "General", label: "General support" },
   { value: "Partnership", label: "Partnership" },
 ];
 
@@ -50,7 +48,10 @@ export default function ContactForm() {
 
   return (
     <div className="w-full lg:w-2/3 bg-slate-50 p-8 rounded-2xl border border-slate-200 shadow-sm">
-      <h2 className="text-2xl font-bold text-blue-950 mb-6">Send a Message</h2>
+      <h2 className="text-2xl font-bold text-blue-950 mb-2">Send a Message</h2>
+      <p className="mb-6 text-sm text-slate-600">
+        Contact Upstart support here. Bulk stock and pricing talks happen as a direct inquiry on a vendor profile after you sign in.
+      </p>
       {success ? (
         <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {success}

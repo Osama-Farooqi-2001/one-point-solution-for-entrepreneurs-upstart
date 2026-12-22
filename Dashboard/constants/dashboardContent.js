@@ -109,9 +109,10 @@ export function getActionCards(role) {
 
   const cardsByRole = {
     [ROLES.ENTREPRENEUR]: [
-      { icon: "briefcase", title: "Edit Profile", desc: "Update your details and get verified.", action: "Edit", path: "/profile" },
+      { icon: "mail", title: "Bulk inquiries", desc: "Negotiate bulk stock and pricing with a vendor.", action: "Open inquiries", path: "/inquiries/mine" },
+      { icon: "store", title: "Find Vendors", desc: "Open a vendor profile and send a direct inquiry.", action: "Browse Vendors", path: "/find/vendors" },
       { icon: "graduation-cap", title: "Find a Mentor", desc: "Connect with mentors for guidance.", action: "Browse Mentors", path: "/find/mentors" },
-      { icon: "store", title: "Find Vendors", desc: "Source vendors for your needs.", action: "Browse Vendors", path: "/find/vendors" },
+      { icon: "briefcase", title: "Edit Profile", desc: "Update your details and get verified.", action: "Edit", path: "/profile" },
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and place orders.", action: "Shop", path: "/marketplace" },
       { icon: "handshake", title: "My Connections", desc: "Manage requests and peers.", action: "Open", path: "/connections" },
       { icon: "calendar", title: "Mentor Sessions", desc: "Review upcoming bookings.", action: "Sessions", path: "/mentor/sessions" },
@@ -119,8 +120,9 @@ export function getActionCards(role) {
       { icon: "search", title: "Discover", desc: "Browse people across Upstart.", action: "Browse", path: "/discover" },
     ],
     [ROLES.VENDOR]: [
-      { icon: "briefcase", title: "Edit Profile", desc: "Build your vendor storefront profile.", action: "Edit", path: "/profile" },
+      { icon: "mail", title: "Inquiry Inbox", desc: "Reply to entrepreneur bulk and pricing inquiries.", action: "Open inbox", path: "/inquiries/inbox" },
       { icon: "package", title: "My Inventory", desc: "Add and stock products for the marketplace.", action: "Inventory", path: "/products/inventory" },
+      { icon: "briefcase", title: "Edit Profile", desc: "Build your vendor storefront profile.", action: "Edit", path: "/profile" },
       { icon: "shopping-cart", title: "Sales Orders", desc: "Fulfill and track customer orders.", action: "Orders", path: "/products/orders" },
       { icon: "store", title: "Storefront", desc: "Preview how buyers see your catalog.", action: "Browse", path: "/marketplace" },
       { icon: "graduation-cap", title: "Find Mentors", desc: "Get guidance for growing your shop.", action: "Mentors", path: "/find/mentors" },
@@ -139,8 +141,9 @@ export function getActionCards(role) {
       { icon: "search", title: "Discover", desc: "Find founders who need coaching.", action: "Browse", path: "/discover" },
     ],
     [ROLES.MARKETING]: [
-      { icon: "megaphone", title: "Edit Profile", desc: "Showcase your marketing services.", action: "Edit", path: "/profile" },
+      { icon: "mail", title: "Quote Inbox", desc: "Reply to entrepreneur pricing quote requests.", action: "Open inbox", path: "/inquiries/inbox" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish campaign and engagement packages.", action: "Plans", path: "/profile/pricing" },
+      { icon: "megaphone", title: "Edit Profile", desc: "Showcase your marketing services.", action: "Edit", path: "/profile" },
       { icon: "search", title: "Get Discovered", desc: "Appear in entrepreneur searches.", action: "Discover", path: "/discover" },
       { icon: "trending-up", title: "Compare Prices", desc: "Benchmark packages across providers.", action: "Compare", path: "/compare-prices" },
       { icon: "file-text", title: "Reports", desc: "Generate and export your reports.", action: "Reports", path: "/reports" },
@@ -149,8 +152,9 @@ export function getActionCards(role) {
       { icon: "shopping-cart", title: "Marketplace", desc: "Browse products and tools.", action: "Shop", path: "/marketplace" },
     ],
     [ROLES.COURIER]: [
-      { icon: "truck", title: "Edit Profile", desc: "Update coverage and fleet details.", action: "Edit", path: "/profile" },
+      { icon: "mail", title: "Quote Inbox", desc: "Reply to entrepreneur delivery pricing quotes.", action: "Open inbox", path: "/inquiries/inbox" },
       { icon: "circle-dollar-sign", title: "Package Plans", desc: "Publish delivery package rates.", action: "Plans", path: "/profile/pricing" },
+      { icon: "truck", title: "Edit Profile", desc: "Update coverage and fleet details.", action: "Edit", path: "/profile" },
       { icon: "users", title: "Browse Users", desc: "Find clients who need logistics.", action: "Browse", path: "/find/users" },
       { icon: "shopping-cart", title: "Marketplace", desc: "Track product demand nearby.", action: "Shop", path: "/marketplace" },
       { icon: "handshake", title: "Connections", desc: "Manage your delivery network.", action: "Open", path: "/connections" },
@@ -179,6 +183,7 @@ export function getLaunchTiles(role, isSuperAdmin) {
       { icon: "shopping-cart", title: "Orders", desc: "Payment reviews", path: "/products/orders", accent: "teal" },
       { icon: "trending-up", title: "Reports", desc: "Generate and export", path: "/reports", accent: "sky" },
       { icon: "search", title: "Browse People", desc: "Discover network", path: "/discover", accent: "cyan" },
+      { icon: "mail", title: "Support inquiries", desc: "Contact Us messages", path: "/inquiries/inbox", accent: "indigo" },
       { icon: "bell", title: "Broadcast", desc: "Send notices", path: "/notifications/send", accent: "rose" },
     ];
   }

@@ -192,6 +192,7 @@ export default function MarketingPackagesView({
             : ""
         }
         initialCategory="Pricing"
+        intent="pricing"
       />
     </div>
   );

@@ -427,13 +427,21 @@ export default function DashboardContentRouter({
     case VIEW_KEYS.MY_INQUIRIES:
       return (
         <GuardedView viewKey={VIEW_KEYS.MY_INQUIRIES} canAccessView={canAccessView}>
-          <InquiriesSplitView mode="mine" navigateToView={navigateToView} />
+          <InquiriesSplitView
+            mode="mine"
+            navigateToView={navigateToView}
+            currentUserRole={auth.role}
+          />
         </GuardedView>
       );
     case VIEW_KEYS.INQUIRY_INBOX:
       return (
         <GuardedView viewKey={VIEW_KEYS.INQUIRY_INBOX} canAccessView={canAccessView}>
-          <InquiriesSplitView mode="inbox" navigateToView={navigateToView} />
+          <InquiriesSplitView
+            mode="inbox"
+            navigateToView={navigateToView}
+            currentUserRole={auth.role}
+          />
         </GuardedView>
       );
     case VIEW_KEYS.MENTOR_AVAILABILITY:

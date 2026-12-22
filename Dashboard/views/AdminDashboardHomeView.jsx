@@ -917,10 +917,10 @@ export default function AdminDashboardHomeView({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate?.("/reports")}
+              onClick={() => onNavigate?.("/inquiries/inbox")}
               className="w-full rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
             >
-              Open reports
+              Support inquiries
             </button>
           </div>
         </div>

@@ -4,7 +4,7 @@ import { PATH_TO_VIEW, VIEW_KEYS } from "../constants/views";
 import { reportRouteFromPath } from "../constants/reportNav";
 
 /** Never put these identifiers in the browser address bar. */
-const SENSITIVE_PARAM_KEYS = new Set(["userId"]);
+const SENSITIVE_PARAM_KEYS = new Set([]);
 const PRIVATE_PARAMS_STORAGE_KEY = "dashboardPrivateViewParams";
 
 function parseDashboardSearch(search) {

@@ -4,6 +4,7 @@ import {
   updateMyProfile,
   uploadProfileDocument,
   uploadProfilePicture,
+  uploadBannerImage,
   removeProfilePicture,
   submitProfileVerification,
   fetchMyPricing,
@@ -159,6 +160,15 @@ export function useProfile() {
     }
   }, [refresh]);
 
+  const uploadBanner = useCallback(async (file) => {
+    try {
+      const { bannerImageUrl } = await uploadBannerImage(file);
+      setProfile((prev) => ({ ...(prev || {}), bannerImageUrl }));
+    } catch (err) {
+      throw toProfileError(err, "Banner upload is not available right now.");
+    }
+  }, []);
+
   const removeAvatar = useCallback(async () => {
     setSaving(true);
     setError("");
@@ -245,6 +255,7 @@ export function useProfile() {
     saveProfile,
     uploadDocument,
     uploadAvatar,
+    uploadBanner,
     removeAvatar,
     submitVerification,
     savePricing,

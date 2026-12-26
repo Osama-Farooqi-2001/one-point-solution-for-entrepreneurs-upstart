@@ -122,6 +122,19 @@ function findDocumentUrl(dto = {}, matchers = []) {
   return null;
 }
 
+export function resolveBannerUrl(dto = {}) {
+  return (
+    firstMediaUrl(
+      dto.bannerImageUrl,
+      dto.BannerImageUrl,
+      dto.bannerUrl,
+      dto.BannerUrl,
+      dto.coverImageUrl,
+      dto.CoverImageUrl
+    ) || findDocumentUrl(dto, ["banner"])
+  );
+}
+
 /** Short display for GUID user ids (read-only in profile). */
 export function formatUserId(userId) {
   if (!userId) return "—";
@@ -226,6 +239,7 @@ export function mapMyProfile(raw = {}, options = {}) {
       dto.profilePicture,
       dto.ProfilePicture
     ),
+    bannerImageUrl: resolveBannerUrl(dto),
     cnicFrontUrl: (() => {
       const fromDto =
         firstMediaUrl(

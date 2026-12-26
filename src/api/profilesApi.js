@@ -1,6 +1,6 @@
 import API from "./api";
 import { normalizeApiRole, normalizeList } from "./apiUtils";
-import { mapMyProfile, resolveMediaUrl } from "../utils/profileUtils";
+import { mapMyProfile, resolveBannerUrl, resolveMediaUrl } from "../utils/profileUtils";
 import { resolveVerificationStatus } from "../utils/verificationStatus";
 import { getApiErrorMessage } from "./authApi";
 
@@ -119,6 +119,7 @@ export async function uploadBannerImage(file) {
   ];
 
   let lastError = null;
+  let uploaded = null;
   for (const { path, field, extra } of attempts) {
     const formData = new FormData();
     appendFile(formData, field, file);
@@ -129,9 +130,10 @@ export async function uploadBannerImage(file) {
     }
     try {
       const response = await postMultipart(path, formData);
-      return mapMyProfile(
+      uploaded = mapMyProfile(
         response.data?.profile ?? response.data?.Profile ?? response.data
       );
+      break;
     } catch (err) {
       lastError = err;
       const status = err?.response?.status;
@@ -139,6 +141,14 @@ export async function uploadBannerImage(file) {
       if (!shouldRetryUpload(err)) throw err;
     }
   }
+
+  if (uploaded) {
+    // The generic documents route can return 200 without storing a banner.
+    const saved = uploaded.bannerImageUrl ? uploaded : await fetchMyProfile();
+    if (saved.bannerImageUrl) return saved;
+    throw new Error("The server did not save the banner. Please try again later.");
+  }
+
   throw Object.assign(
     new Error(
       getApiErrorMessage(
@@ -554,6 +564,7 @@ export function mapPublicProfile(dto = {}) {
     profileImageUrl: resolveMediaUrl(
       dto.profileImageUrl ?? dto.avatarUrl ?? dto.profilePictureUrl ?? null
     ),
+    bannerImageUrl: resolveBannerUrl(dto),
     isVerified: resolveVerificationStatus(dto) === "Verified",
     verificationStatus: resolveVerificationStatus(dto),
     averageRating: dto.averageRating ?? dto.rating,

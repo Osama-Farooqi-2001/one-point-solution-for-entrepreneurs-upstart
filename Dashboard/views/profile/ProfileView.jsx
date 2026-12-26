@@ -3,6 +3,8 @@ import PageHeader from "../../components/common/PageHeader";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import { useProfile } from "../../hooks/useProfile";
 import { normalizeRole, isAdminRole } from "../../constants/roles";
+import AppIcon from "../../../src/components/ui/AppIcon";
+import { useToast } from "../../../src/components/ui/ToastProvider";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import VerificationStatusBadge from "../../../src/components/ui/VerificationStatusBadge";
 import { roleAllowsBankAccount } from "../../../src/utils/profileRequirements";
@@ -12,6 +14,9 @@ import { isProfileCompletionRequired } from "../../../src/utils/authSession";
 import EditDetailsSection from "./EditDetailsSection";
 import EditPasswordSection from "./EditPasswordSection";
 import BankAccountSection from "./BankAccountSection";
+
+const BANNER_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const BANNER_MAX_BYTES = 5 * 1024 * 1024;
 
 const SECTIONS = {
   DETAILS: "details",
@@ -24,7 +29,10 @@ const SECTIONS = {
  * 1) Edit Profile 2) Edit Password 3) Bank Account Details
  */
 export default function ProfileView({ username, role, isSuperAdmin = false }) {
-  const { profile, loading, error, saving, saveProfile, refresh } = useProfile();
+  const { profile, loading, error, saving, saveProfile, refresh, uploadBanner } =
+    useProfile();
+  const { showToast } = useToast();
+  const [bannerUploading, setBannerUploading] = useState(false);
   const { navigateToView, viewParams } = useDashboardNavigationContext();
   const mustComplete =
     viewParams?.complete === "1" || isProfileCompletionRequired();
@@ -48,6 +56,36 @@ export default function ProfileView({ username, role, isSuperAdmin = false }) {
     display.username ||
     username;
 
+  const handleBannerChange = async (event) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    // Reset so choosing the same file again still fires a change event.
+    input.value = "";
+    if (!file) return;
+
+    if (!BANNER_TYPES.includes(file.type)) {
+      showToast("Please choose a JPG, PNG, WebP, or GIF image.", { tone: "error" });
+      return;
+    }
+    if (file.size > BANNER_MAX_BYTES) {
+      showToast("Banner must be 5 MB or smaller.", { tone: "error" });
+      return;
+    }
+
+    setBannerUploading(true);
+    try {
+      await uploadBanner(file);
+      showToast("Banner updated.");
+    } catch (err) {
+      showToast({
+        title: "Banner upload failed",
+        description: err.message,
+        tone: "error",
+      });
+    }
+    setBannerUploading(false);
+  };
+
   const toggle = (key) => {
     setOpenSection((prev) => (prev === key ? null : key));
   };
@@ -70,8 +108,35 @@ export default function ProfileView({ username, role, isSuperAdmin = false }) {
       ) : (
         <div className="mx-auto max-w-3xl space-y-4">
           <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-md">
-            <div className="h-24 bg-gradient-to-r from-slate-800 to-slate-600" />
-            <div className="-mt-10 px-6 pb-6 sm:px-8">
+            <div className="relative h-36 bg-gradient-to-r from-slate-800 to-slate-600 sm:h-44">
+              {display.bannerImageUrl ? (
+                <img
+                  src={display.bannerImageUrl}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              ) : null}
+              <label
+                className={`absolute right-3 top-3 inline-flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-xs font-semibold text-white transition focus-within:ring-2 focus-within:ring-white hover:bg-black/75 ${
+                  bannerUploading ? "cursor-wait opacity-75" : "cursor-pointer"
+                }`}
+              >
+                <input
+                  type="file"
+                  accept={BANNER_TYPES.join(",")}
+                  onChange={handleBannerChange}
+                  disabled={bannerUploading}
+                  className="sr-only"
+                />
+                <AppIcon name="upload" size="sm" />
+                {bannerUploading
+                  ? "Uploading…"
+                  : display.bannerImageUrl
+                    ? "Change banner"
+                    : "Add banner"}
+              </label>
+            </div>
+            <div className="relative -mt-10 px-6 pb-6 sm:px-8">
               <UserAvatar user={display} name={fullName} role={normalizedRole} size="xl" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold text-slate-900">{fullName || "Your profile"}</h2>

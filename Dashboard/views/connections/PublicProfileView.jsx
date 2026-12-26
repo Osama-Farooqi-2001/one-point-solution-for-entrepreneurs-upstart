@@ -63,7 +63,6 @@ export default function PublicProfileView({
   const [loading, setLoading] = useState(true);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const [quoteSubject, setQuoteSubject] = useState("");
   const [connectionGateOpen, setConnectionGateOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const currentUserId = getCurrentUserId();
@@ -86,13 +85,7 @@ export default function PublicProfileView({
   const canBook = isEntrepreneurViewer && role === ROLES.MENTOR;
   const canRequestQuote =
     isEntrepreneurViewer &&
-    (role === ROLES.VENDOR ||
-      role === ROLES.MENTOR ||
-      role === ROLES.MARKETING ||
-      role === ROLES.COURIER);
-  const quoteIntent = role === ROLES.VENDOR ? "vendor" : "pricing";
-  const quoteActionLabel =
-    role === ROLES.VENDOR || role === ROLES.MENTOR ? "Inquiry" : "Request quote";
+    (role === ROLES.MARKETING || role === ROLES.COURIER);
   const isSelf = Boolean(
     userId && currentUserId && String(userId) === String(currentUserId)
   );
@@ -270,14 +263,11 @@ export default function PublicProfileView({
                   {canRequestQuote ? (
                     <button
                       type="button"
-                      onClick={() => {
-                        setQuoteSubject("");
-                        setQuoteOpen(true);
-                      }}
+                      onClick={() => setQuoteOpen(true)}
                       className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-6 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
                     >
                       <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-                      {quoteActionLabel}
+                      Request quote
                     </button>
                   ) : null}
                 </div>
@@ -411,9 +401,8 @@ export default function PublicProfileView({
             displayName: fullName,
             username: profile.username,
           }}
-          initialSubject={quoteSubject}
-          initialCategory={role === ROLES.VENDOR ? "BulkQuote" : role === ROLES.MENTOR ? "General" : "Pricing"}
-          intent={quoteIntent}
+          initialCategory="Pricing"
+          intent="pricing"
           onSent={(inquiry) => {
             setQuoteOpen(false);
             openMessages?.(VIEW_KEYS.MESSAGES, {

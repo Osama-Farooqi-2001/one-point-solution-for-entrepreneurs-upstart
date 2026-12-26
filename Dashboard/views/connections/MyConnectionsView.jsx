@@ -78,11 +78,11 @@ export default function MyConnectionsView() {
         </div>
       ) : (
         <>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[linear-gradient(90deg,#f8fbff_0%,#ffffff_55%)] px-4 py-3 sm:px-5">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 sm:px-5">
               <div>
-                <p className="text-sm font-semibold text-slate-900">Your network</p>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm font-semibold text-slate-900 dark:text-white">Your network</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
                   {connected.length} connection{connected.length === 1 ? "" : "s"}
                 </p>
               </div>
@@ -96,7 +96,7 @@ export default function MyConnectionsView() {
               </button>
             </div>
 
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-700">
               {connected.map((peer) => {
                 const label = peerDisplayName(peer);
                 return (
@@ -105,7 +105,7 @@ export default function MyConnectionsView() {
                       <button
                         type="button"
                         onClick={() => openProfile(peer.userId)}
-                        className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
+                        className="inline-flex h-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600"
                       >
                         View profile
                       </button>

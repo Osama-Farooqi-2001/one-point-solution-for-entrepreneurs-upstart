@@ -113,9 +113,9 @@ export default function ConnectionRequestsView() {
           icon="handshake"
           subtitle="Manage your pending connection requests"
         />
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-blue-50 dark:bg-slate-800 border border-blue-200 dark:border-slate-700 px-4 py-3 sm:px-5">
           <div>
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">
               {loading
                 ? "Loading…"
                 : pendingCount === 0
@@ -124,7 +124,7 @@ export default function ConnectionRequestsView() {
                     ? "1 pending request"
                     : `${pendingCount} pending requests`}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
               {incoming.length > 0 && outgoing.length > 0
                 ? `${incoming.length} incoming, ${outgoing.length} sent`
                 : incoming.length > 0
@@ -138,7 +138,7 @@ export default function ConnectionRequestsView() {
             type="button"
             onClick={load}
             disabled={loading}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-[#0a66c2]/40 hover:text-[#0a66c2] disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-blue-200 dark:border-slate-700 bg-white dark:bg-slate-700 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition hover:border-[#0a66c2]/40 dark:hover:border-blue-400 hover:text-[#0a66c2] dark:hover:text-blue-300 disabled:opacity-50"
           >
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />

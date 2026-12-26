@@ -388,33 +388,33 @@ function HistoryRow({ booking }) {
     <div
       className={`min-w-0 rounded-xl border px-3 py-3 sm:px-4 ${
         cancelled
-          ? "border-slate-200/60 bg-slate-50/80 text-slate-400 opacity-80"
-          : "border-slate-200/80 bg-slate-50 text-slate-500"
+          ? "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-400 dark:text-slate-500 opacity-80"
+          : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
       }`}
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p
-            className={`truncate font-medium ${cancelled ? "text-slate-500" : "text-slate-600"}`}
+            className={`truncate font-medium ${cancelled ? "text-slate-500 dark:text-slate-400" : "text-slate-700 dark:text-slate-200"}`}
           >
             {peerName(booking)}
           </p>
-          <p className="mt-0.5 break-words text-sm text-slate-500">
+          <p className="mt-0.5 break-words text-sm text-slate-500 dark:text-slate-400">
             {sessionWhenLabel(booking)}
           </p>
         </div>
-        <span className="inline-flex shrink-0 rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 ring-1 ring-inset ring-slate-300">
+        <span className="inline-flex shrink-0 rounded-full bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300 ring-1 ring-inset ring-slate-300 dark:ring-slate-600">
           {cancelled ? "Cancelled" : statusLabel(booking.status)}
         </span>
       </div>
       {booking.amount != null && Number(booking.amount) > 0 ? (
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           PKR {Number(booking.amount).toLocaleString("en-PK")}
           {booking.paymentMethod ? ` · ${booking.paymentMethod}` : ""}
         </p>
       ) : null}
       {booking.notes ? (
-        <p className="mt-2 line-clamp-2 break-words text-xs text-slate-400">
+        <p className="mt-2 line-clamp-2 break-words text-xs text-slate-500 dark:text-slate-400">
           {booking.notes}
         </p>
       ) : null}
@@ -573,14 +573,14 @@ export default function SessionsBookingsView({ navigateToView }) {
         <div className="space-y-6 sm:space-y-8">
           <section
             aria-label="Active and upcoming bookings"
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50 shadow-sm"
+            className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm"
           >
-            <div className="flex flex-col gap-4 border-b border-slate-200/70 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-slate-700 px-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-700/80">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
                   Active &amp; upcoming
                 </p>
-                <p className="mt-1 break-words text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                <p className="mt-1 break-words text-xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
                   {upcoming.length === 0
                     ? "No sessions scheduled"
                     : upcoming.length === 1
@@ -588,14 +588,14 @@ export default function SessionsBookingsView({ navigateToView }) {
                       : `${upcoming.length} upcoming sessions`}
                 </p>
                 {next ? (
-                  <p className="mt-1 break-words text-sm text-slate-600">
+                  <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">
                     Next:{" "}
-                    <span className="font-medium text-slate-800">{peerName(next)}</span>
+                    <span className="font-medium text-slate-800 dark:text-slate-100">{peerName(next)}</span>
                     {" · "}
                     {sessionWhenLabel(next)}
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Book a session from Mentor Hub when you are ready.
                   </p>
                 )}
@@ -636,19 +636,19 @@ export default function SessionsBookingsView({ navigateToView }) {
           <section aria-label="Session history" className="min-w-0">
             <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
               <div className="min-w-0">
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
                   History
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   Past sessions are read-only. Cancelled bookings appear last.
                 </p>
               </div>
-              <span className="shrink-0 text-xs font-medium text-slate-400">
+              <span className="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400">
                 {past.length} total
               </span>
             </div>
             {past.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-400">
+              <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 No past sessions yet.
               </div>
             ) : (

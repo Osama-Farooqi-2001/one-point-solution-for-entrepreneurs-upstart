@@ -72,8 +72,8 @@ export default function RoleDashboardHomeView({ auth, stats, onNavigate }) {
             onClick={() => onNavigate?.(inquiryPath)}
             className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white transition hover:bg-[#004182]"
           >
-            <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-            Inquiry
+            <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
+            Open inbox
           </button>
         </div>
 

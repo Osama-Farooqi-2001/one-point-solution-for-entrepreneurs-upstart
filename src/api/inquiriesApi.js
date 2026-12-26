@@ -13,8 +13,14 @@ export function mapInquiryItem(dto = {}) {
     fromEmail: dto.fromEmail ?? dto.FromEmail ?? null,
     toUserId: dto.toUserId ?? dto.ToUserId ?? null,
     toName: dto.toName ?? dto.ToName ?? null,
+    fromRole: dto.fromRole ?? dto.FromRole ?? null,
+    toRole: dto.toRole ?? dto.ToRole ?? null,
     preview: dto.preview ?? dto.Preview ?? "",
+    lastMessage: dto.lastMessage ?? dto.LastMessage ?? "",
+    lastMessageAt: dto.lastMessageAt ?? dto.LastMessageAt ?? dto.createdAt ?? dto.CreatedAt,
     replyCount: dto.replyCount ?? dto.ReplyCount ?? 0,
+    unreadCount: Number(dto.unreadCount ?? dto.UnreadCount ?? 0) || 0,
+    isSupport: Boolean(dto.isSupport ?? dto.IsSupport),
     message: dto.message ?? dto.Message ?? "",
     replies: Array.isArray(dto.replies ?? dto.Replies)
       ? (dto.replies ?? dto.Replies).map((r) => ({
@@ -56,6 +62,30 @@ export async function fetchMyInquiries() {
 export async function fetchInquiryInbox() {
   const response = await API.get("/inquiries/inbox");
   return normalizeList(response.data).map(mapInquiryItem);
+}
+
+export async function fetchInquiryThreadList() {
+  const response = await API.get("/inquiries/threads");
+  return normalizeList(response.data).map(mapInquiryItem);
+}
+
+export async function fetchInquiryUnreadCount() {
+  try {
+    const response = await API.get("/inquiries/unread-count");
+    const data = response.data;
+    if (typeof data === "number") return data;
+    return Number(data?.count ?? data?.unreadCount ?? data?.UnreadCount ?? 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function markInquiryRead(inquiryId) {
+  try {
+    await API.post(`/inquiries/${encodeURIComponent(inquiryId)}/read`);
+  } catch {
+    /* non-fatal */
+  }
 }
 
 export async function fetchInquiryDetail(inquiryId) {

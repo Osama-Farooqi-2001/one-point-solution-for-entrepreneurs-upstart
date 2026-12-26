@@ -187,8 +187,6 @@ export default function InquiriesSplitView({
     }
   }
 
-  const openCount = items.filter((item) => item.status !== "Closed").length;
-
   return (
     <div className="mx-auto w-full max-w-7xl">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
@@ -209,23 +207,6 @@ export default function InquiriesSplitView({
           {error}
         </div>
       ) : null}
-
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Total</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{items.length}</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Open</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-[#0a66c2]">{openCount}</p>
-        </div>
-        <div className="col-span-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:col-span-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Replied</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">
-            {items.filter((item) => item.status === "Replied").length}
-          </p>
-        </div>
-      </div>
 
       <div className="flex min-h-[520px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <aside

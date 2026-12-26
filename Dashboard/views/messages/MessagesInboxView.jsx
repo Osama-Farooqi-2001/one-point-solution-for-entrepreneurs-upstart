@@ -15,8 +15,23 @@ import {
   UPSTART_ADMIN_LABEL,
   UPSTART_LOGO_SRC,
 } from "../../../src/api/messagesApi";
+import { fetchInquiryDetail, markInquiryRead, replyToInquiry } from "../../../src/api/inquiriesApi";
+import { isAdminRole } from "../../constants/roles";
 import { fetchMyProfile, fetchPublicProfileSafe } from "../../../src/api/profilesApi";
 import { resolveMediaUrl } from "../../../src/utils/profileUtils";
+import {
+  INBOX_FILTERS,
+  annotateChatThread,
+  buildRoleLine,
+  currentViewerId,
+  dealThreadId,
+  fetchInquiryThreads,
+  filterUnifiedThreads,
+  inquiryDetailToMessages,
+  mergeUnifiedThreads,
+  parseUnifiedThreadId,
+  threadKindLabel,
+} from "../../utils/unifiedInboxThreads";
 
 function formatTime(iso) {
   if (!iso) return "";
@@ -32,7 +47,10 @@ function formatTime(iso) {
   }
 }
 
-function isUpstartAdminThread(thread) {
+function isUpstartAdminThread(thread, auth) {
+  if (thread?.inquiryId && (thread.threadKind === "support" || thread.isSupport)) {
+    return !isAdminRole(auth?.role, auth?.isSuperAdmin);
+  }
   return Boolean(thread?.isSupport) && String(thread?.role || "").toLowerCase() === "support";
 }
 
@@ -43,11 +61,30 @@ function roleLabel(role, isSupport) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export default function MessagesInboxView({ viewParams }) {
+function kindPillClass(thread) {
+  const kind = thread?.threadKind || (thread?.isSupport ? "support" : "chat");
+  if (kind === "deal") {
+    return "border border-amber-200 bg-amber-50 text-amber-800";
+  }
+  if (kind === "support") {
+    return "border border-blue-200 bg-blue-50 text-blue-800";
+  }
+  return "border border-emerald-200 bg-emerald-50 text-emerald-800";
+}
+
+function statusPillClass(status) {
+  if (status === "Replied") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (status === "Closed") return "border-slate-200 bg-slate-100 text-slate-600";
+  return "border-amber-200 bg-amber-50 text-amber-700";
+}
+
+export default function MessagesInboxView({ viewParams, auth }) {
   const { showToast } = useToast();
   const [threads, setThreads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(null);
+  const [filter, setFilter] = useState(viewParams?.filter || "all");
+  const [dealDetail, setDealDetail] = useState(null);
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [draft, setDraft] = useState("");
@@ -60,6 +97,8 @@ export default function MessagesInboxView({ viewParams }) {
   const activeIdRef = useRef(null);
   const composerRef = useRef(null);
   const loadGen = useRef(0);
+  const authRef = useRef(auth);
+  authRef.current = auth;
 
   const focusComposer = () => {
     const el = composerRef.current;
@@ -88,7 +127,23 @@ export default function MessagesInboxView({ viewParams }) {
   const loadThreads = async ({ quiet = false } = {}) => {
     if (!quiet) setLoading(true);
     try {
-      const list = await fetchInboxThreads();
+      let chatResult = [];
+      try {
+        chatResult = await fetchInboxThreads();
+      } catch (err) {
+        if (!quiet) {
+          showToast({
+            title: "Could not load chats",
+            description: err?.message || "Deal threads are still available.",
+            tone: "error",
+          });
+        }
+      }
+      const inquiryThreads = await fetchInquiryThreads(authRef.current);
+      const list = mergeUnifiedThreads(
+        (chatResult || []).map(annotateChatThread),
+        inquiryThreads
+      );
       setThreads(list);
       return list;
     } catch (err) {
@@ -111,11 +166,23 @@ export default function MessagesInboxView({ viewParams }) {
     loadThreads()
       .then((list) => {
         if (cancelled) return;
-        const prefer = viewParams?.userId
-          ? list.find((t) => t.userId === String(viewParams.userId))
+        const inquiryMatch = viewParams?.inquiryId
+          ? list.find(
+              (t) =>
+                String(t.inquiryId) === String(viewParams.inquiryId) ||
+                t.id === dealThreadId(viewParams.inquiryId)
+            )
           : null;
-        const support = list.find((t) => t.isSupport);
-        setActiveId(prefer?.id ?? support?.id ?? list[0]?.id ?? null);
+        const prefer = viewParams?.userId
+          ? list.find(
+              (t) => t.threadKind === "chat" && t.userId === String(viewParams.userId)
+            )
+          : null;
+        const support = list.find((t) => t.threadKind === "support" && !t.inquiryId);
+        setActiveId(inquiryMatch?.id ?? prefer?.id ?? support?.id ?? list[0]?.id ?? null);
+        if (inquiryMatch) {
+          setFilter(inquiryMatch.threadKind === "support" ? "support" : "deal");
+        }
       })
       .catch(() => {});
     return () => {
@@ -128,7 +195,9 @@ export default function MessagesInboxView({ viewParams }) {
   useEffect(() => {
     const target = String(viewParams?.userId || "").trim();
     if (!target || loading) return undefined;
-    const existing = threads.find((t) => t.userId === target);
+    const existing = threads.find(
+      (t) => t.threadKind === "chat" && t.userId === target
+    );
     if (existing) {
       setActiveId(existing.id);
       setMobileShowChat(true);
@@ -163,11 +232,36 @@ export default function MessagesInboxView({ viewParams }) {
   }, [viewParams?.userId, loading]);
 
   useEffect(() => {
+    if (viewParams?.filter) setFilter(viewParams.filter);
+  }, [viewParams?.filter]);
+
+  useEffect(() => {
+    const inquiryId = viewParams?.inquiryId;
+    if (!inquiryId || loading) return;
+    const deal = threads.find(
+      (t) =>
+        String(t.inquiryId) === String(inquiryId) || t.id === dealThreadId(inquiryId)
+    );
+    if (!deal) return;
+    setActiveId(deal.id);
+    setFilter((current) => {
+      if (deal.threadKind === "support") return current === "all" ? current : "support";
+      return current === "all" || current === "deal" ? current : "deal";
+    });
+    setMobileShowChat(true);
+  }, [viewParams?.inquiryId, loading, threads]);
+
+  useEffect(() => {
     const timer = window.setInterval(() => {
       loadThreads({ quiet: true }).catch(() => {});
     }, 20000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const visibleThreads = useMemo(
+    () => filterUnifiedThreads(threads, filter),
+    [threads, filter]
+  );
 
   const activeThread = useMemo(
     () => threads.find((t) => t.id === activeId) ?? null,
@@ -182,9 +276,49 @@ export default function MessagesInboxView({ viewParams }) {
       return undefined;
     }
 
+    const parsed = parseUnifiedThreadId(activeId);
     const gen = ++loadGen.current;
     setMessagesLoading(true);
     setThreadError("");
+    setDealDetail(null);
+
+    if (parsed.kind === "deal" && parsed.inquiryId) {
+      fetchInquiryDetail(parsed.inquiryId)
+        .then((detail) => {
+          if (loadGen.current !== gen) return;
+          setDealDetail(detail);
+          setMessages(inquiryDetailToMessages(detail, currentViewerId()));
+          markInquiryRead(parsed.inquiryId);
+          setThreads((prev) =>
+            prev.map((t) =>
+              t.id === activeId
+                ? {
+                    ...t,
+                    lastMessage: detail.subject || t.lastMessage,
+                    dealMeta: {
+                      subject: detail.subject,
+                      category: String(detail.category || "Inquiry")
+                        .replace(/([a-z])([A-Z])/g, "$1 $2")
+                        .replace(/[_-]+/g, " "),
+                      status: detail.status,
+                    },
+                    unreadCount: 0,
+                  }
+                : t
+            )
+          );
+        })
+        .catch((err) => {
+          if (loadGen.current !== gen) return;
+          setMessages([]);
+          setThreadError(err?.message || "Unable to load this inquiry.");
+        })
+        .finally(() => {
+          if (loadGen.current === gen) setMessagesLoading(false);
+        });
+      return undefined;
+    }
+
     fetchThreadMessages(activeId)
       .then(async (detail) => {
         if (loadGen.current !== gen) return;
@@ -261,17 +395,19 @@ export default function MessagesInboxView({ viewParams }) {
         if (loadGen.current === gen) setMessagesLoading(false);
       });
 
-    markConversationRead(activeId)
-      .then(() => {
-        setThreads((prev) =>
-          prev.map((t) =>
-            t.id === activeId
-              ? { ...t, unreadCount: 0, hasUnreadOverOneHour: false }
-              : t
-          )
-        );
-      })
-      .catch(() => {});
+    if (parsed.kind !== "deal") {
+      markConversationRead(activeId)
+        .then(() => {
+          setThreads((prev) =>
+            prev.map((t) =>
+              t.id === activeId
+                ? { ...t, unreadCount: 0, hasUnreadOverOneHour: false }
+                : t
+            )
+          );
+        })
+        .catch(() => {});
+    }
 
     return undefined;
   }, [activeId]);
@@ -301,10 +437,41 @@ export default function MessagesInboxView({ viewParams }) {
       return;
     }
     const threadId = activeId;
+    const parsed = parseUnifiedThreadId(threadId);
+    if (parsed.kind === "deal" && body.length < 1) {
+      setSendError("Message is required.");
+      return;
+    }
     setSending(true);
     setSendError("");
     focusComposer();
     try {
+      if (parsed.kind === "deal" && parsed.inquiryId) {
+        const updated = await replyToInquiry(parsed.inquiryId, body);
+        if (activeIdRef.current !== threadId) return;
+        setDealDetail(updated);
+        setMessages(inquiryDetailToMessages(updated, currentViewerId()));
+        setDraft((current) => (current.trim() === body ? "" : current));
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id === threadId
+              ? {
+                  ...t,
+                  lastMessage: body,
+                  lastMessageAt: new Date().toISOString(),
+                  unreadCount: 0,
+                  dealMeta: {
+                    ...(t.dealMeta || {}),
+                    subject: updated.subject || t.dealMeta?.subject,
+                    category: updated.category || t.dealMeta?.category,
+                    status: updated.status || "Replied",
+                  },
+                }
+              : t
+          )
+        );
+        return;
+      }
       const msg = await sendThreadMessage(threadId, body);
       if (activeIdRef.current !== threadId) return;
       setMessages((prev) => [...prev, msg]);
@@ -360,9 +527,9 @@ export default function MessagesInboxView({ viewParams }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageHeader
-        title="Messages"
+        title="Inbox"
         icon="message-square"
-        subtitle=""
+        subtitle="One screen: Upstart Support, vendor/quote deals, and peer chat."
       />
 
       {loading ? (
@@ -377,18 +544,41 @@ export default function MessagesInboxView({ viewParams }) {
               mobileShowChat ? "hidden md:flex md:flex-col" : "flex flex-col"
             }`}
           >
-            <div className="border-b border-slate-100 px-4 py-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                Inbox
+            <div className="border-b border-slate-100 px-3 py-3">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter threads">
+                {INBOX_FILTERS.map((item) => {
+                  const selected = filter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setFilter(item.id)}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                        selected
+                          ? "bg-[#0a66c2] text-white"
+                          : "border border-slate-200 text-slate-500 hover:bg-slate-50"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                Threads
               </p>
             </div>
-            {threads.length === 0 ? (
+            {visibleThreads.length === 0 ? (
               <div className="flex flex-1 items-center justify-center px-6 py-10 text-center text-sm text-slate-500">
-                No conversations yet. Upstart Admin will appear here for platform queries.
+                {filter === "all"
+                  ? "No conversations yet. Upstart Support will appear here."
+                  : `No ${filter} threads in this inbox.`}
               </div>
             ) : (
               <ul className="min-h-0 flex-1 overflow-y-auto">
-                {threads.map((thread) => {
+                {visibleThreads.map((thread) => {
                   const overdue = isUnreadOverOneHour(thread);
                   const selected = thread.id === activeId;
                   return (
@@ -404,13 +594,13 @@ export default function MessagesInboxView({ viewParams }) {
                         <UserAvatar
                           name={thread.displayName}
                           role={
-                            isUpstartAdminThread(thread) || thread.usePlatformLogo
+                            isUpstartAdminThread(thread, auth) || thread.usePlatformLogo
                               ? "support"
                               : thread.role
                           }
                           imageUrl={thread.avatarUrl}
                           usePlatformLogo={
-                            isUpstartAdminThread(thread) || thread.usePlatformLogo
+                            isUpstartAdminThread(thread, auth) || thread.usePlatformLogo
                           }
                           size="sm"
                           shape="circle"
@@ -428,11 +618,11 @@ export default function MessagesInboxView({ viewParams }) {
                             <span className="truncate text-sm font-semibold text-slate-900">
                               {thread.displayName}
                             </span>
-                            {isUpstartAdminThread(thread) ? (
-                              <span className="rounded bg-slate-900 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">
-                                Admin
-                              </span>
-                            ) : null}
+                            <span
+                              className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${kindPillClass(thread)}`}
+                            >
+                              {threadKindLabel(thread)}
+                            </span>
                           </div>
                           <p className="mt-0.5 truncate text-xs text-slate-500">
                             {thread.lastMessage || "No messages yet"}
@@ -482,13 +672,13 @@ export default function MessagesInboxView({ viewParams }) {
                   <UserAvatar
                     name={activeThread.displayName}
                     role={
-                      isUpstartAdminThread(activeThread) || activeThread.usePlatformLogo
+                      isUpstartAdminThread(activeThread, auth) || activeThread.usePlatformLogo
                         ? "support"
                         : activeThread.role
                     }
                     imageUrl={activeThread.avatarUrl}
                     usePlatformLogo={
-                      isUpstartAdminThread(activeThread) || activeThread.usePlatformLogo
+                      isUpstartAdminThread(activeThread, auth) || activeThread.usePlatformLogo
                     }
                     size="sm"
                     shape="circle"
@@ -499,10 +689,34 @@ export default function MessagesInboxView({ viewParams }) {
                       {activeThread.displayName}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {roleLabel(activeThread.role, activeThread.isSupport)}
+                      {buildRoleLine(activeThread) ||
+                        activeThread.roleLine ||
+                        roleLabel(activeThread.role, activeThread.isSupport)}
                     </p>
                   </div>
                 </div>
+
+                {activeThread.threadKind === "deal" && (dealDetail || activeThread.dealMeta) ? (
+                  <div className="mx-4 mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-3">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {dealDetail?.subject || activeThread.dealMeta?.subject}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Category:{" "}
+                      {activeThread.dealMeta?.category ||
+                        String(dealDetail?.category || "Inquiry")
+                          .replace(/([a-z])([A-Z])/g, "$1 $2")
+                          .replace(/[_-]+/g, " ")}
+                    </p>
+                    <span
+                      className={`mt-2 inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusPillClass(
+                        dealDetail?.status || activeThread.dealMeta?.status
+                      )}`}
+                    >
+                      {dealDetail?.status || activeThread.dealMeta?.status || "Open"}
+                    </span>
+                  </div>
+                ) : null}
 
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
                   {messagesLoading ? (
@@ -513,7 +727,7 @@ export default function MessagesInboxView({ viewParams }) {
                     </p>
                   ) : messages.length === 0 ? (
                     <p className="py-10 text-center text-sm text-slate-500">
-                      {isUpstartAdminThread(activeThread)
+                      {isUpstartAdminThread(activeThread, auth)
                         ? "Ask Upstart Admin a question. Admins receive it as an in-platform query."
                         : "No messages yet. Say hello."}
                     </p>
@@ -522,7 +736,7 @@ export default function MessagesInboxView({ viewParams }) {
                       // Admin viewing a support query → own bubbles use Upstart logo.
                       // User viewing Upstart Admin → their peer bubbles use the logo.
                       const peerIsPlatform =
-                        isUpstartAdminThread(activeThread) ||
+                        isUpstartAdminThread(activeThread, auth) ||
                         Boolean(activeThread.usePlatformLogo);
                       const viewerIsPlatformAdmin =
                         Boolean(activeThread.isSupport) && !peerIsPlatform;

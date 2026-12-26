@@ -405,6 +405,13 @@ export default function PublicProfileView({
           initialSubject={quoteSubject}
           initialCategory={role === ROLES.VENDOR ? "BulkQuote" : role === ROLES.MENTOR ? "General" : "Pricing"}
           intent={quoteIntent}
+          onSent={(inquiry) => {
+            setQuoteOpen(false);
+            openMessages?.(VIEW_KEYS.MESSAGES, {
+              inquiryId: inquiry?.inquiryId,
+              filter: "deal",
+            });
+          }}
         />
       ) : null}
 

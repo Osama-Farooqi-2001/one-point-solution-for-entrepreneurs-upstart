@@ -57,7 +57,7 @@ body {
   height: 100%;
 }
 
-/* Marketplace / mentor cards: equal height, no clipped footers */
+/* Marketplace / mentor cards: square tiles that keep their shape on every breakpoint */
 .provider-card-slider .slick-track {
   display: flex !important;
   align-items: stretch;
@@ -74,6 +74,17 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
+}
+.provider-card-slider .provider-square-card {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+@media (max-width: 639px) {
+  .provider-card-slider .provider-square-card {
+    min-height: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -418,6 +429,35 @@ body {
 ) {
   border-color: #3b82f6;
   outline-color: #3b82f6;
+}
+
+.report-date-placeholder {
+  color: #94a3b8;
+}
+
+.report-date-input.is-empty,
+.report-date-input.is-empty::-webkit-datetime-edit,
+.report-date-input.is-empty::-webkit-datetime-edit-fields-wrapper,
+.report-date-input.is-empty::-webkit-datetime-edit-text,
+.report-date-input.is-empty::-webkit-datetime-edit-month-field,
+.report-date-input.is-empty::-webkit-datetime-edit-day-field,
+.report-date-input.is-empty::-webkit-datetime-edit-year-field {
+  color: transparent !important;
+}
+
+.platform-shell[data-theme="dark"] .report-date-input.is-empty,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit-fields-wrapper,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit-text,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit-month-field,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit-day-field,
+.platform-shell[data-theme="dark"] .report-date-input.is-empty::-webkit-datetime-edit-year-field {
+  color: transparent !important;
+}
+
+.platform-shell[data-theme="dark"] .report-date-input::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
 }
 
 .platform-shell[data-theme="dark"] .AHLoaderWrapper {

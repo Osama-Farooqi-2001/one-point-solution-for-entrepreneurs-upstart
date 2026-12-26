@@ -156,7 +156,7 @@ export default function UsernameAutocomplete({
           setOpen(true);
         }}
         onKeyDown={onKeyDown}
-        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 read-only:bg-slate-50 disabled:bg-slate-50"
+        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 read-only:bg-slate-50 disabled:bg-slate-50"
       />
 
       {visible ? (

@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchUnreadMessageCount } from "../../src/api/messagesApi";
+import { fetchInquiryUnreadCount } from "../../src/api/inquiriesApi";
 
 export function useUnreadMessages() {
   const [unreadMessages, setUnreadMessages] = useState(0);
 
   const refresh = useCallback(async () => {
-    const count = await fetchUnreadMessageCount();
-    setUnreadMessages(Number(count) || 0);
+    const [messages, inquiries] = await Promise.all([
+      fetchUnreadMessageCount(),
+      fetchInquiryUnreadCount(),
+    ]);
+    setUnreadMessages((Number(messages) || 0) + (Number(inquiries) || 0));
   }, []);
 
   useEffect(() => {

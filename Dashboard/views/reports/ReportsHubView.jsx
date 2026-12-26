@@ -30,6 +30,9 @@ function monthBounds(value) {
 }
 
 function DateField({ label, value, onChange, readOnly = false, placeholder }) {
+  const [focused, setFocused] = useState(false);
+  const showPlaceholder = !value && !focused;
+
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-slate-700">{label}</span>
@@ -38,13 +41,15 @@ function DateField({ label, value, onChange, readOnly = false, placeholder }) {
           type="date"
           value={value || ""}
           onChange={onChange}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           readOnly={readOnly}
-          className={`h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm read-only:bg-slate-50 ${
-            value ? "text-slate-800" : "text-transparent"
+          className={`report-date-input h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm read-only:bg-slate-50 ${
+            showPlaceholder ? "is-empty" : "text-slate-800"
           }`}
         />
-        {!value ? (
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-400">
+        {showPlaceholder ? (
+          <span className="report-date-placeholder pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm">
             {placeholder}
           </span>
         ) : null}
@@ -295,7 +300,7 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                         value={filters.username || ""}
                         readOnly
                         placeholder={active.usernamePlaceholder || "amna.salman"}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 read-only:bg-slate-50"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 read-only:bg-slate-50"
                       />
                     </label>
                   )
@@ -347,7 +352,7 @@ export default function ReportsHubView({ auth, viewParams, navigateToView }) {
                         type="text"
                         value={filters[filter.key] ?? ""}
                         onChange={(e) => updateFilter(filter.key, e.target.value)}
-                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800"
+                        className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400"
                       />
                     )}
                   </label>

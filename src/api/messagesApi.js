@@ -163,10 +163,43 @@ function mapConversationDetail(data = {}) {
   };
 }
 
+function isSupportInboxThread(thread) {
+  const name = String(thread?.displayName || "").trim().toLowerCase();
+  const role = String(thread?.role || "").trim().toLowerCase();
+  return Boolean(thread?.isSupport) || role === "support" || name === "upstart support";
+}
+
+function dedupeSupportThreads(threads) {
+  const support = [];
+  const rest = [];
+  threads.forEach((thread) => {
+    if (isSupportInboxThread(thread)) support.push(thread);
+    else rest.push(thread);
+  });
+  if (support.length <= 1) return threads;
+
+  support.sort((a, b) => {
+    const supportRank = Number(Boolean(b.isSupport)) - Number(Boolean(a.isSupport));
+    if (supportRank !== 0) return supportRank;
+    return new Date(b.lastMessageAt || 0) - new Date(a.lastMessageAt || 0);
+  });
+
+  const kept = {
+    ...support[0],
+    displayName: "Upstart Support",
+    role: "support",
+    isSupport: true,
+    usePlatformLogo: true,
+    pinned: true,
+    unreadCount: support.reduce((sum, thread) => sum + (Number(thread.unreadCount) || 0), 0),
+  };
+  return [kept, ...rest];
+}
+
 export async function fetchInboxThreads() {
   try {
     const response = await API.get("/messages/conversations");
-    return normalizeList(response.data).map(mapThread);
+    return dedupeSupportThreads(normalizeList(response.data).map(mapThread));
   } catch (err) {
     throw toError(err, "Unable to load messages.");
   }

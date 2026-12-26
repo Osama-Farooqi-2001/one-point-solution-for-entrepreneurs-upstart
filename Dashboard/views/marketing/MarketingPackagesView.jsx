@@ -28,6 +28,7 @@ function matchesCategory(pkg, category) {
 export default function MarketingPackagesView({
   onOpenProfile,
   currentUserRole,
+  navigateToView,
 }) {
   const viewerRole = normalizeRole(currentUserRole);
   const canSelect =
@@ -193,6 +194,13 @@ export default function MarketingPackagesView({
         }
         initialCategory="Pricing"
         intent="pricing"
+        onSent={(inquiry) => {
+          setQuotePkg(null);
+          navigateToView?.(VIEW_KEYS.MESSAGES, {
+            inquiryId: inquiry?.inquiryId,
+            filter: "deal",
+          });
+        }}
       />
     </div>
   );

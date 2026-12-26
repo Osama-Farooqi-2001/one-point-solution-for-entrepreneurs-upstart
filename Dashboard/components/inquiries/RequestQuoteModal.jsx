@@ -9,6 +9,7 @@ export default function RequestQuoteModal({
   initialMessage = "",
   initialCategory = "BulkQuote",
   intent = "vendor",
+  onSent,
 }) {
   const isVendorDeal = intent === "vendor";
   const defaultCategory = isVendorDeal ? initialCategory || "BulkQuote" : "Pricing";
@@ -44,7 +45,7 @@ export default function RequestQuoteModal({
     setSuccess("");
     setSubmitting(true);
     try {
-      await requestQuote({
+      const created = await requestQuote({
         toUserId: provider?.userId ?? provider?.id,
         category: isVendorDeal ? category : "Pricing",
         subject:
@@ -54,6 +55,14 @@ export default function RequestQuoteModal({
             : `Pricing quote for ${providerName}`),
         message: message.trim(),
       });
+      if (onSent) {
+        onSent(created);
+        onClose?.();
+        setSubject("");
+        setMessage("");
+        setCategory(defaultCategory);
+        return;
+      }
       setSuccess(isVendorDeal ? "Inquiry sent." : "Quote request sent.");
       setTimeout(() => {
         onClose?.();

@@ -838,11 +838,11 @@ export default function AdminDashboardHomeView({
           </p>
           <button
             type="button"
-            onClick={() => onNavigate?.("/inquiries/inbox")}
+            onClick={() => onNavigate?.("/messages")}
             className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white transition hover:bg-[#004182]"
           >
-            <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-            Inquiry
+            <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
+            Open inbox
           </button>
         </div>
 
@@ -923,10 +923,10 @@ export default function AdminDashboardHomeView({
             </button>
             <button
               type="button"
-              onClick={() => onNavigate?.("/inquiries/inbox")}
+              onClick={() => onNavigate?.("/messages")}
               className="w-full rounded-xl border border-white/20 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10 sm:w-auto"
             >
-              Support inquiries
+              Open inbox
             </button>
           </div>
         </div>

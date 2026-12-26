@@ -23,7 +23,7 @@ import FavoritesView from "./connections/FavoritesView";
 import MyConnectionsView from "./connections/MyConnectionsView";
 import ConnectionRequestsView from "./connections/ConnectionRequestsView";
 import PublicProfileView from "./connections/PublicProfileView";
-import InquiriesSplitView from "./inquiries/InquiriesSplitView";
+import { isAdminRole } from "../constants/roles";
 import MentorAvailabilityView from "./bookings/MentorAvailabilityView";
 import MarketingPackagesView from "./marketing/MarketingPackagesView";
 import AdminServiceOfferingsView from "./admin/AdminServiceOfferingsView";
@@ -78,12 +78,12 @@ const VIEW_LABELS = {
   [VIEW_KEYS.MY_CONNECTIONS]: "My Connections",
   [VIEW_KEYS.CONNECTION_REQUESTS]: "Sent Requests",
   [VIEW_KEYS.PUBLIC_PROFILE]: "Provider Profile",
-  [VIEW_KEYS.MY_INQUIRIES]: "My Inquiries",
-  [VIEW_KEYS.INQUIRY_INBOX]: "Inquiry Inbox",
+  [VIEW_KEYS.MY_INQUIRIES]: "Inbox",
+  [VIEW_KEYS.INQUIRY_INBOX]: "Inbox",
   [VIEW_KEYS.MENTOR_AVAILABILITY]: "My Availability",
   [VIEW_KEYS.MARKETING_PACKAGES]: "Marketing packages",
   [VIEW_KEYS.SERVICES_ADMIN]: "Service offerings",
-  [VIEW_KEYS.MESSAGES]: "Messages",
+  [VIEW_KEYS.MESSAGES]: "Inbox",
   [VIEW_KEYS.MARKETPLACE]: "Marketplace",
   [VIEW_KEYS.MARKETPLACE_PRODUCT]: "Product",
   [VIEW_KEYS.ORDERS]: "My Orders",
@@ -269,14 +269,14 @@ export default function DashboardContentRouter({
       );
     case VIEW_KEYS.FIND_USERS:
       return (
-        <GuardedView viewKey={VIEW_KEYS.FIND_USERS} canAccessView={canAccessView}>
+        <GuardedView viewKey={VIEW_KEYS.DISCOVER} canAccessView={canAccessView}>
           <FindUsersView onOpenProfile={openProfile} navigateToView={navigateToView} />
         </GuardedView>
       );
     case VIEW_KEYS.MESSAGES:
       return (
         <GuardedView viewKey={VIEW_KEYS.MESSAGES} canAccessView={canAccessView} fill>
-          <MessagesInboxView viewParams={viewParams} />
+          <MessagesInboxView viewParams={viewParams} auth={auth} />
         </GuardedView>
       );
     case VIEW_KEYS.MARKETPLACE:
@@ -426,21 +426,24 @@ export default function DashboardContentRouter({
       );
     case VIEW_KEYS.MY_INQUIRIES:
       return (
-        <GuardedView viewKey={VIEW_KEYS.MY_INQUIRIES} canAccessView={canAccessView}>
-          <InquiriesSplitView
-            mode="mine"
-            navigateToView={navigateToView}
-            currentUserRole={auth.role}
+        <GuardedView viewKey={VIEW_KEYS.MY_INQUIRIES} canAccessView={canAccessView} fill>
+          <MessagesInboxView
+            auth={auth}
+            viewParams={{ ...viewParams, filter: viewParams?.filter || "deal" }}
           />
         </GuardedView>
       );
     case VIEW_KEYS.INQUIRY_INBOX:
       return (
-        <GuardedView viewKey={VIEW_KEYS.INQUIRY_INBOX} canAccessView={canAccessView}>
-          <InquiriesSplitView
-            mode="inbox"
-            navigateToView={navigateToView}
-            currentUserRole={auth.role}
+        <GuardedView viewKey={VIEW_KEYS.INQUIRY_INBOX} canAccessView={canAccessView} fill>
+          <MessagesInboxView
+            auth={auth}
+            viewParams={{
+              ...viewParams,
+              filter:
+                viewParams?.filter ||
+                (isAdminRole(auth.role, auth.isSuperAdmin) ? "support" : "deal"),
+            }}
           />
         </GuardedView>
       );

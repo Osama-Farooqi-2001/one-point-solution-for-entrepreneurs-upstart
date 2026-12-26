@@ -20,6 +20,7 @@ export default function SidebarUserPanel({
   userId = "",
   onLogout,
   onNavigate,
+  navigateToView,
   unreadNotifications = 0,
   collapsed = false,
 }) {
@@ -103,7 +104,7 @@ export default function SidebarUserPanel({
 
   const goToProfile = (view, params) => {
     setOpen(false);
-    onNavigate?.(view, params);
+    navigateToView?.(view, params);
   };
 
   const host = open ? menuHost() : null;

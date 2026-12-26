@@ -79,6 +79,7 @@ function DashboardInner() {
         openSection={navigation.openSection}
         onToggleSection={navigation.toggleSection}
         onNavigate={navigation.handleNavigate}
+        navigateToView={navigation.navigateToView}
         unreadNotifications={unreadCount}
         unreadMessages={unreadMessages}
         favoritesCount={favoritesCount}

@@ -34,6 +34,7 @@ function NavColumn({
   openSection,
   onToggleSection,
   onNavigate,
+  navigateToView,
   unreadNotifications,
   favoritesCount,
   onRequestClose,
@@ -133,6 +134,7 @@ function NavColumn({
         userId={auth.userId}
         onLogout={auth.handleLogout}
         onNavigate={navigateAndClose}
+        navigateToView={navigateToView}
         unreadNotifications={unreadNotifications}
         collapsed={collapsed}
       />
@@ -150,6 +152,7 @@ export default function DashboardLayout({
   openSection,
   onToggleSection,
   onNavigate,
+  navigateToView,
   unreadNotifications,
   unreadMessages = 0,
   favoritesCount = 0,
@@ -316,6 +319,7 @@ function DashboardShell({
           openSection={openSection}
           onToggleSection={handleToggleSection}
           onNavigate={onNavigate}
+          navigateToView={navigateToView}
           unreadNotifications={unreadNotifications}
           favoritesCount={favoritesCount}
           activePath={activePath}
@@ -339,6 +343,7 @@ function DashboardShell({
                 openSection={openSection}
                 onToggleSection={onToggleSection}
                 onNavigate={onNavigate}
+                navigateToView={navigateToView}
                 unreadNotifications={unreadNotifications}
                 favoritesCount={favoritesCount}
                 activePath={activePath}

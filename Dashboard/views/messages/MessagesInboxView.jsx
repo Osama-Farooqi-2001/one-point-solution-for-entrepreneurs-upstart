@@ -167,7 +167,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
               displayName: user.displayName || user.username || "Connected",
               role: user.role || "user",
               avatarUrl: user.profileImageUrl,
-              lastMessage: "👋 Ready to chat",
+              lastMessage: "Ready to chat",
               lastMessageAt: user.connectedAt || new Date().toISOString(),
               unreadCount: 0,
               hasUnreadOverOneHour: false,
@@ -325,7 +325,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
     setDealDetail(null);
 
     // Handle "Ready to chat" threads (connected users with no conversation yet)
-    if (activeThread?.lastMessage === "👋 Ready to chat" || activeThread?.isConnected) {
+    if (activeThread?.lastMessage === "Ready to chat" || activeThread?.isConnected) {
       setMessages([]);
       setMessagesLoading(false);
       return undefined;
@@ -594,30 +594,38 @@ export default function MessagesInboxView({ viewParams, auth }) {
             }`}
           >
             <div className="border-b border-slate-100 px-3 py-3">
-              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter threads">
-                {INBOX_FILTERS.map((item) => {
-                  const selected = filter === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => setFilter(item.id)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        selected
-                          ? "bg-[#0a66c2] text-white"
-                          : "border border-slate-200 text-slate-500 hover:bg-slate-50"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                  Threads
+                </p>
+                <div className="relative group">
+                  <button
+                    type="button"
+                    className="rounded-lg px-2 py-1 text-sm font-semibold text-slate-600 hover:bg-slate-100 transition"
+                  >
+                    ⋯
+                  </button>
+                  <div className="absolute right-0 mt-1 w-40 bg-white border border-slate-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+                    {INBOX_FILTERS.map((item) => {
+                      const selected = filter === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setFilter(item.id)}
+                          className={`w-full text-left px-4 py-2 text-sm transition ${
+                            selected
+                              ? "bg-[#0a66c2] text-white font-semibold"
+                              : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                Threads
-              </p>
             </div>
             {visibleThreads.length === 0 ? (
               <div className="flex flex-1 items-center justify-center px-6 py-10 text-center text-sm text-slate-500">
@@ -676,7 +684,9 @@ export default function MessagesInboxView({ viewParams, auth }) {
                             )}
                           </div>
                           <p className={`mt-0.5 truncate text-xs ${isConnected ? "text-emerald-600 font-medium" : "text-slate-500"}`}>
-                            {thread.lastMessage || "No messages yet"}
+                            {isConnected && thread.lastMessage?.includes("Ready to chat")
+                              ? "Ready to chat"
+                              : thread.lastMessage || "No messages yet"}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
                             {thread.unreadCount > 0 ? (

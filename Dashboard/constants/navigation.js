@@ -66,6 +66,16 @@ const discoverSection = {
   ],
 };
 
+/** Simplified discover for entrepreneurs - Browse People handles everything. */
+const entrepreneurDiscoverSection = {
+  label: "Discover",
+  icon: "search",
+  permission: PERMISSIONS.SEARCH_VIEW,
+  children: [
+    { label: "Browse People", path: "/discover", permission: PERMISSIONS.SEARCH_VIEW },
+  ],
+};
+
 /** Booking lives under My Mentor, not Discover. */
 const myMentorSection = {
   label: "My Mentor",
@@ -173,7 +183,7 @@ const connectionsSection = {
 
 const ENTREPRENEUR_NAV = [
   dashboardLink,
-  discoverSection,
+  entrepreneurDiscoverSection,
   myMentorSection,
   marketplaceSection,
   connectionsSection,

@@ -63,7 +63,8 @@ function primaryHit(fields, variants) {
       fields.tags.includes(v) ||
       fields.keywords.includes(v) ||
       fields.unit.includes(v) ||
-      fields.short.includes(v)
+      fields.short.includes(v) ||
+      fields.vendor.includes(v)
   );
 }
 
@@ -99,7 +100,7 @@ function scoreProduct(product, query) {
     }
     if (variants.some((v) => fields.unit === v || fields.unit.includes(v))) score += 24;
     if (variants.some((v) => fields.short.includes(v))) score += 12;
-    if (variants.some((v) => fields.vendor.includes(v))) score += 8;
+    if (variants.some((v) => fields.vendor.includes(v))) score += 40;
     // Soft desc boost only after a primary hit already matched.
     if (variants.some((v) => fields.desc.includes(v))) score += 4;
   }
@@ -144,7 +145,7 @@ export default function MarketplaceSearch({
 
   const suggestions = useMemo(() => {
     if (q.length < 1) return [];
-    return rankByRelevance(products, value).slice(0, 8);
+    return rankByRelevance(products, value).slice(0, 20);
   }, [products, value, q]);
 
   useEffect(() => {

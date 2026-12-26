@@ -145,23 +145,15 @@ export default function PublicProfileView({
         Back
       </button>
 
-      <article className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
-        {/* Cover */}
-        <div className="relative h-40 overflow-hidden sm:h-48">
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,#0f172a_0%,#1e3a5f_42%,#0a66c2_100%)]" />
+      <article className="overflow-hidden rounded-2xl border border-slate-200/50 bg-white shadow-lg">
+        {/* Cover - Enhanced LinkedIn Style */}
+        <div className="relative h-48 overflow-hidden bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 sm:h-56">
+          {/* Animated gradient overlay */}
           <div
-            className="absolute inset-0 opacity-40"
+            className="absolute inset-0 opacity-50"
             style={{
               backgroundImage:
-                "radial-gradient(circle at 18% 20%, rgba(125,211,252,0.45) 0%, transparent 42%), radial-gradient(circle at 88% 10%, rgba(255,255,255,0.18) 0%, transparent 36%), radial-gradient(circle at 70% 90%, rgba(56,189,248,0.22) 0%, transparent 40%)",
-            }}
-          />
-          <div
-            className="absolute inset-0 opacity-[0.12]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px)",
-              backgroundSize: "28px 28px",
+                "radial-gradient(circle at 20% 25%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 85% 15%, rgba(255,255,255,0.2) 0%, transparent 40%)",
             }}
           />
           <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between sm:left-8 sm:right-8">
@@ -199,15 +191,8 @@ export default function PublicProfileView({
             </div>
 
             {!isSelf ? (
-              <div className="flex flex-wrap items-center gap-2 sm:pb-1">
-                <BookmarkButton
-                  provider={{
-                    userId: profile.userId ?? userId,
-                    displayName: fullName,
-                    role,
-                  }}
-                  className="!h-10 !w-10 !rounded-xl"
-                />
+              <div className="mt-5 flex flex-wrap items-center gap-3 sm:pb-1">
+                {/* Primary Actions */}
                 <ConnectionActions
                   targetUser={{
                     userId: profile.userId ?? userId,
@@ -230,7 +215,7 @@ export default function PublicProfileView({
                         name: fullName,
                       })
                     }
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-50 border border-blue-300 px-5 text-sm font-semibold text-blue-700 hover:bg-blue-100 transition-all"
                   >
                     <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
                     Message
@@ -240,10 +225,10 @@ export default function PublicProfileView({
                   <button
                     type="button"
                     onClick={() => setInquiryOpen(true)}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all"
                   >
                     <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-                    Ask Inquiry
+                    Inquiry
                   </button>
                 ) : null}
                 {canBook ? (
@@ -256,10 +241,10 @@ export default function PublicProfileView({
                       }
                       setConnectionGateOpen(true);
                     }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004182]"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-5 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
                   >
                     <AppIcon name="calendar" size="sm" className="!h-4 !w-4" />
-                    Book 1-on-1
+                    Book Now
                   </button>
                 ) : null}
                 {canRequestQuote ? (
@@ -269,19 +254,31 @@ export default function PublicProfileView({
                       setQuoteSubject("");
                       setQuoteOpen(true);
                     }}
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004182]"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-5 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
                   >
                     <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
                     {quoteActionLabel}
                   </button>
                 ) : null}
+                {/* Secondary Action */}
+                <div className="ml-auto">
+                  <BookmarkButton
+                    provider={{
+                      userId: profile.userId ?? userId,
+                      displayName: fullName,
+                      role,
+                    }}
+                    className="!h-11 !w-11 !rounded-lg"
+                  />
+                </div>
               </div>
             ) : null}
           </div>
 
-          <div className="mt-5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]">
+          <div className="mt-6">
+            {/* Name and Verification */}
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-4xl font-bold text-slate-900 sm:text-5xl">
                 {fullName}
               </h1>
               <VerificationStatusBadge
@@ -292,25 +289,30 @@ export default function PublicProfileView({
               />
             </div>
 
+            {/* Headline/Role */}
             {headline ? (
-              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-3xl text-lg font-medium leading-relaxed text-slate-700">
                 {headline}
               </p>
             ) : (
-              <p className="mt-2 text-sm font-medium text-slate-500">{roleLabel}</p>
+              <p className="mt-3 text-lg font-medium text-slate-600">{roleLabel}</p>
             )}
 
+            {/* Stats/Pricing for Mentors */}
             {(minPrice || packages.length > 0) && role === ROLES.MENTOR ? (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 {minPrice ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f1fb] px-3 py-1 text-xs font-semibold text-[#0a66c2]">
-                    From {minPrice}
-                  </span>
+                  <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2 border border-blue-200">
+                    <span className="text-sm font-semibold text-blue-900">From</span>
+                    <span className="text-lg font-bold text-blue-600">{minPrice}</span>
+                  </div>
                 ) : null}
                 {packages.length > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                    {packages.length} package{packages.length === 1 ? "" : "s"}
-                  </span>
+                  <div className="flex items-center gap-2 rounded-lg bg-purple-50 px-4 py-2 border border-purple-200">
+                    <span className="text-sm font-semibold text-purple-900">
+                      {packages.length} package{packages.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
                 ) : null}
               </div>
             ) : null}
@@ -318,17 +320,10 @@ export default function PublicProfileView({
         </div>
 
         {/* About */}
-        <section className="public-profile-about border-t border-slate-100 bg-slate-50 px-5 py-7 sm:px-8">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-white">
-              <AppIcon name="file-text" size="sm" className="!h-3.5 !w-3.5" />
-            </span>
-            <h2 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-500">
-              About
-            </h2>
-          </div>
+        <section className="public-profile-about border-t border-slate-200 px-5 py-8 sm:px-8">
+          <h2 className="text-xl font-bold text-slate-900">About</h2>
           {profile.bio ? (
-            <p className="mt-4 max-w-2xl whitespace-pre-wrap text-[15px] leading-7 text-slate-700">
+            <p className="mt-4 max-w-3xl whitespace-pre-wrap text-base leading-8 text-slate-700">
               {profile.bio}
             </p>
           ) : (
@@ -336,37 +331,41 @@ export default function PublicProfileView({
           )}
 
           {packages.length > 0 ? (
-            <div className="mt-8">
-              <h3 className="text-sm font-bold uppercase tracking-[0.16em] text-slate-500">
-                Packages
+            <div className="mt-10">
+              <h3 className="text-xl font-bold text-slate-900">
+                {role === ROLES.MENTOR ? "Mentorship Packages" : "Service Packages"}
               </h3>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {packages.slice(0, 3).map((pkg) => (
                   <li
                     key={pkg.id ?? pkg.title}
-                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                    className="group rounded-xl border border-slate-200 bg-white px-5 py-5 shadow-sm hover:shadow-md hover:border-blue-300 transition-all"
                   >
-                    <p className="text-sm font-semibold text-slate-900">
-                      {pkg.title || "Package"}
-                    </p>
-                    {pkg.sessions > 0 ? (
-                      <p className="mt-1 text-xs font-medium text-slate-600">
-                        {pkg.sessions} session{pkg.sessions === 1 ? "" : "s"}
-                      </p>
-                    ) : null}
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <p className="text-base font-bold text-slate-900">
+                          {pkg.title || "Package"}
+                        </p>
+                        {pkg.sessions > 0 ? (
+                          <p className="mt-1 text-sm font-medium text-slate-600">
+                            • {pkg.sessions} session{pkg.sessions === 1 ? "" : "s"}
+                          </p>
+                        ) : null}
+                      </div>
+                      {formatMoney(pkg.price) ? (
+                        <p className="text-lg font-bold text-blue-600">
+                          {formatMoney(pkg.price).split(" ")[1]}
+                        </p>
+                      ) : null}
+                    </div>
                     {pkg.description ? (
-                      <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-slate-500 line-clamp-4">
+                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600 line-clamp-3">
                         {pkg.description}
                       </p>
                     ) : null}
-                    {formatMoney(pkg.price) ? (
-                      <p className="mt-2 text-sm font-semibold text-[#0a66c2]">
-                        {formatMoney(pkg.price)}
-                        {pkg.priceUnit ? (
-                          <span className="ml-1 text-xs font-medium text-slate-400">
-                            / {pkg.priceUnit}
-                          </span>
-                        ) : null}
+                    {formatMoney(pkg.price) && pkg.priceUnit ? (
+                      <p className="mt-2 text-xs text-slate-500">
+                        / {pkg.priceUnit}
                       </p>
                     ) : null}
                     {canRequestQuote ? (
@@ -376,9 +375,9 @@ export default function PublicProfileView({
                           setQuoteSubject(`Quote for ${pkg.title || "package"}`);
                           setQuoteOpen(true);
                         }}
-                        className="mt-3 inline-flex h-8 items-center rounded-lg bg-[#0a66c2] px-3 text-xs font-semibold text-white hover:bg-[#004182]"
+                        className="mt-4 w-full inline-flex h-9 items-center justify-center rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-4 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all"
                       >
-                        {role === ROLES.VENDOR ? "Inquire" : "Select / Request quote"}
+                        {role === ROLES.VENDOR ? "Inquire Now" : "Get Quote"}
                       </button>
                     ) : null}
                   </li>

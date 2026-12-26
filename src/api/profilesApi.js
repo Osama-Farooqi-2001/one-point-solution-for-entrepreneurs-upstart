@@ -93,30 +93,6 @@ export async function uploadProfilePicture(file) {
   );
 }
 
-/** Upload the signed-in user's banner (cover photo). Resolves to the saved profile. */
-export async function uploadBannerImage(file) {
-  if (!file) {
-    throw new Error("Please choose a banner image to upload.");
-  }
-
-  try {
-    const response = await postMultipart(
-      "/profiles/me/banner-image",
-      makeFormData({ file })
-    );
-    return mapMyProfile(response.data?.profile ?? response.data);
-  } catch (err) {
-    const status = err?.response?.status;
-    const message =
-      status === 404
-        ? "Banner upload is not available yet. Please try again later."
-        : status === 413
-          ? "Banner must be 5 MB or smaller."
-          : getApiErrorMessage(err, "Banner upload failed. Please try again.");
-    throw Object.assign(new Error(message), { response: err?.response, status });
-  }
-}
-
 export async function fetchPublicProfile(userId) {
   const response = await API.get(`/profiles/${userId}`);
   return response.data;

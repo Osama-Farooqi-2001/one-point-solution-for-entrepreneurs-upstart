@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import AppIcon from "../../../src/components/ui/AppIcon";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import { formatDashboardRoleLabel } from "../../../src/utils/dashboardUtils";
+import { VIEW_KEYS } from "../../constants/views";
 
 function menuHost() {
   if (typeof document === "undefined") return null;
@@ -16,6 +17,7 @@ export default function SidebarUserPanel({
   isSuperAdmin,
   roleLoading,
   profileImageUrl = "",
+  userId = "",
   onLogout,
   onNavigate,
   unreadNotifications = 0,
@@ -97,6 +99,11 @@ export default function SidebarUserPanel({
   const go = (path) => {
     setOpen(false);
     onNavigate?.(path);
+  };
+
+  const goToProfile = (view, params) => {
+    setOpen(false);
+    onNavigate?.(view, params);
   };
 
   const host = open ? menuHost() : null;
@@ -191,6 +198,15 @@ export default function SidebarUserPanel({
               >
                 <AppIcon name="user" size="sm" className="text-slate-500" />
                 My Profile
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => goToProfile(VIEW_KEYS.PUBLIC_PROFILE, { userId })}
+                className="dash-user-menu__item"
+              >
+                <AppIcon name="image" size="sm" className="text-slate-500" />
+                Change Banner
               </button>
               <button
                 type="button"

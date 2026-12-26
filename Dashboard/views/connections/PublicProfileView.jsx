@@ -81,6 +81,27 @@ export default function PublicProfileView({
   const handleBannerUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
+    if (!validTypes.includes(file.type)) {
+      showToast({
+        title: "Invalid file type",
+        description: "Please upload a JPG, PNG, WebP, or GIF image",
+        tone: "error",
+      });
+      return;
+    }
+
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      showToast({
+        title: "File too large",
+        description: "Image must be smaller than 5MB",
+        tone: "error",
+      });
+      return;
+    }
+
     setBannerUploading(true);
     try {
       const updated = await uploadBannerImage(file);
@@ -185,7 +206,7 @@ export default function PublicProfileView({
             <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors cursor-pointer">
               <input
                 type="file"
-                accept="image/*"
+                accept=".jpg,.jpeg,.png,.webp,.gif"
                 onChange={handleBannerUpload}
                 disabled={bannerUploading}
                 className="hidden"

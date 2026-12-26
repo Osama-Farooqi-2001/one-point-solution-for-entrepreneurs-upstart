@@ -130,6 +130,7 @@ function NavColumn({
         isSuperAdmin={auth.isSuperAdmin}
         roleLoading={auth.roleLoading}
         profileImageUrl={auth.profileImageUrl}
+        userId={auth.userId}
         onLogout={auth.handleLogout}
         onNavigate={navigateAndClose}
         unreadNotifications={unreadNotifications}

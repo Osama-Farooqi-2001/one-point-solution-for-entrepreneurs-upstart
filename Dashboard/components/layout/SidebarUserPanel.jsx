@@ -193,20 +193,11 @@ export default function SidebarUserPanel({
               <button
                 type="button"
                 role="menuitem"
-                onClick={() => go("/profile")}
+                onClick={() => goToProfile(VIEW_KEYS.PUBLIC_PROFILE, { userId })}
                 className="dash-user-menu__item"
               >
                 <AppIcon name="user" size="sm" className="text-slate-500" />
                 My Profile
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => goToProfile(VIEW_KEYS.PUBLIC_PROFILE, { userId })}
-                className="dash-user-menu__item"
-              >
-                <AppIcon name="image" size="sm" className="text-slate-500" />
-                Change Banner
               </button>
               <button
                 type="button"

@@ -180,22 +180,20 @@ export default function PublicProfileView({
             />
           )}
 
-          {/* Upload banner button - show only for own profile */}
-          {isSelf && (
-            <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors cursor-pointer">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleBannerUpload}
-                disabled={bannerUploading}
-                className="hidden"
-              />
-              <div className="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="text-sm font-semibold">Change Banner</div>
-                <div className="text-xs mt-1">Click to upload</div>
-              </div>
-            </label>
-          )}
+          {/* Upload banner button - available for all users */}
+          <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors cursor-pointer">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleBannerUpload}
+              disabled={bannerUploading}
+              className="hidden"
+            />
+            <div className="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="text-sm font-semibold">Change Banner</div>
+              <div className="text-xs mt-1">Click to upload</div>
+            </div>
+          </label>
 
           <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between sm:left-8 sm:right-8">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md ring-1 ring-white/20">

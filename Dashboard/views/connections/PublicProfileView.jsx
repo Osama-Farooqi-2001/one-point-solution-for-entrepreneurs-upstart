@@ -104,8 +104,9 @@ export default function PublicProfileView({
 
     setBannerUploading(true);
     try {
-      const updated = await uploadBannerImage(file);
-      setProfile(updated);
+      const { bannerImageUrl } = await uploadBannerImage(file);
+      // Keep the public profile as loaded; the upload returns the private one.
+      setProfile((prev) => ({ ...prev, bannerImageUrl }));
       showToast({ title: "Banner updated!", tone: "success" });
     } catch (err) {
       showToast({

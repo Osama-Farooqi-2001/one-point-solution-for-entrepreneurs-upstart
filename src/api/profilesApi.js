@@ -93,71 +93,28 @@ export async function uploadProfilePicture(file) {
   );
 }
 
-/** Upload banner image (cover photo for public profile). */
+/** Upload the signed-in user's banner (cover photo). Resolves to the saved profile. */
 export async function uploadBannerImage(file) {
   if (!file) {
     throw new Error("Please choose a banner image to upload.");
   }
 
-  const attempts = [
-    { path: "/profiles/me/banner-image", field: "file" },
-    { path: "/profiles/me/banner-image", field: "File" },
-    { path: "/profiles/me/banner", field: "file" },
-    { path: "/profiles/me/banner", field: "File" },
-    { path: "/profiles/me/cover-image", field: "file" },
-    { path: "/profiles/me/cover-image", field: "File" },
-    {
-      path: "/profiles/me/documents",
-      field: "file",
-      extra: { documentType: "banner", DocumentType: "Banner" },
-    },
-    {
-      path: "/profiles/me/documents",
-      field: "File",
-      extra: { DocumentType: "Banner" },
-    },
-  ];
-
-  let lastError = null;
-  let uploaded = null;
-  for (const { path, field, extra } of attempts) {
-    const formData = new FormData();
-    appendFile(formData, field, file);
-    if (extra) {
-      Object.entries(extra).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-    }
-    try {
-      const response = await postMultipart(path, formData);
-      uploaded = mapMyProfile(
-        response.data?.profile ?? response.data?.Profile ?? response.data
-      );
-      break;
-    } catch (err) {
-      lastError = err;
-      const status = err?.response?.status;
-      if (status === 401 || status === 403 || status === 413) throw err;
-      if (!shouldRetryUpload(err)) throw err;
-    }
+  try {
+    const response = await postMultipart(
+      "/profiles/me/banner-image",
+      makeFormData({ file })
+    );
+    return mapMyProfile(response.data?.profile ?? response.data);
+  } catch (err) {
+    const status = err?.response?.status;
+    const message =
+      status === 404
+        ? "Banner upload is not available yet. Please try again later."
+        : status === 413
+          ? "Banner must be 5 MB or smaller."
+          : getApiErrorMessage(err, "Banner upload failed. Please try again.");
+    throw Object.assign(new Error(message), { response: err?.response, status });
   }
-
-  if (uploaded) {
-    // The generic documents route can return 200 without storing a banner.
-    const saved = uploaded.bannerImageUrl ? uploaded : await fetchMyProfile();
-    if (saved.bannerImageUrl) return saved;
-    throw new Error("The server did not save the banner. Please try again later.");
-  }
-
-  throw Object.assign(
-    new Error(
-      getApiErrorMessage(
-        lastError,
-        "Banner image upload failed. Please try any image file under 5 MB."
-      )
-    ),
-    { response: lastError?.response, status: lastError?.response?.status }
-  );
 }
 
 export async function fetchPublicProfile(userId) {

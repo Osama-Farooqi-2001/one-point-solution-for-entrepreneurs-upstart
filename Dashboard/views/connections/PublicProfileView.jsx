@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
-import { goBack } from "../../../src/utils/browserBack";
 import BookmarkButton from "../../components/bookmarks/BookmarkButton";
 import MentorBookingModal from "../../components/bookings/MentorBookingModal";
 import RequestQuoteModal from "../../components/inquiries/RequestQuoteModal";
@@ -136,15 +134,6 @@ export default function PublicProfileView({
 
   return (
     <div className="mx-auto max-w-3xl animate-[fadeIn_280ms_ease-out]">
-      <button
-        type="button"
-        onClick={() => goBack(navigate)}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-[#0a66c2]"
-      >
-        <AppIcon name="chevron-left" size="sm" className="!h-4 !w-4" />
-        Back
-      </button>
-
       <article className="overflow-hidden rounded-2xl border border-slate-200/50 bg-white shadow-lg">
         {/* Cover - Enhanced LinkedIn Style */}
         <div className="relative h-48 overflow-hidden bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 sm:h-56">
@@ -172,7 +161,7 @@ export default function PublicProfileView({
 
         {/* Identity */}
         <div className="relative px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+          <div className="-mt-12 flex flex-col gap-6 sm:-mt-14 sm:flex-row sm:items-start sm:justify-between">
             <div className="relative w-fit">
               <div className="rounded-[1.35rem] bg-white p-1.5 shadow-lg ring-1 ring-slate-200/80">
                 <UserAvatar
@@ -191,85 +180,91 @@ export default function PublicProfileView({
             </div>
 
             {!isSelf ? (
-              <div className="mt-5 flex flex-wrap items-center gap-3 sm:pb-1">
-                {/* Primary Actions */}
-                <ConnectionActions
-                  targetUser={{
-                    userId: profile.userId ?? userId,
-                    id: profile.userId ?? userId,
-                    fullName,
-                    displayName: fullName,
-                    role,
-                    isVerified: profile.isVerified,
-                    verificationStatus: profile.verificationStatus,
-                  }}
-                  currentUserRole={currentUserRole}
-                  currentUserId={currentUserId}
-                />
-                {isConnected ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openMessages?.(VIEW_KEYS.MESSAGES, {
-                        userId: profile.userId ?? userId,
-                        name: fullName,
-                      })
-                    }
-                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-50 border border-blue-300 px-5 text-sm font-semibold text-blue-700 hover:bg-blue-100 transition-all"
-                  >
-                    <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
-                    Message
-                  </button>
-                ) : null}
-                {!isSelf ? (
-                  <button
-                    type="button"
-                    onClick={() => setInquiryOpen(true)}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all"
-                  >
-                    <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-                    Inquiry
-                  </button>
-                ) : null}
-                {canBook ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isConnected) {
-                        setBookingOpen(true);
-                        return;
-                      }
-                      setConnectionGateOpen(true);
-                    }}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-5 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
-                  >
-                    <AppIcon name="calendar" size="sm" className="!h-4 !w-4" />
-                    Book Now
-                  </button>
-                ) : null}
-                {canRequestQuote ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuoteSubject("");
-                      setQuoteOpen(true);
-                    }}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-5 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
-                  >
-                    <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
-                    {quoteActionLabel}
-                  </button>
-                ) : null}
-                {/* Secondary Action */}
-                <div className="ml-auto">
-                  <BookmarkButton
-                    provider={{
+              <div className="w-full space-y-4">
+                {/* Primary Action Row */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <ConnectionActions
+                    targetUser={{
                       userId: profile.userId ?? userId,
+                      id: profile.userId ?? userId,
+                      fullName,
                       displayName: fullName,
                       role,
+                      isVerified: profile.isVerified,
+                      verificationStatus: profile.verificationStatus,
                     }}
-                    className="!h-11 !w-11 !rounded-lg"
+                    currentUserRole={currentUserRole}
+                    currentUserId={currentUserId}
                   />
+                  {/* Bookmark on right */}
+                  <div className="ml-auto">
+                    <BookmarkButton
+                      provider={{
+                        userId: profile.userId ?? userId,
+                        displayName: fullName,
+                        role,
+                      }}
+                      className="!h-11 !w-11 !rounded-lg"
+                    />
+                  </div>
+                </div>
+
+                {/* Secondary Actions Row */}
+                <div className="flex flex-wrap items-center gap-3">
+                  {isConnected ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openMessages?.(VIEW_KEYS.MESSAGES, {
+                          userId: profile.userId ?? userId,
+                          name: fullName,
+                        })
+                      }
+                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-blue-50 border border-blue-300 px-5 text-sm font-semibold text-blue-700 hover:bg-blue-100 transition-all"
+                    >
+                      <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
+                      Message
+                    </button>
+                  ) : null}
+                  {!isSelf ? (
+                    <button
+                      type="button"
+                      onClick={() => setInquiryOpen(true)}
+                      className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all"
+                    >
+                      <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+                      Inquiry
+                    </button>
+                  ) : null}
+                  {canBook ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isConnected) {
+                          setBookingOpen(true);
+                          return;
+                        }
+                        setConnectionGateOpen(true);
+                      }}
+                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-6 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
+                    >
+                      <AppIcon name="calendar" size="sm" className="!h-4 !w-4" />
+                      Book Now
+                    </button>
+                  ) : null}
+                  {canRequestQuote ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuoteSubject("");
+                        setQuoteOpen(true);
+                      }}
+                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-6 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
+                    >
+                      <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+                      {quoteActionLabel}
+                    </button>
+                  ) : null}
                 </div>
               </div>
             ) : null}

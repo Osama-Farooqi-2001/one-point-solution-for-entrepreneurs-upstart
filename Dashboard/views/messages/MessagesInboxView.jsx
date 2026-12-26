@@ -324,6 +324,13 @@ export default function MessagesInboxView({ viewParams, auth }) {
     setThreadError("");
     setDealDetail(null);
 
+    // Handle "Ready to chat" threads (connected users with no conversation yet)
+    if (activeThread?.lastMessage === "👋 Ready to chat" || activeThread?.isConnected) {
+      setMessages([]);
+      setMessagesLoading(false);
+      return undefined;
+    }
+
     if (parsed.kind === "deal" && parsed.inquiryId) {
       fetchInquiryDetail(parsed.inquiryId)
         .then((detail) => {
@@ -773,7 +780,9 @@ export default function MessagesInboxView({ viewParams, auth }) {
                     <p className="py-10 text-center text-sm text-slate-500">
                       {isUpstartAdminThread(activeThread, auth)
                         ? "Ask Upstart Admin a question. Admins receive it as an in-platform query."
-                        : "No messages yet. Say hello."}
+                        : activeThread?.isConnected
+                          ? "Start a conversation. Send your first message!"
+                          : "No messages yet. Say hello."}
                     </p>
                   ) : (
                     messages.map((msg) => {

@@ -7,7 +7,7 @@ import RequestQuoteModal from "../../components/inquiries/RequestQuoteModal";
 import InquiryFormModal from "../../components/inquiries/InquiryFormModal";
 import ConnectionActions from "../../components/connections/ConnectionActions";
 import ConnectWarningDialog from "../../components/connections/ConnectWarningDialog";
-import { fetchPublicProfileSafe } from "../../../src/api/profilesApi";
+import { fetchPublicProfileSafe, uploadBannerImage } from "../../../src/api/profilesApi";
 import { normalizeRole, ROLES } from "../../constants/roles";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import VerificationStatusBadge from "../../../src/components/ui/VerificationStatusBadge";
@@ -66,6 +66,7 @@ export default function PublicProfileView({
   const [quoteSubject, setQuoteSubject] = useState("");
   const [connectionGateOpen, setConnectionGateOpen] = useState(false);
   const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
   const currentUserId = getCurrentUserId();
 
   useEffect(() => {
@@ -76,6 +77,25 @@ export default function PublicProfileView({
       .catch(() => setProfile(null))
       .finally(() => setLoading(false));
   }, [userId]);
+
+  const handleBannerUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBannerUploading(true);
+    try {
+      const updated = await uploadBannerImage(file);
+      setProfile(updated);
+      showToast({ title: "Banner updated!", tone: "success" });
+    } catch (err) {
+      showToast({
+        title: "Banner upload failed",
+        description: err.message || "Please try again",
+        tone: "error",
+      });
+    } finally {
+      setBannerUploading(false);
+    }
+  };
 
   const role = normalizeRole(profile?.role);
   const viewerRole = normalizeRole(currentUserRole);
@@ -137,15 +157,46 @@ export default function PublicProfileView({
     <div className="mx-auto max-w-3xl animate-[fadeIn_280ms_ease-out]">
       <article className="overflow-hidden rounded-2xl border border-slate-200/50 bg-white shadow-lg">
         {/* Cover - Enhanced LinkedIn Style */}
-        <div className="relative h-48 overflow-hidden bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 sm:h-56">
+        <div
+          className="relative h-48 overflow-hidden bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 sm:h-56 group cursor-pointer"
+          style={
+            profile?.bannerImageUrl
+              ? {
+                  backgroundImage: `url('${profile.bannerImageUrl}')`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                }
+              : {}
+          }
+        >
           {/* Animated gradient overlay */}
-          <div
-            className="absolute inset-0 opacity-50"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle at 20% 25%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 85% 15%, rgba(255,255,255,0.2) 0%, transparent 40%)",
-            }}
-          />
+          {!profile?.bannerImageUrl && (
+            <div
+              className="absolute inset-0 opacity-50"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 20% 25%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 85% 15%, rgba(255,255,255,0.2) 0%, transparent 40%)",
+              }}
+            />
+          )}
+
+          {/* Upload banner button - show only for own profile */}
+          {isSelf && (
+            <label className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-colors cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleBannerUpload}
+                disabled={bannerUploading}
+                className="hidden"
+              />
+              <div className="text-white text-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="text-sm font-semibold">Change Banner</div>
+                <div className="text-xs mt-1">Click to upload</div>
+              </div>
+            </label>
+          )}
+
           <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between sm:left-8 sm:right-8">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md ring-1 ring-white/20">
               <AppIcon name={roleIcon} size="sm" className="!h-3.5 !w-3.5" />
@@ -363,18 +414,6 @@ export default function PublicProfileView({
                       <p className="mt-2 text-xs text-slate-500">
                         / {pkg.priceUnit}
                       </p>
-                    ) : null}
-                    {canRequestQuote ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuoteSubject(`Quote for ${pkg.title || "package"}`);
-                          setQuoteOpen(true);
-                        }}
-                        className="mt-4 w-full inline-flex h-9 items-center justify-center rounded-lg bg-gradient-to-r from-blue-500 to-blue-600 px-4 text-sm font-semibold text-white hover:from-blue-600 hover:to-blue-700 transition-all"
-                      >
-                        {role === ROLES.VENDOR ? "Inquire Now" : "Get Quote"}
-                      </button>
                     ) : null}
                   </li>
                 ))}

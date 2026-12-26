@@ -5,6 +5,7 @@ import { goBack } from "../../../src/utils/browserBack";
 import BookmarkButton from "../../components/bookmarks/BookmarkButton";
 import MentorBookingModal from "../../components/bookings/MentorBookingModal";
 import RequestQuoteModal from "../../components/inquiries/RequestQuoteModal";
+import InquiryFormModal from "../../components/inquiries/InquiryFormModal";
 import ConnectionActions from "../../components/connections/ConnectionActions";
 import ConnectWarningDialog from "../../components/connections/ConnectWarningDialog";
 import { fetchPublicProfileSafe } from "../../../src/api/profilesApi";
@@ -65,6 +66,7 @@ export default function PublicProfileView({
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [quoteSubject, setQuoteSubject] = useState("");
   const [connectionGateOpen, setConnectionGateOpen] = useState(false);
+  const [inquiryOpen, setInquiryOpen] = useState(false);
   const currentUserId = getCurrentUserId();
 
   useEffect(() => {
@@ -232,6 +234,16 @@ export default function PublicProfileView({
                   >
                     <AppIcon name="message-square" size="sm" className="!h-4 !w-4" />
                     Message
+                  </button>
+                ) : null}
+                {!isSelf ? (
+                  <button
+                    type="button"
+                    onClick={() => setInquiryOpen(true)}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                  >
+                    <AppIcon name="mail" size="sm" className="!h-4 !w-4" />
+                    Ask Inquiry
                   </button>
                 ) : null}
                 {canBook ? (
@@ -442,6 +454,21 @@ export default function PublicProfileView({
               profile.serviceTitle ??
               profile.headline ??
               "1:1 Mentorship Session",
+          }}
+        />
+      ) : null}
+
+      {inquiryOpen ? (
+        <InquiryFormModal
+          toUserId={profile.userId ?? userId}
+          toName={fullName}
+          onClose={() => setInquiryOpen(false)}
+          onInquiryCreated={(inquiry) => {
+            setInquiryOpen(false);
+            openMessages?.(VIEW_KEYS.MESSAGES, {
+              inquiryId: inquiry?.inquiryId,
+              filter: "deal",
+            });
           }}
         />
       ) : null}

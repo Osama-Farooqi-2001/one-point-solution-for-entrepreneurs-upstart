@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, Send, AlertTriangle, MessageCircle } from "lucide-react";
 import PageHeader from "../../components/common/PageHeader";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import AppIcon from "../../../src/components/ui/AppIcon";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import { useToast } from "../../../src/components/ui/ToastProvider";
+import { ConversationTypeBadge, ConnectedBadge } from "../../components/inquiries/ConversationTypeBadge";
+import InquiryFormModal from "../../components/inquiries/InquiryFormModal";
 import {
   fetchInboxThreads,
   fetchThreadMessages,
@@ -16,6 +19,7 @@ import {
   UPSTART_LOGO_SRC,
 } from "../../../src/api/messagesApi";
 import { fetchInquiryDetail, markInquiryRead, replyToInquiry } from "../../../src/api/inquiriesApi";
+import { fetchConnectedUsers } from "../../../src/api/connectionsApi";
 import { isAdminRole } from "../../constants/roles";
 import { fetchMyProfile, fetchPublicProfileSafe } from "../../../src/api/profilesApi";
 import { resolveMediaUrl } from "../../../src/utils/profileUtils";
@@ -93,6 +97,8 @@ export default function MessagesInboxView({ viewParams, auth }) {
   const [threadError, setThreadError] = useState("");
   const [mobileShowChat, setMobileShowChat] = useState(false);
   const [myAvatarUrl, setMyAvatarUrl] = useState(null);
+  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
+  const [inquiryTarget, setInquiryTarget] = useState(null);
   const bottomRef = useRef(null);
   const activeIdRef = useRef(null);
   const composerRef = useRef(null);
@@ -140,8 +146,44 @@ export default function MessagesInboxView({ viewParams, auth }) {
         }
       }
       const inquiryThreads = await fetchInquiryThreads(authRef.current);
+
+      // Load connected users and add as message heads if not already in threads
+      let connectedUserThreads = [];
+      try {
+        const connectedUsers = await fetchConnectedUsers();
+        const existingUserIds = new Set(
+          chatResult.map(t => t.userId || t.otherUserId).filter(Boolean)
+        );
+
+        connectedUserThreads = connectedUsers
+          .filter(user => !existingUserIds.has(user.userId))
+          .map(user => {
+            const roleStr = String(user.role || "").toLowerCase();
+            const roleDisplay = roleStr.charAt(0).toUpperCase() + roleStr.slice(1);
+            return {
+              id: `chat-${user.userId}`,
+              threadKind: "chat",
+              userId: user.userId,
+              displayName: user.displayName || user.username || "Connected",
+              role: user.role || "user",
+              avatarUrl: user.profileImageUrl,
+              lastMessage: "👋 Ready to chat",
+              lastMessageAt: user.connectedAt || new Date().toISOString(),
+              unreadCount: 0,
+              hasUnreadOverOneHour: false,
+              isSupport: false,
+              usePlatformLogo: false,
+              pinned: false,
+              isConnected: true,
+              roleLine: `${roleDisplay} · connected`,
+            };
+          });
+      } catch (err) {
+        // Silently fail if connections can't load - don't block inbox
+      }
+
       const list = mergeUnifiedThreads(
-        (chatResult || []).map(annotateChatThread),
+        [...(chatResult || []).map(annotateChatThread), ...connectedUserThreads],
         inquiryThreads
       );
       setThreads(list);
@@ -529,7 +571,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
       <PageHeader
         title="Inbox"
         icon="message-square"
-        subtitle="One screen: Upstart Support, vendor/quote deals, and peer chat."
+        subtitle="Direct messages, bulk order inquiries, pricing requests, and support in one place."
       />
 
       {loading ? (
@@ -581,6 +623,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
                 {visibleThreads.map((thread) => {
                   const overdue = isUnreadOverOneHour(thread);
                   const selected = thread.id === activeId;
+                  const isConnected = thread.isConnected === true;
                   return (
                     <li key={thread.id}>
                       <button
@@ -588,7 +631,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
                         onClick={() => selectThread(thread.id)}
                         aria-current={selected ? "true" : undefined}
                         className={`flex w-full items-start gap-3 px-4 py-3 text-left transition ${
-                          selected ? "bg-[#0a66c2]/8" : "hover:bg-slate-50"
+                          selected ? "bg-[#0a66c2]/8" : isConnected ? "bg-blue-50/50 hover:bg-blue-50" : "hover:bg-slate-50"
                         }`}
                       >
                         <UserAvatar
@@ -618,13 +661,14 @@ export default function MessagesInboxView({ viewParams, auth }) {
                             <span className="truncate text-sm font-semibold text-slate-900">
                               {thread.displayName}
                             </span>
-                            <span
-                              className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${kindPillClass(thread)}`}
-                            >
-                              {threadKindLabel(thread)}
-                            </span>
+                            {isConnected && (
+                              <ConnectedBadge />
+                            )}
+                            {!isConnected && (
+                              <ConversationTypeBadge type={thread.type || thread.threadKind} />
+                            )}
                           </div>
-                          <p className="mt-0.5 truncate text-xs text-slate-500">
+                          <p className={`mt-0.5 truncate text-xs ${isConnected ? "text-emerald-600 font-medium" : "text-slate-500"}`}>
                             {thread.lastMessage || "No messages yet"}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -667,7 +711,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
                     onClick={() => setMobileShowChat(false)}
                     aria-label="Back to inbox"
                   >
-                    <AppIcon name="chevron-left" size="sm" />
+                    <ChevronLeft className="h-5 w-5" />
                   </button>
                   <UserAvatar
                     name={activeThread.displayName}
@@ -849,7 +893,7 @@ export default function MessagesInboxView({ viewParams, auth }) {
                       disabled={sending || !draft.trim()}
                       className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:opacity-50"
                     >
-                      <AppIcon name="send" size="sm" />
+                      <Send className="h-4 w-4" />
                       Send
                     </button>
                   </div>
@@ -865,6 +909,20 @@ export default function MessagesInboxView({ viewParams, auth }) {
             )}
           </div>
         </div>
+      )}
+
+      {inquiryModalOpen && inquiryTarget && (
+        <InquiryFormModal
+          toUserId={inquiryTarget.userId}
+          toName={inquiryTarget.displayName}
+          onClose={() => {
+            setInquiryModalOpen(false);
+            setInquiryTarget(null);
+          }}
+          onInquiryCreated={() => {
+            loadThreads({ quiet: true }).catch(() => {});
+          }}
+        />
       )}
     </div>
   );

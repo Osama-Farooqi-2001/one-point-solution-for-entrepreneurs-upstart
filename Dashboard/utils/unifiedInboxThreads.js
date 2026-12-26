@@ -8,10 +8,19 @@ import { isAdminRole, normalizeRole, ROLES } from "../constants/roles";
 
 export const INBOX_FILTERS = [
   { id: "all", label: "All" },
-  { id: "chat", label: "Chats" },
-  { id: "deal", label: "Deals" },
+  { id: "message", label: "Messages" },
+  { id: "bulk_order", label: "Bulk Orders" },
+  { id: "pricing_request", label: "Pricing" },
   { id: "support", label: "Support" },
 ];
+
+export const CONVERSATION_TYPES = {
+  MESSAGE: "message",
+  BULK_ORDER: "bulk_order",
+  PRICING_REQUEST: "pricing_request",
+  BOOKING: "booking",
+  SUPPORT: "support",
+};
 
 export function dealThreadId(inquiryId) {
   return `deal:${inquiryId}`;
@@ -78,8 +87,18 @@ export function mapInquiryToThread(item, auth) {
   const preview = item.subject || item.preview || prettyCategory(item.category);
   const peerRole = support ? "support" : inferDealPeerRole(item, isRecipient);
 
+  // Map category to conversation type
+  let conversationType = "bulk_order";
+  const category = String(item.category || "").toLowerCase();
+  if (category.includes("pricing") || category.includes("quote")) {
+    conversationType = "pricing_request";
+  } else if (support) {
+    conversationType = "support";
+  }
+
   return {
     id: dealThreadId(item.inquiryId),
+    type: conversationType,
     threadKind: support ? "support" : "deal",
     inquiryId: item.inquiryId,
     userId: String((isRecipient ? item.fromUserId : item.toUserId) || ""),
@@ -105,7 +124,8 @@ export function mapInquiryToThread(item, auth) {
 
 export function annotateChatThread(thread) {
   const kind = thread.isSupport ? "support" : "chat";
-  const next = { ...thread, threadKind: kind };
+  const type = thread.isSupport ? "support" : "message";
+  const next = { ...thread, threadKind: kind, type };
   return { ...next, roleLine: buildRoleLine(next) };
 }
 
@@ -123,18 +143,54 @@ export function mergeUnifiedThreads(chatThreads, inquiryThreads) {
 
 export function filterUnifiedThreads(threads, filter) {
   if (!filter || filter === "all") return threads;
+
+  // Support both old (threadKind) and new (type) field names
   if (filter === "support") {
-    return threads.filter((t) => t.threadKind === "support" || t.isSupport);
+    return threads.filter((t) => t.type === "support" || t.threadKind === "support" || t.isSupport);
   }
-  if (filter === "chat") return threads.filter((t) => t.threadKind === "chat");
+  if (filter === "message") {
+    return threads.filter((t) => t.type === "message" || (t.threadKind === "chat" && !t.isSupport));
+  }
+  if (filter === "bulk_order") {
+    return threads.filter((t) => t.type === "bulk_order" || (t.threadKind === "deal" && String(t.dealMeta?.category || "").toLowerCase().includes("bulk")));
+  }
+  if (filter === "pricing_request") {
+    return threads.filter((t) => t.type === "pricing_request" || (t.threadKind === "deal" && String(t.dealMeta?.category || "").toLowerCase().includes("pricing")));
+  }
+  if (filter === "chat") return threads.filter((t) => t.threadKind === "chat" && !t.isSupport);
   if (filter === "deal") return threads.filter((t) => t.threadKind === "deal");
+
   return threads;
 }
 
 export function threadKindLabel(thread) {
-  if (thread?.threadKind === "deal") return "Deal";
-  if (thread?.threadKind === "support" || thread?.isSupport) return "Support";
-  return "Chat";
+  const type = thread?.type || thread?.threadKind;
+  if (type === "bulk_order") return "Bulk Order";
+  if (type === "pricing_request") return "Pricing Request";
+  if (type === "booking") return "Booking";
+  if (type === "support" || thread?.isSupport) return "Support";
+  if (type === "deal") return "Deal";
+  return "Message";
+}
+
+export function getIconName(thread) {
+  const type = thread?.type || thread?.threadKind;
+  if (type === "bulk_order") return "briefcase";
+  if (type === "pricing_request") return "dollar-sign";
+  if (type === "booking") return "calendar";
+  if (type === "support") return "help-circle";
+  if (type === "deal") return "briefcase";
+  return "message-circle";
+}
+
+export function getIconColor(thread) {
+  const type = thread?.type || thread?.threadKind;
+  if (type === "bulk_order") return "text-amber-600";
+  if (type === "pricing_request") return "text-green-600";
+  if (type === "booking") return "text-blue-600";
+  if (type === "support") return "text-blue-600";
+  if (type === "deal") return "text-amber-600";
+  return "text-slate-600";
 }
 
 export function buildRoleLine(thread) {

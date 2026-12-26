@@ -107,29 +107,45 @@ export default function ConnectionRequestsView() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-5xl">
-      <PageHeader
-        title="Sent Requests"
-        icon="handshake"
-        subtitle=""
-      />
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-500">
-          {loading
-            ? "Loading…"
-            : pendingCount === 0
-              ? "No pending requests"
-              : pendingCount === 1
-                ? "1 pending request"
-                : `${pendingCount} pending requests`}
-        </p>
-        <button
-          type="button"
-          onClick={load}
-          className="text-sm font-semibold text-[#0a66c2] hover:underline"
-        >
-          Refresh
-        </button>
+      <div className="mb-6 flex flex-col gap-4">
+        <PageHeader
+          title="Connection Requests"
+          icon="handshake"
+          subtitle="Manage your pending connection requests"
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 px-4 py-3 sm:px-5">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              {loading
+                ? "Loading…"
+                : pendingCount === 0
+                  ? "All caught up!"
+                  : pendingCount === 1
+                    ? "1 pending request"
+                    : `${pendingCount} pending requests`}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              {incoming.length > 0 && outgoing.length > 0
+                ? `${incoming.length} incoming, ${outgoing.length} sent`
+                : incoming.length > 0
+                  ? `${incoming.length} waiting for your response`
+                  : outgoing.length > 0
+                    ? `${outgoing.length} waiting for their response`
+                    : ""}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={load}
+            disabled={loading}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition hover:border-[#0a66c2]/40 hover:text-[#0a66c2] disabled:opacity-50"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Refresh
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -140,14 +156,24 @@ export default function ConnectionRequestsView() {
         </div>
       ) : (
         <div className="space-y-6">
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-200 px-4 py-3 sm:px-5">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Invitations ({incoming.length})
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                People who want to connect with you
-              </p>
+          {/* INVITATIONS SECTION */}
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50 to-teal-50 px-4 py-4 sm:px-5">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  ✋ Invitations
+                  <span className="ml-2 inline-flex items-center justify-center rounded-full bg-emerald-100 h-6 w-6 text-xs font-bold text-emerald-700">
+                    {incoming.length}
+                  </span>
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {incoming.length === 0
+                    ? "No pending invitations"
+                    : incoming.length === 1
+                      ? "1 person wants to connect with you"
+                      : `${incoming.length} people want to connect with you`}
+                </p>
+              </div>
             </div>
             {incoming.length === 0 ? (
               <EmptyState text="No pending invitations." />
@@ -169,12 +195,12 @@ export default function ConnectionRequestsView() {
                             runAction(
                               request.id,
                               acceptConnectionRequest,
-                              "Connection request accepted"
+                              "✓ Connection accepted!"
                             )
                           }
-                          className="inline-flex h-9 items-center justify-center rounded-full bg-[#0a66c2] px-4 text-sm font-semibold text-white hover:bg-[#004182] disabled:opacity-50"
+                          className="inline-flex h-9 items-center justify-center rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white hover:bg-emerald-700 transition disabled:opacity-50"
                         >
-                          Accept
+                          {busyId === request.id ? "Processing…" : "Accept"}
                         </button>
                         <button
                           type="button"
@@ -186,9 +212,9 @@ export default function ConnectionRequestsView() {
                               "Invitation declined"
                             )
                           }
-                          className="inline-flex h-9 items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="inline-flex h-9 items-center justify-center rounded-full border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
                         >
-                          Ignore
+                          {busyId === request.id ? "Processing…" : "Ignore"}
                         </button>
                       </ConnectionRow>
                     </li>
@@ -198,14 +224,24 @@ export default function ConnectionRequestsView() {
             )}
           </section>
 
-          <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-200 px-4 py-3 sm:px-5">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Sent ({outgoing.length})
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Requests waiting for a response
-              </p>
+          {/* SENT REQUESTS SECTION */}
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-amber-50 to-orange-50 px-4 py-4 sm:px-5">
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  📤 Sent Requests
+                  <span className="ml-2 inline-flex items-center justify-center rounded-full bg-amber-100 h-6 w-6 text-xs font-bold text-amber-700">
+                    {outgoing.length}
+                  </span>
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">
+                  {outgoing.length === 0
+                    ? "No pending requests"
+                    : outgoing.length === 1
+                      ? "Waiting for 1 response"
+                      : `Waiting for ${outgoing.length} responses`}
+                </p>
+              </div>
             </div>
             {outgoing.length === 0 ? (
               <EmptyState text="No outgoing connection requests." />
@@ -228,12 +264,12 @@ export default function ConnectionRequestsView() {
                             runAction(
                               request.id,
                               cancelConnectionRequest,
-                              "Connection request withdrawn"
+                              "Request withdrawn"
                             )
                           }
-                          className="inline-flex h-9 items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="inline-flex h-9 items-center justify-center rounded-full border border-amber-300 bg-amber-50 px-5 text-sm font-semibold text-amber-700 hover:bg-amber-100 transition disabled:opacity-50"
                         >
-                          Withdraw
+                          {busyId === request.id ? "Processing…" : "Withdraw"}
                         </button>
                       </ConnectionRow>
                     </li>

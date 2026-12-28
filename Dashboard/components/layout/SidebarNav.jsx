@@ -38,21 +38,25 @@ export default function SidebarNav({
     if (groups.length === 1) setOpenGroup(groups[0].label);
   }, [openSection, openGroup, navSections]);
 
-  const itemBase = isLight
+  // Replaces the browser's heavy black outline; still visible for keyboard users.
+  const focusRing =
+    "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/60";
+
+  const itemBase = `${focusRing} ${isLight
     ? collapsed
       ? "flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition hover:bg-white hover:text-slate-900 hover:shadow-sm"
       : "w-full text-left rounded-xl px-3 py-2.5 flex items-center gap-3 text-sm transition text-slate-700 hover:bg-white hover:text-slate-900 hover:shadow-sm"
     : collapsed
       ? "flex h-11 w-11 items-center justify-center rounded-xl text-slate-300 transition hover:bg-slate-800"
-      : "w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 text-sm hover:bg-slate-800 transition text-slate-200";
+      : "w-full text-left rounded-2xl px-4 py-3 flex items-center gap-3 text-sm hover:bg-slate-800 transition text-slate-200"}`;
 
   const iconClass = isLight ? "text-slate-500" : "text-slate-300";
-  const childBase = isLight
+  const childBase = `${focusRing} ${isLight
     ? "w-full text-left rounded-lg px-3 py-2 text-sm text-slate-500 hover:bg-white hover:text-blue-700 transition"
-    : "w-full text-left rounded-xl px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition";
-  const compactChildBase = isLight
+    : "w-full text-left rounded-xl px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition"}`;
+  const compactChildBase = `${focusRing} ${isLight
     ? "w-full text-left rounded-md px-2 py-1.5 text-[12px] leading-4 text-slate-500 hover:bg-white hover:text-blue-700 transition"
-    : "w-full text-left rounded-lg px-2 py-1.5 text-[12px] leading-4 text-slate-400 hover:text-white hover:bg-slate-800 transition";
+    : "w-full text-left rounded-lg px-2 py-1.5 text-[12px] leading-4 text-slate-400 hover:text-white hover:bg-slate-800 transition"}`;
 
   return (
     <nav

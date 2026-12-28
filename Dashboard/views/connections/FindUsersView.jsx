@@ -47,6 +47,7 @@ function FilterDropdown({
   options,
   onChange,
   active = false,
+  alignRight = false,
   className = "",
 }) {
   const [open, setOpen] = useState(false);
@@ -70,19 +71,19 @@ function FilterDropdown({
   }, [open]);
 
   return (
-    <div ref={rootRef} className={`relative z-20 shrink-0 ${open ? "z-50" : ""} ${className}`}>
+    <div ref={rootRef} className={`relative z-20 ${open ? "z-50" : ""} ${className}`}>
       <button
         type="button"
         aria-label={label}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((v) => !v)}
-        className={`group inline-flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl border-0 bg-white px-3.5 text-left shadow-sm outline-none transition hover:shadow-md focus-visible:ring-2 focus-visible:ring-white/90 sm:w-auto sm:min-w-[10rem] ${
+        className={`group inline-flex h-11 w-full min-w-0 items-center gap-2.5 rounded-xl border-0 bg-white px-3.5 text-left shadow-sm outline-none transition hover:shadow-md focus-visible:ring-2 focus-visible:ring-white/90 xl:w-auto xl:min-w-[10rem] xl:max-w-[13rem] ${
           open || active ? "shadow-md" : ""
         }`}
       >
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:max-md:hidden ${
             active || open
               ? "bg-[#e8f1fb] text-[#0a66c2]"
               : "bg-slate-100 text-slate-500 group-hover:bg-slate-200/70"
@@ -106,7 +107,9 @@ function FilterDropdown({
         <div
           role="listbox"
           aria-label={label}
-          className="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[max(100%,14rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white py-1.5 shadow-xl"
+          className={`absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[max(100%,14rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white py-1.5 shadow-xl ${
+            alignRight ? "sm:left-auto sm:right-0" : ""
+          }`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -508,10 +511,10 @@ export default function FindUsersView({
           <div className="absolute -bottom-10 left-1/4 h-24 w-24 rounded-full bg-cyan-300/20 blur-2xl" />
         </div>
 
-        <div className="relative flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="relative flex flex-col gap-2.5 xl:flex-row xl:items-center">
           <div
             ref={searchBoxRef}
-            className="relative min-w-0 w-full flex-1 basis-full sm:min-w-[16rem] sm:basis-[18rem] md:min-w-[20rem]"
+            className="relative w-full min-w-0 xl:w-auto xl:flex-1"
           >
             <AppIcon
               name="search"
@@ -552,7 +555,7 @@ export default function FindUsersView({
             ) : null}
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:flex sm:flex-1 sm:flex-wrap sm:items-center">
+          <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:flex sm:items-center xl:shrink-0">
             {!lockRole ? (
               <FilterDropdown
                 label="Role"
@@ -560,7 +563,7 @@ export default function FindUsersView({
                 options={ROLE_FILTERS}
                 onChange={setRoleFilter}
                 active={roleFilter !== "all"}
-                className="min-w-0 w-full sm:w-auto"
+                className="w-full min-w-0 sm:w-auto sm:flex-1 xl:flex-none"
               />
             ) : null}
 
@@ -571,7 +574,7 @@ export default function FindUsersView({
                 options={categoryOptions}
                 onChange={setCategory}
                 active={category !== "all"}
-                className="min-w-0 w-full sm:w-auto"
+                className="w-full min-w-0 sm:w-auto sm:flex-1 xl:flex-none"
               />
             ) : null}
 
@@ -581,7 +584,8 @@ export default function FindUsersView({
               options={VERIFICATION_FILTERS}
               onChange={setVerification}
               active={verification !== "all"}
-              className="min-w-0 w-full sm:w-auto"
+              alignRight
+              className="w-full min-w-0 sm:w-auto sm:flex-1 xl:flex-none"
             />
 
             {hasActiveFilters ? (

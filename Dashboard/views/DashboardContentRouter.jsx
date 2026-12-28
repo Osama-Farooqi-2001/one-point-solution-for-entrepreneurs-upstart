@@ -76,7 +76,7 @@ const VIEW_LABELS = {
   [VIEW_KEYS.FIND_USERS]: "Browse Users",
   [VIEW_KEYS.FAVORITES]: "Favorites",
   [VIEW_KEYS.MY_CONNECTIONS]: "My Connections",
-  [VIEW_KEYS.CONNECTION_REQUESTS]: "Sent Requests",
+  [VIEW_KEYS.CONNECTION_REQUESTS]: "Connection Requests",
   [VIEW_KEYS.PUBLIC_PROFILE]: "Provider Profile",
   [VIEW_KEYS.MY_INQUIRIES]: "Inbox",
   [VIEW_KEYS.INQUIRY_INBOX]: "Inbox",

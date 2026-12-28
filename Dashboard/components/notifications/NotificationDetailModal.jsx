@@ -24,7 +24,7 @@ function resolveNotificationAction(notification) {
       haystack
     )
   ) {
-    return { url: "/connections/requests", label: "Open Sent Requests" };
+    return { url: "/connections/requests", label: "Open Requests" };
   }
 
   if (/order|payment|invoice|refund/.test(haystack)) {

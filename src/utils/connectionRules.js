@@ -112,7 +112,8 @@ export function mapConnectionUser(dto = {}) {
       dto.profilePictureUrl ??
       null,
     bio: dto.bio ?? "",
-    isVerified: Boolean(dto.isVerified ?? dto.IsVerified),
+    // Left undefined when the API omits it, so "unknown" is never shown as "Unverified".
+    isVerified: dto.isVerified ?? dto.IsVerified,
     verificationStatus: dto.verificationStatus ?? dto.VerificationStatus,
   };
 }
@@ -142,7 +143,8 @@ export function mapConnectionRequest(dto = {}, directionHint = "unknown") {
       role: dto.role ?? dto.Role,
       profilePicture: dto.profilePicture ?? dto.ProfilePicture,
       profileImageUrl: dto.profileImageUrl,
-      isVerified: dto.isVerified,
+      isVerified: dto.isVerified ?? dto.IsVerified,
+      verificationStatus: dto.verificationStatus ?? dto.VerificationStatus,
     });
     const id = dto.connectionId ?? dto.ConnectionId ?? dto.id ?? dto.Id;
     const message = dto.introMessage ?? dto.IntroMessage ?? dto.message ?? "";

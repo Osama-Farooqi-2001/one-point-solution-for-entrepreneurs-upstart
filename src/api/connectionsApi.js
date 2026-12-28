@@ -156,6 +156,8 @@ export async function fetchConnectedUsers() {
           role: item.role ?? item.Role,
           profilePicture: item.profilePicture ?? item.ProfilePicture,
           profileImageUrl: item.profileImageUrl,
+          isVerified: item.isVerified ?? item.IsVerified,
+          verificationStatus: item.verificationStatus ?? item.VerificationStatus,
         }),
         connectedAt: item.createdAt ?? item.CreatedAt ?? null,
         connectionId: item.connectionId ?? item.ConnectionId ?? item.id,

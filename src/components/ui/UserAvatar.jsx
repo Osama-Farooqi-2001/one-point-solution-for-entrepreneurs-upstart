@@ -83,7 +83,7 @@ export default function UserAvatar({
         className={`${box[size] ?? box.md} ${radius} overflow-hidden border border-slate-200 flex items-center justify-center font-bold text-slate-700 ${
           platformLogo
             ? "bg-white p-1.5"
-            : "bg-gradient-to-br from-slate-100 to-slate-200"
+            : "bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-600 dark:to-slate-700"
         }`}
       >
         {src ? (

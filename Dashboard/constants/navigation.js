@@ -174,7 +174,7 @@ const connectionsSection = {
   children: [
     { label: "My Connections", path: "/connections", permission: PERMISSIONS.CONNECTIONS_MANAGE },
     {
-      label: "Sent Requests",
+      label: "Requests",
       path: "/connections/requests",
       permission: PERMISSIONS.CONNECTIONS_MANAGE,
     },

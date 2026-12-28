@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: utilities follow the dashboard toggle, not the OS theme */
+@custom-variant dark (&:where(.platform-shell[data-theme="dark"] *));
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }

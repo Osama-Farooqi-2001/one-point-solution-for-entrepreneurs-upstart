@@ -3,6 +3,7 @@ import PageHeader from "../../components/common/PageHeader";
 import { LoadingInline } from "../../../Constants/LoadingScreen";
 import UserAvatar from "../../../src/components/ui/UserAvatar";
 import VerificationStatusBadge from "../../../src/components/ui/VerificationStatusBadge";
+import { hasVerificationInfo } from "../../../src/utils/verificationStatus";
 import ResponsiveGrid from "../../../src/components/ui/ResponsiveGrid";
 import MentorBookingModal from "../../components/bookings/MentorBookingModal";
 import { useToast } from "../../../src/components/ui/ToastProvider";
@@ -126,7 +127,9 @@ export default function MentorHubView({ onOpenProfile, navigateToView }) {
                       <p className="truncate text-[15px] font-semibold text-[#0a66c2] hover:underline">
                         {name}
                       </p>
-                      <VerificationStatusBadge user={mentor} />
+                      {hasVerificationInfo(mentor) ? (
+                        <VerificationStatusBadge user={mentor} />
+                      ) : null}
                     </div>
                     <p className="mt-0.5 text-sm capitalize text-slate-600">Mentor</p>
                     {mentor.connectedAt ? (

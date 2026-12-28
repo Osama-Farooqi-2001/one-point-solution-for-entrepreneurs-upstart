@@ -92,6 +92,13 @@ function formatDate(value) {
   });
 }
 
+/** Drop the one-time Stripe return flag so a page refresh does not repeat its messages. */
+function clearPaymentReturnFlag() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("payment");
+  window.history.replaceState(window.history.state, "", url);
+}
+
 export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
   const orderId = viewParams?.orderId;
   const { showToast } = useToast();
@@ -116,6 +123,23 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
   ).trim();
   const isAdmin = isAdminRole(auth?.role, auth?.isSuperAdmin);
 
+  /** Announce a confirmed card payment, then open Stripe for the next queued order, if any. */
+  const finishStripePayment = useCallback(async () => {
+    showToast("Card payment confirmed.");
+    const nextId = takeNextStripeCheckoutOrderId();
+    if (!nextId) return;
+    showToast("Opening Stripe for the next order…");
+    try {
+      await redirectToStripeCheckout(nextId);
+    } catch (nextErr) {
+      showToast(
+        nextErr?.message ||
+          "Next card payment could not be started. Open that order to retry.",
+        { tone: "warning" }
+      );
+    }
+  }, [showToast]);
+
   useEffect(() => {
     if (!orderId) {
       setLoading(false);
@@ -126,37 +150,23 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
     (async () => {
       try {
         let o = await fetchOrderById(orderId);
-        const returnedOk =
-          String(viewParams?.payment || "").toLowerCase() === "success";
+        const stripeReturn = String(viewParams?.payment || "").toLowerCase();
+        const returnedOk = stripeReturn === "success";
+        const returnedCancelled = stripeReturn === "cancelled";
         const payKey = normalizePaymentStatusKey(o?.paymentStatus);
+        const isStripeOrder = Boolean(o) && normalizePaymentMethod(o.paymentMethod) === "stripe";
+        const wasPaid = isPaidPaymentStatus(o?.paymentStatus);
         const needsStripeSync =
-          returnedOk || payKey === "checkoutstarted" || payKey === "pending";
+          !returnedCancelled &&
+          (returnedOk || payKey === "checkoutstarted" || payKey === "pending");
 
-        if (
-          needsStripeSync &&
-          o &&
-          normalizePaymentMethod(o.paymentMethod) === "stripe" &&
-          !isPaidPaymentStatus(o.paymentStatus)
-        ) {
+        if (isStripeOrder && returnedCancelled && !wasPaid && !cancelled) {
+          showToast("Card payment was cancelled. This order is still unpaid.", { tone: "info" });
+        }
+
+        if (needsStripeSync && isStripeOrder && !wasPaid) {
           try {
             o = await syncStripePayment(orderId);
-            if (!cancelled && isPaidPaymentStatus(o?.paymentStatus)) {
-              showToast("Card payment confirmed — order synced with Stripe.");
-              const nextId = takeNextStripeCheckoutOrderId();
-              if (nextId) {
-                showToast("Opening Stripe for the next order…");
-                try {
-                  await redirectToStripeCheckout(nextId);
-                  return;
-                } catch (nextErr) {
-                  showToast(
-                    nextErr?.message ||
-                      "Next card payment could not be started. Open that order to retry.",
-                    { tone: "warning" }
-                  );
-                }
-              }
-            }
           } catch (confirmErr) {
             if (!cancelled && (returnedOk || payKey === "checkoutstarted")) {
               showToast(
@@ -168,7 +178,14 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
             o = (await fetchOrderById(orderId)) || o;
           }
         }
-        if (!cancelled) setOrder(o);
+        if (cancelled) return;
+        setOrder(o);
+        if (stripeReturn) clearPaymentReturnFlag();
+        // The backend may have recorded the payment before the buyer got back here.
+        if (isStripeOrder && isPaidPaymentStatus(o?.paymentStatus) && (returnedOk || !wasPaid)) {
+          setLoading(false);
+          await finishStripePayment();
+        }
       } catch {
         if (!cancelled) setOrder(null);
       } finally {
@@ -178,7 +195,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
     return () => {
       cancelled = true;
     };
-  }, [orderId, viewParams?.payment, showToast]);
+  }, [orderId, viewParams?.payment, showToast, finishStripePayment]);
 
   useEffect(() => {
     if (!orderId || !order) return undefined;
@@ -198,9 +215,9 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
       try {
         const fresh = await syncStripePayment(orderId, { attempts: 1, delayMs: 0 });
         if (!cancelled && isPaidPaymentStatus(fresh?.paymentStatus)) {
-          setOrder(fresh);
-          showToast("Card payment confirmed — order synced with Stripe.");
           clearInterval(timer);
+          setOrder(fresh);
+          await finishStripePayment();
         } else if (!cancelled && fresh) {
           setOrder(fresh);
           if (
@@ -220,7 +237,7 @@ export default function OrderDetailsView({ viewParams, navigateToView, auth }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [orderId, order?.paymentStatus, order?.paymentMethod, showToast]);
+  }, [orderId, order?.paymentStatus, order?.paymentMethod, finishStripePayment]);
 
   const refresh = useCallback(async () => {
     const fresh = await fetchOrderById(orderId);

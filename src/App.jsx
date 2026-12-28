@@ -86,6 +86,19 @@ function RootEntry() {
   return <Home />;
 }
 
+/** Role home that keeps the query, so links like /dashboard?view=…&orderId=… still open. */
+function homeRouteWithSearch(search) {
+  const route = resolveHomeDashboardRoute();
+  if (!search || route.includes("?")) return route;
+
+  const params = new URLSearchParams(search);
+  // Older Stripe sessions return to My Orders; the order page is what handles the payment.
+  if (params.get("view") === "orders" && params.get("payment") && params.get("orderId")) {
+    params.set("view", "order-details");
+  }
+  return `${route}?${params}`;
+}
+
 function ProtectedDashboard() {
   const location = useLocation();
   const token = localStorage.getItem("token");
@@ -99,7 +112,7 @@ function ProtectedDashboard() {
     if (isProfileCompletionRequired()) {
       return <Navigate to={getProfileCompletionRoute()} replace />;
     }
-    return <Navigate to={resolveHomeDashboardRoute()} replace />;
+    return <Navigate to={homeRouteWithSearch(location.search)} replace />;
   }
 
   // Legacy misspelling → canonical courier dashboard path.

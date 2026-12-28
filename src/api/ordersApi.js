@@ -451,13 +451,13 @@ export function takeNextStripeCheckoutOrderId() {
 export async function startStripeCheckout(orderId, { successUrl, cancelUrl } = {}) {
   try {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    // Always return to My Orders; payment + orderId let the list page sync Stripe → Upstart.
+    // Return to the order itself; its page confirms the payment and opens the next queued one.
     const defaultSuccess =
       successUrl ||
-      `${origin}/dashboard?view=orders&payment=success&orderId=${encodeURIComponent(orderId)}`;
+      `${origin}/dashboard?view=order-details&payment=success&orderId=${encodeURIComponent(orderId)}`;
     const defaultCancel =
       cancelUrl ||
-      `${origin}/dashboard?view=orders&payment=cancelled&orderId=${encodeURIComponent(orderId)}`;
+      `${origin}/dashboard?view=order-details&payment=cancelled&orderId=${encodeURIComponent(orderId)}`;
     const response = await API.post(
       `/orders/${encodeURIComponent(orderId)}/stripe-checkout`,
       {

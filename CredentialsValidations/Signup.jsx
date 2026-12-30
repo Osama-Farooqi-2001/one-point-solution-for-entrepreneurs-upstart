@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { fetchSignupRoles, registerUser } from "../src/api/authApi";
 import AuthPageShell from "../src/components/ui/AuthPageShell";
 import AppIcon from "../src/components/ui/AppIcon";
+import GoogleSignInButton from "../src/components/auth/GoogleSignInButton";
 import PasswordRulesPopup, {
   PasswordRulesInfoButton,
 } from "../src/components/ui/PasswordRulesPopup";
@@ -458,6 +459,8 @@ export default function Signup() {
           {loading ? "Creating account..." : "Sign up"}
         </button>
       </form>
+
+      <GoogleSignInButton />
 
       <div className="mt-8 text-center border-t border-gray-100 pt-6">
         <p className="text-xs sm:text-sm text-gray-500">

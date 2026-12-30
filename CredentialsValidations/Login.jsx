@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { loginUser, getAuthFlowErrorMessage } from "../src/api/authApi";
 import { fetchDashboardMe } from "../src/api/dashboardApi";
 import AuthPageShell from "../src/components/ui/AuthPageShell";
+import GoogleSignInButton from "../src/components/auth/GoogleSignInButton";
 import { useAuthExit } from "../src/hooks/useAuthExit";
 import { authLinkState } from "../src/utils/authReturn";
 import {
@@ -191,6 +192,8 @@ export default function Login() {
           {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
+
+      <GoogleSignInButton />
 
       <div className="mt-8 text-center border-t border-gray-100 pt-6">
         <p className="text-sm text-gray-500">

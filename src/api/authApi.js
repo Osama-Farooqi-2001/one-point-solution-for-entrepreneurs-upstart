@@ -146,6 +146,12 @@ export async function loginUser(credentials) {
   return response.data;
 }
 
+/** Google sign-in. New users get { needsRole: true } until role and dateOfBirth are sent. */
+export async function googleSignIn(payload) {
+  const response = await API.post("/auth/google", cleanBody(payload));
+  return response.data;
+}
+
 /**
  * After temp-password login (JWT): set a permanent password.
  * Body matches backend ChangePasswordRequest.

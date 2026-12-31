@@ -19,48 +19,6 @@ function initials(name) {
   return String(name || "?").slice(0, 2).toUpperCase();
 }
 
-/** Count tiles that double as filters. */
-export function StatTiles({ tiles, value, onChange }) {
-  return (
-    <div
-      className={`mb-4 grid grid-cols-2 gap-3 ${tiles.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3"}`}
-    >
-      {tiles.map((tile) => {
-        const active = tile.key === value;
-        return (
-          <button
-            key={tile.key}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(tile.key)}
-            className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 text-left shadow-sm transition ${
-              active
-                ? "border-[#0a66c2] ring-1 ring-[#0a66c2]"
-                : "border-slate-200 hover:border-blue-300"
-            }`}
-          >
-            <span
-              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                active ? "bg-[#0a66c2] text-white" : "bg-[#e8f1fb] text-[#0a66c2]"
-              }`}
-            >
-              <AppIcon name={tile.icon} size="md" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-xl font-semibold leading-tight tabular-nums text-slate-900">
-                {tile.count}
-              </span>
-              <span className="block truncate text-xs font-medium text-slate-500">
-                {tile.label}
-              </span>
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 export function GridToolbar({
   title,
   shown,

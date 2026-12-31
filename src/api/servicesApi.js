@@ -19,22 +19,3 @@ export function mapServiceOffering(dto = {}) {
   };
 }
 
-export async function archiveService(id) {
-  const response = await API.post(`/services/${id}/archive`);
-  return response.data;
-}
-
-export async function fetchAdminServices() {
-  const response = await API.get("/services/admin");
-  return normalizeList(response.data).map((dto) => ({
-    id: dto.id ?? dto.Id,
-    userId: dto.userId ?? dto.UserId,
-    ownerName: dto.ownerName ?? dto.OwnerName ?? "Owner",
-    role: dto.role ?? dto.Role ?? "",
-    title: dto.title ?? dto.Title ?? "",
-    price: dto.price ?? dto.Price ?? dto.basePrice ?? dto.BasePrice ?? 0,
-    isActive: dto.isActive ?? dto.IsActive ?? false,
-    savedAsDraft: dto.savedAsDraft ?? dto.SavedAsDraft ?? false,
-    updatedAt: dto.updatedAt ?? dto.UpdatedAt,
-  }));
-}

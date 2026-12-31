@@ -26,7 +26,6 @@ import PublicProfileView from "./connections/PublicProfileView";
 import { isAdminRole } from "../constants/roles";
 import MentorAvailabilityView from "./bookings/MentorAvailabilityView";
 import MarketingPackagesView from "./marketing/MarketingPackagesView";
-import AdminServiceOfferingsView from "./admin/AdminServiceOfferingsView";
 import ComparePricesView from "./compare/ComparePricesView";
 import NonVerifiedView from "./verification/NonVerifiedView";
 import VerificationAllView from "./verification/VerificationAllView";
@@ -82,7 +81,6 @@ const VIEW_LABELS = {
   [VIEW_KEYS.INQUIRY_INBOX]: "Inbox",
   [VIEW_KEYS.MENTOR_AVAILABILITY]: "My Availability",
   [VIEW_KEYS.MARKETING_PACKAGES]: "Marketing packages",
-  [VIEW_KEYS.SERVICES_ADMIN]: "Service offerings",
   [VIEW_KEYS.MESSAGES]: "Inbox",
   [VIEW_KEYS.MARKETPLACE]: "Marketplace",
   [VIEW_KEYS.MARKETPLACE_PRODUCT]: "Product",
@@ -461,12 +459,6 @@ export default function DashboardContentRouter({
             onOpenProfile={openProfile}
             currentUserRole={auth.role}
           />
-        </GuardedView>
-      );
-    case VIEW_KEYS.SERVICES_ADMIN:
-      return (
-        <GuardedView viewKey={VIEW_KEYS.SERVICES_ADMIN} canAccessView={canAccessView}>
-          <AdminServiceOfferingsView />
         </GuardedView>
       );
     case VIEW_KEYS.VERIFICATION_NON_VERIFIED:

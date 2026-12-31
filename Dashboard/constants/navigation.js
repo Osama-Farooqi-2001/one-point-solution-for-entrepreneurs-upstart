@@ -119,7 +119,6 @@ const adminMarketplaceSection = {
     { label: "All Products", path: "/products/manage", permission: PERMISSIONS.PRODUCTS_MANAGE },
     { label: "Inventory", path: "/products/inventory", permission: PERMISSIONS.PRODUCTS_MANAGE },
     { label: "Orders", path: "/products/orders", permission: PERMISSIONS.PRODUCTS_MANAGE },
-    { label: "Service offerings", path: "/services/admin", permission: PERMISSIONS.SERVICES_ADMIN },
   ],
 };
 

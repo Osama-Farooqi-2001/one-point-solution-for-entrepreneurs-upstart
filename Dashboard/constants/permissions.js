@@ -41,7 +41,6 @@ export const PERMISSIONS = {
   CART_VIEW: "cart:view",
   PRODUCTS_MANAGE: "products:manage",
   PRODUCTS_APPROVE: "products:approve",
-  SERVICES_ADMIN: "services:admin",
   YUTA_CHAT: "yuta:chat",
 };
 

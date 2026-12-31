@@ -8,20 +8,29 @@ import { fetchNonVerifiedUsers } from "../../../src/api/verificationApi";
 import { getApiErrorMessage } from "../../../src/api/authApi";
 import { VERIFICATION_STATUS } from "../../../src/utils/verificationStatus";
 import { VIEW_KEYS } from "../../constants/views";
+import {
+  EmptyRow,
+  GridToolbar,
+  RoleChip,
+  StatTiles,
+  UserCell,
+} from "../../components/verification/VerificationGridParts";
+import {
+  CELL,
+  HEAD_CELL,
+  ACTION_BUTTON,
+  matchesSearch,
+} from "../../components/verification/verificationGridUtils";
 
 const PAGE_SIZE = 10;
-
-function roleLabel(role) {
-  const value = String(role || "—").trim();
-  if (!value) return "—";
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 export default function NonVerifiedView({ navigateToView }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [profile, setProfile] = useState("all");
 
   const load = () => {
     setLoading(true);
@@ -39,7 +48,19 @@ export default function NonVerifiedView({ navigateToView }) {
     load();
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
+  const completeCount = users.filter((u) => u.isProfileComplete).length;
+
+  const filtered = useMemo(
+    () =>
+      users.filter(
+        (u) =>
+          (profile === "all" || Boolean(u.isProfileComplete) === (profile === "complete")) &&
+          matchesSearch(u, search)
+      ),
+    [users, profile, search]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(Math.max(1, page), totalPages);
 
   useEffect(() => {
@@ -48,8 +69,8 @@ export default function NonVerifiedView({ navigateToView }) {
 
   const pageUsers = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
-    return users.slice(start, start + PAGE_SIZE);
-  }, [users, safePage]);
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, safePage]);
 
   const openProfile = (user) => {
     const userId = user.userId ?? user.id;
@@ -70,18 +91,32 @@ export default function NonVerifiedView({ navigateToView }) {
         </div>
       )}
 
+      <StatTiles
+        value={profile}
+        onChange={(key) => {
+          setProfile(key);
+          setPage(1);
+        }}
+        tiles={[
+          { key: "all", label: "All unverified", icon: "users", count: users.length },
+          { key: "complete", label: "Profile complete", icon: "circle-check", count: completeCount },
+          { key: "incomplete", label: "Profile incomplete", icon: "clock", count: users.length - completeCount },
+        ]}
+      />
+
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex justify-end border-b border-slate-200 px-4 py-2.5 sm:px-5">
-          <button
-            type="button"
-            onClick={load}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
-          >
-            <AppIcon name="refresh-cw" size="xs" />
-            Refresh
-          </button>
-        </div>
+        <GridToolbar
+          title="Users awaiting verification"
+          shown={filtered.length}
+          total={users.length}
+          search={search}
+          onSearch={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onRefresh={load}
+          refreshing={loading}
+        />
 
         {loading ? (
           <LoadingInline label="Loading users…" />
@@ -91,21 +126,11 @@ export default function NonVerifiedView({ navigateToView }) {
               <table className="w-full min-w-[40rem] border-collapse text-left">
                 <thead>
                   <tr className="data-grid-head border-b border-slate-200">
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
-                      User
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
-                      Email
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
-                      Role
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
-                      Profile
-                    </th>
-                    <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 sm:px-5">
-                      Status
-                    </th>
+                    <th className={`${HEAD_CELL}`}>User</th>
+                    <th className={`${HEAD_CELL}`}>Role</th>
+                    <th className={`${HEAD_CELL}`}>Profile</th>
+                    <th className={`${HEAD_CELL}`}>Status</th>
+                    <th className={`${HEAD_CELL} text-right`}>Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -117,22 +142,13 @@ export default function NonVerifiedView({ navigateToView }) {
 
                     return (
                       <tr key={key} className="data-grid-row">
-                        <td className="px-4 py-3.5 sm:px-5">
-                          <button
-                            type="button"
-                            onClick={() => openProfile(user)}
-                            className="truncate text-left text-sm font-semibold text-[#0a66c2] underline-offset-2 hover:underline"
-                          >
-                            {name}
-                          </button>
+                        <td className={CELL}>
+                          <UserCell name={name} email={email} onOpen={() => openProfile(user)} />
                         </td>
-                        <td className="px-4 py-3.5 text-sm text-slate-700 sm:px-5">
-                          <span className="break-all">{email}</span>
+                        <td className={CELL}>
+                          <RoleChip role={user.role} />
                         </td>
-                        <td className="px-4 py-3.5 text-sm capitalize text-slate-700 sm:px-5">
-                          {roleLabel(user.role)}
-                        </td>
-                        <td className="px-4 py-3.5 sm:px-5">
+                        <td className={CELL}>
                           <span
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
                               profileComplete
@@ -149,27 +165,33 @@ export default function NonVerifiedView({ navigateToView }) {
                             {profileComplete ? "Complete" : "Incomplete"}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 sm:px-5">
+                        <td className={CELL}>
                           <VerificationStatusBadge
                             user={user}
                             status={VERIFICATION_STATUS.UNVERIFIED}
                           />
                         </td>
+                        <td className={`${CELL} text-right`}>
+                          <button type="button" onClick={() => openProfile(user)} className={ACTION_BUTTON}>
+                            <AppIcon name="user" size="xs" />
+                            View profile
+                          </button>
+                        </td>
                       </tr>
                     );
                   })}
 
-                  {users.length === 0 && (
-                    <tr>
-                      <td colSpan={5} className="px-6 py-14 text-center">
-                        <p className="text-sm font-semibold text-slate-800">
-                          No unverified users found
-                        </p>
-                        <p className="mt-1 text-sm text-slate-500">
-                          Everyone currently has a verified or rejected status.
-                        </p>
-                      </td>
-                    </tr>
+                  {filtered.length === 0 && (
+                    <EmptyRow
+                      colSpan={5}
+                      icon="shield-check"
+                      title={users.length ? "No matching users" : "No unverified users found"}
+                      hint={
+                        users.length
+                          ? "Try a different search or filter."
+                          : "Everyone currently has a verified or rejected status."
+                      }
+                    />
                   )}
                 </tbody>
               </table>
@@ -178,7 +200,7 @@ export default function NonVerifiedView({ navigateToView }) {
             <TablePagination
               page={safePage}
               totalPages={totalPages}
-              totalItems={users.length}
+              totalItems={filtered.length}
               pageSize={PAGE_SIZE}
               onPageChange={setPage}
               itemLabel="users"

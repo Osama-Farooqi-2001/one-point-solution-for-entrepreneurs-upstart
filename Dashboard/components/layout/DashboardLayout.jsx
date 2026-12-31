@@ -356,6 +356,7 @@ function DashboardShell({
               onNavigate={onNavigate}
               onOpenNav={() => setMobileNavOpen(true)}
               showMessages={auth.hasPermission?.(PERMISSIONS.MESSAGES_VIEW) !== false}
+              showSendNotification={Boolean(auth.hasPermission?.(PERMISSIONS.NOTIFICATIONS_SEND))}
               showYuta={showYuta}
               onOpenYuta={() => setYutaOpen(true)}
             />

@@ -4,7 +4,7 @@ import { YUTA_AVATAR_SRC } from "../yuta/YutaChatDrawer";
 import { usePlatformTheme } from "../theme/ThemeProvider";
 
 /**
- * Sticky top bar: page chrome left · Theme · Yuta · Messages + Notifications.
+ * Sticky top bar: page chrome left · Theme · Yuta · Send (admin) + Messages + Notifications.
  */
 export default function AdminTopBar({
   unreadNotifications = 0,
@@ -12,6 +12,7 @@ export default function AdminTopBar({
   onNavigate,
   onOpenNav,
   showMessages = true,
+  showSendNotification = false,
   showYuta = false,
   onOpenYuta,
 }) {
@@ -94,6 +95,23 @@ export default function AdminTopBar({
             (isDark ? "border-slate-600 bg-slate-800" : "border-slate-200 bg-white")
           }
         >
+          {showSendNotification ? (
+            <button
+              type="button"
+              onClick={() => onNavigate?.("/notifications/send")}
+              className={
+                "inline-flex h-9 w-9 items-center justify-center rounded-xl transition sm:h-10 sm:w-10 " +
+                (isDark
+                  ? "text-slate-300 hover:bg-slate-700 hover:text-blue-300"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-blue-700")
+              }
+              aria-label="Send notification"
+              title="Send notification"
+            >
+              <AppIcon name="megaphone" size="sm" />
+            </button>
+          ) : null}
+
           {showMessages ? (
             <button
               type="button"

@@ -10,14 +10,6 @@ const packagePlansLink = {
   children: null,
 };
 
-const sendNotificationLink = {
-  label: "Send Notification",
-  icon: "send",
-  path: "/notifications/send",
-  permission: PERMISSIONS.NOTIFICATIONS_SEND,
-  children: null,
-};
-
 function reportsSection(role, isSuperAdmin) {
   return {
     label: "Reports",
@@ -154,7 +146,6 @@ const ADMIN_NAV = [
   },
   adminMarketplaceSection,
   adminNetworkSection,
-  sendNotificationLink,
   {
     label: "Verification",
     icon: "shield-check",

@@ -20,7 +20,6 @@ import {
   EmptyRow,
   GridToolbar,
   RoleChip,
-  StatTiles,
   UserCell,
 } from "../../components/verification/VerificationGridParts";
 import {
@@ -32,10 +31,10 @@ import {
 } from "../../components/verification/verificationGridUtils";
 
 const FILTERS = [
-  { key: "all", label: "All records", icon: "users", test: () => true },
-  { key: "verified", label: "Verified", icon: "badge-check", test: isEffectivelyVerified },
-  { key: "unverified", label: "Unverified", icon: "shield", test: isEffectivelyUnverified },
-  { key: "rejected", label: "Rejected", icon: "x", test: isEffectivelyRejected },
+  { key: "all", label: "All", test: () => true },
+  { key: "verified", label: "Verified", test: isEffectivelyVerified },
+  { key: "unverified", label: "Unverified", test: isEffectivelyUnverified },
+  { key: "rejected", label: "Rejected", test: isEffectivelyRejected },
 ];
 
 const PAGE_SIZE = 10;
@@ -102,11 +101,23 @@ export default function VerificationAllView({ navigateToView }) {
         subtitle=""
       />
 
-      <StatTiles
-        value={filter}
-        onChange={setFilter}
-        tiles={FILTERS.map((f) => ({ ...f, count: records.filter((r) => f.test(r)).length }))}
-      />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            aria-pressed={filter === f.key}
+            onClick={() => setFilter(f.key)}
+            className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
+              filter === f.key
+                ? "bg-[#0a66c2] text-white"
+                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
 
       {error && (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

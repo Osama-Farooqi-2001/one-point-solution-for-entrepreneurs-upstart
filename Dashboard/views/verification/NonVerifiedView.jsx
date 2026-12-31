@@ -12,7 +12,6 @@ import {
   EmptyRow,
   GridToolbar,
   RoleChip,
-  StatTiles,
   UserCell,
 } from "../../components/verification/VerificationGridParts";
 import {
@@ -30,7 +29,6 @@ export default function NonVerifiedView({ navigateToView }) {
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [profile, setProfile] = useState("all");
 
   const load = () => {
     setLoading(true);
@@ -48,16 +46,9 @@ export default function NonVerifiedView({ navigateToView }) {
     load();
   }, []);
 
-  const completeCount = users.filter((u) => u.isProfileComplete).length;
-
   const filtered = useMemo(
-    () =>
-      users.filter(
-        (u) =>
-          (profile === "all" || Boolean(u.isProfileComplete) === (profile === "complete")) &&
-          matchesSearch(u, search)
-      ),
-    [users, profile, search]
+    () => users.filter((u) => matchesSearch(u, search)),
+    [users, search]
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -90,19 +81,6 @@ export default function NonVerifiedView({ navigateToView }) {
           </button>
         </div>
       )}
-
-      <StatTiles
-        value={profile}
-        onChange={(key) => {
-          setProfile(key);
-          setPage(1);
-        }}
-        tiles={[
-          { key: "all", label: "All unverified", icon: "users", count: users.length },
-          { key: "complete", label: "Profile complete", icon: "circle-check", count: completeCount },
-          { key: "incomplete", label: "Profile incomplete", icon: "clock", count: users.length - completeCount },
-        ]}
-      />
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <GridToolbar

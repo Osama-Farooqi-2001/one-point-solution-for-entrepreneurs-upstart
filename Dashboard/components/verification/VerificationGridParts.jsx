@@ -70,6 +70,7 @@ export function GridToolbar({
   onRefresh,
   refreshing,
   placeholder = "Search name, email or role",
+  children,
 }) {
   return (
     <div className="data-grid-toolbar flex flex-col gap-3 border-b border-slate-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -79,7 +80,8 @@ export function GridToolbar({
           {shown === total ? `${total} total` : `${shown} of ${total}`}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        {children}
         <div className="relative flex-1 sm:w-64 sm:flex-none">
           <AppIcon
             name="search"

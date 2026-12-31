@@ -101,24 +101,6 @@ export default function VerificationAllView({ navigateToView }) {
         subtitle=""
       />
 
-      <div className="mb-4 flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            aria-pressed={filter === f.key}
-            onClick={() => setFilter(f.key)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-              filter === f.key
-                ? "bg-[#0a66c2] text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
       {error && (
         <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
@@ -137,7 +119,20 @@ export default function VerificationAllView({ navigateToView }) {
           onSearch={setSearch}
           onRefresh={load}
           refreshing={loading}
-        />
+        >
+          <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            aria-label="Filter by verification status"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            {FILTERS.map((f) => (
+              <option key={f.key} value={f.key}>
+                {f.key === "all" ? "All statuses" : f.label}
+              </option>
+            ))}
+          </select>
+        </GridToolbar>
 
         {loading ? (
           <LoadingInline label="Loading verifications…" />

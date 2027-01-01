@@ -81,6 +81,7 @@ const DATELESS_REPORTS = new Set([
   "service-listings",
   "ratings",
   "pending-verification",
+  "provider-pricing",
 ]);
 
 const PAGE_SIZE = 10;

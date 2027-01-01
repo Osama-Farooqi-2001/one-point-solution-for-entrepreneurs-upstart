@@ -14,6 +14,9 @@ const REPORTS = {
   mentorUpcomingSessions: { key: "mentor-upcoming-sessions", title: "Upcoming sessions" },
 
   // Kept in code for later; not shown in FYP accordions
+  providerPricing: { key: "provider-pricing", title: "Provider pricing" },
+
+  // Kept in code for later
   sales: { key: "sales", title: "Sales ledger" },
   serviceListings: { key: "service-listings", title: "Service listings" },
   inquiries: { key: "inquiries", title: "Inquiries" },
@@ -73,6 +76,12 @@ const REPORT_GROUPS = [
       REPORTS.mentorUpcomingSessions,
     ],
   },
+  {
+    key: "pricing",
+    label: "Pricing Reports",
+    roles: [ROLES.MENTOR, ROLES.MARKETING, ROLES.COURIER, ROLES.ADMIN],
+    reports: [REPORTS.providerPricing],
+  },
 ];
 
 const ROLE_REPORT_KEYS = {
@@ -92,16 +101,19 @@ const ROLE_REPORT_KEYS = {
   [ROLES.MENTOR]: [
     "mentor-sessions",
     "mentor-upcoming-sessions",
+    "provider-pricing",
     "order-status",
     "payment-status",
     "connection-requests",
   ],
   [ROLES.MARKETING]: [
+    "provider-pricing",
     "order-status",
     "payment-status",
     "connection-requests",
   ],
   [ROLES.COURIER]: [
+    "provider-pricing",
     "order-status",
     "payment-status",
     "connection-requests",

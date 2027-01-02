@@ -17,6 +17,7 @@ import {
 } from "../../components/verification/verificationGridUtils";
 import { exportReportExcel, runReport } from "../../../src/api/reportsApi";
 import { getApiErrorMessage } from "../../../src/api/authApi";
+import { fetchMentorPackages } from "../../../src/api/profilesApi";
 
 const REPORT_KEY = "provider-pricing";
 const ROLES = ["Mentor", "Marketing", "Courier"];
@@ -41,14 +42,62 @@ function toRow(raw) {
 const money = (value) => `PKR ${Number(value || 0).toLocaleString()}`;
 const delivery = (days) => (days ? `${days} day${Number(days) === 1 ? "" : "s"}` : "—");
 
-function DetailsModal({ provider, packages, onClose }) {
+const priceRange = (packages) => {
+  const prices = packages.map((p) => p.price);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  return min === max ? money(min) : `${money(min)} to ${money(max)}`;
+};
+
+/** One entry per provider and role, holding all of their packages. */
+function groupByProvider(rows) {
+  const groups = new Map();
+  rows.forEach((row) => {
+    const key = `${row.role}|${row.userName}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        role: row.role,
+        userName: row.userName,
+        fullName: row.fullName,
+        email: row.email,
+        packages: [],
+      });
+    }
+    groups.get(key).packages.push(row);
+  });
+  return [...groups.values()];
+}
+
+const titleKey = (value) => String(value || "").trim().toLowerCase();
+
+function DetailsModal({ provider, onClose }) {
+  const { packages, userName } = provider;
+  // The report has no descriptions, so read them from the provider's public packages.
+  const [published, setPublished] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchMentorPackages(userName).then((list) => {
+      if (active) setPublished(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userName]);
+
+  const describe = (item) => {
+    if (!published) return "Loading description…";
+    const sameTitle = published.filter((p) => titleKey(p.title) === titleKey(item.service));
+    const match = sameTitle.find((p) => p.price === item.price) ?? sameTitle[0];
+    return match?.description?.trim() || "No description available.";
+  };
+
   useEffect(() => {
     const onKey = (event) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
-
-  const prices = packages.map((p) => p.price);
 
   return (
     <div
@@ -79,22 +128,24 @@ function DetailsModal({ provider, packages, onClose }) {
 
         <div className="overflow-y-auto p-4 sm:p-5">
           <p className="mb-3 text-sm text-slate-600">
-            {packages.length} package{packages.length === 1 ? "" : "s"} · {money(Math.min(...prices))}
-            {packages.length > 1 ? ` to ${money(Math.max(...prices))}` : ""}
+            {packages.length} package{packages.length === 1 ? "" : "s"} · {priceRange(packages)}
           </p>
           <ul className="space-y-3">
             {packages.map((item, index) => (
               <li
                 key={index}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-4"
+                className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 p-4"
               >
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-slate-900">{item.packageName}</p>
                   <p className="break-words text-xs text-slate-500">
                     {item.service} · Delivery: {delivery(item.days)}
                   </p>
+                  <p className="mt-2 whitespace-pre-line break-words text-sm text-slate-700">
+                    {describe(item)}
+                  </p>
                 </div>
-                <p className="text-right">
+                <p className="shrink-0 text-right">
                   <span className="block text-lg font-semibold tabular-nums text-slate-900">
                     {money(item.price)}
                   </span>
@@ -140,15 +191,20 @@ export default function ProviderPricingView() {
     load();
   }, [load]);
 
+  const providers = useMemo(() => groupByProvider(rows), [rows]);
+
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    if (!needle) return rows;
-    return rows.filter((row) =>
-      [row.fullName, row.userName, row.email, row.service, row.packageName].some((value) =>
-        String(value).toLowerCase().includes(needle)
-      )
+    if (!needle) return providers;
+    return providers.filter((provider) =>
+      [
+        provider.fullName,
+        provider.userName,
+        provider.email,
+        ...provider.packages.flatMap((item) => [item.service, item.packageName]),
+      ].some((value) => String(value).toLowerCase().includes(needle))
     );
-  }, [rows, search]);
+  }, [providers, search]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(Math.max(1, page), totalPages);
@@ -179,7 +235,7 @@ export default function ProviderPricingView() {
         <GridToolbar
           title="Pricing list"
           shown={filtered.length}
-          total={rows.length}
+          total={providers.length}
           search={search}
           onSearch={(value) => {
             setSearch(value);
@@ -213,10 +269,10 @@ export default function ProviderPricingView() {
         ) : (
           <>
             <div className="table-scroll">
-              <table className="w-full min-w-[56rem] border-collapse text-left">
+              <table className="w-full min-w-[48rem] border-collapse text-left">
                 <thead>
                   <tr className="data-grid-head border-b border-slate-200">
-                    {["Provider", "Role", "Service", "Package", "Price", "Delivery"].map((label) => (
+                    {["Provider", "Role", "Packages", "Price"].map((label) => (
                       <th key={label} className={HEAD_CELL}>
                         {label}
                       </th>
@@ -225,8 +281,8 @@ export default function ProviderPricingView() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {pageRows.map((row, index) => (
-                    <tr key={`${safePage}-${index}`} className="data-grid-row">
+                  {pageRows.map((row) => (
+                    <tr key={row.key} className="data-grid-row">
                       <td className={CELL}>
                         <UserCell
                           name={row.fullName || row.userName}
@@ -237,18 +293,13 @@ export default function ProviderPricingView() {
                       <td className={CELL}>
                         <RoleChip role={row.role} />
                       </td>
-                      <td className={`${CELL} text-sm text-slate-700`}>{row.service}</td>
-                      <td className={`${CELL} text-sm text-slate-700`}>{row.packageName}</td>
-                      <td className={`${CELL} whitespace-nowrap`}>
-                        <span className="text-sm font-semibold tabular-nums text-slate-900">
-                          {money(row.price)}
-                        </span>
-                        {row.unit ? (
-                          <span className="block text-xs text-slate-500">per {row.unit}</span>
-                        ) : null}
+                      <td className={`${CELL} text-sm text-slate-700`}>
+                        {row.packages.map((item) => item.packageName).join(", ")}
                       </td>
-                      <td className={`${CELL} whitespace-nowrap text-sm text-slate-600`}>
-                        {delivery(row.days)}
+                      <td
+                        className={`${CELL} whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900`}
+                      >
+                        {priceRange(row.packages)}
                       </td>
                       <td className={`${CELL} text-right`}>
                         <button type="button" onClick={() => setSelected(row)} className={ACTION_BUTTON}>
@@ -260,7 +311,7 @@ export default function ProviderPricingView() {
                   ))}
                   {filtered.length === 0 ? (
                     <EmptyRow
-                      colSpan={7}
+                      colSpan={5}
                       icon="circle-dollar-sign"
                       title="No pricing found"
                       hint="Try another role or search."
@@ -275,18 +326,14 @@ export default function ProviderPricingView() {
               totalItems={filtered.length}
               pageSize={PAGE_SIZE}
               onPageChange={setPage}
-              itemLabel="prices"
+              itemLabel="providers"
             />
           </>
         )}
       </div>
 
       {selected ? (
-        <DetailsModal
-          provider={selected}
-          packages={rows.filter((row) => row.userName === selected.userName && row.role === selected.role)}
-          onClose={() => setSelected(null)}
-        />
+        <DetailsModal provider={selected} onClose={() => setSelected(null)} />
       ) : null}
     </>
   );

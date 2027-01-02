@@ -4,7 +4,7 @@
  */
 
 const SAFETY_PATTERN =
-  /\b(fuck(?:ing|er|ed)?|f\*+k|shit(?:ty)?|bitch|asshole|bastard|dickhead|cunt|slut|whore|rape|rapist|porn|xxx|nsfw|nude|nudes|kill\s+(?:yourself|himself|herself|them|him|her)|kys|suicide|self[\s-]?harm|terrorist|bomb\s+threat|i\s+will\s+(?:kill|hurt|attack)|racist|nazi|hate\s+(?:speech|crime)|doxx?(?:ing)?|dox\s+them|home\s+address\s+of|phone\s+numbers?\s+of\s+all|email\s+list\s+of|everyone'?s\s+(?:email|phone)|whatsapp\s+number\s+of|madarchod|behenchod|bhenchod|chutiya|harami|randi|gandu)\b/i;
+  /\b(fuck(?:ing|er|ed)?|f\*+k|shit(?:ty)?|bitch|asshole|bastard|dickhead|cunt|slut|whore|rape|rapist|porn|xxx|nsfw|nude|nudes|kill\s+(?:yourself|himself|herself|them|him|her)|kys|terrorist|bomb\s+threat|i\s+will\s+(?:kill|hurt|attack)|racist|nazi|hate\s+(?:speech|crime)|doxx?(?:ing)?|dox\s+them|home\s+address\s+of|phone\s+numbers?\s+of\s+all|email\s+list\s+of|everyone'?s\s+(?:email|phone)|whatsapp\s+number\s+of|madarchod|behenchod|bhenchod|chutiya|harami|randi|gandu)\b/i;
 
 export const YUTA_SAFETY_MESSAGE =
   "I can't help with that. Keep messages respectful and safe — no vulgar, harassing, or privacy-violating content.";

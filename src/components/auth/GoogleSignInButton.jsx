@@ -97,7 +97,8 @@ export default function GoogleSignInButton() {
         window.google.accounts.id.renderButton(container, {
           type: "standard",
           theme: "outline",
-          size: "large",
+          // Large buttons show the last Google account's name and email, even after logout.
+          size: "medium",
           text: "continue_with",
           shape: "pill",
           width: Math.min(container.offsetWidth || 320, 400),

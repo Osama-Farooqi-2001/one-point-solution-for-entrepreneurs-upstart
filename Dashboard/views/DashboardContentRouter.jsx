@@ -31,6 +31,7 @@ import NonVerifiedView from "./verification/NonVerifiedView";
 import VerificationAllView from "./verification/VerificationAllView";
 import VerificationApprovalsView from "./verification/VerificationApprovalsView";
 import ReportsHubView from "./reports/ReportsHubView";
+import ProviderPricingView from "./reports/ProviderPricingView";
 import MessagesInboxView from "./messages/MessagesInboxView";
 import MarketplaceView from "./marketplace/MarketplaceView";
 import MarketplaceProductView from "./marketplace/MarketplaceProductView";
@@ -485,7 +486,11 @@ export default function DashboardContentRouter({
     case VIEW_KEYS.REPORTS_MENTORS:
       return (
         <GuardedView viewKey={VIEW_KEYS.REPORTS} canAccessView={canAccessView}>
-          <ReportsHubView auth={auth} viewParams={viewParams} navigateToView={navigateToView} />
+          {viewParams?.report === "provider-pricing" ? (
+            <ProviderPricingView />
+          ) : (
+            <ReportsHubView auth={auth} viewParams={viewParams} navigateToView={navigateToView} />
+          )}
         </GuardedView>
       );
     default:
